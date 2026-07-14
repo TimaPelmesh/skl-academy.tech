@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Логическая и физическая архитектура Active Directory, роли контроллеров и границы проектирования.">
+    <meta name="keywords" content="Active Directory, лес, домен, OU, DC, FSMO, глобальный каталог">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Архитектура Active Directory | SKL Academy">
+    <meta property="og:description" content="Логическая и физическая архитектура Active Directory, роли контроллеров и границы проектирования.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/01-architecture/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Архитектура Active Directory | SKL Academy">
+    <meta name="twitter:description" content="Логическая и физическая архитектура Active Directory, роли контроллеров и границы проектирования.">
+    <title>Архитектура Active Directory | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/01-architecture/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://skl-academy.tech/"},
+        {"@type": "ListItem", "position": 2, "name": "Active Directory", "item": "https://skl-academy.tech/courses/ad/01-architecture/"}
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      "name": "Бесплатный курс Active Directory",
+      "description": "Архитектура AD, OU, DNS, trusts, GPO, репликация, gMSA, Tiering, PKI и Disaster Recovery.",
+      "provider": {"@type": "Organization", "name": "SKL Academy", "url": "https://skl-academy.tech"},
+      "courseMode": "online",
+      "educationalLevel": "intermediate",
+      "inLanguage": "ru",
+      "isAccessibleForFree": true
+    }
+    </script>
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+            <a href="../02-ou-design/" class="next-btn" title="Следующий урок">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </a>
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn active">1. Архитектура</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#mental-model" class="subtopic active">1.1 Логика и физика</a>
+                        <a href="#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">2. Проектирование OU</button>
+                    <div class="subtopics">
+                        <a href="../02-ou-design/#ou-purpose" class="subtopic">2.1 Зачем OU</a>
+                        <a href="../02-ou-design/#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="../02-ou-design/#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="../02-ou-design/#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="../02-ou-design/#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="../02-ou-design/#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="../02-ou-design/#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="../02-ou-design/#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="../02-ou-design/#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="../02-ou-design/#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="../02-ou-design/#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="../02-ou-design/#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">3. Службы DNS</button>
+                    <div class="subtopics">
+                        <a href="../03-dns-integration/#dns-dependency" class="subtopic">3.1 Зачем DNS</a>
+                        <a href="../03-dns-integration/#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="../03-dns-integration/#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="../03-dns-integration/#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="../03-dns-integration/#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="../03-dns-integration/#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="../03-dns-integration/#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="../03-dns-integration/#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="../03-dns-integration/#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="../03-dns-integration/#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="../03-dns-integration/#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="../03-dns-integration/#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">4. Доверительные отношения</button>
+                    <div class="subtopics">
+                        <a href="../04-trusts/#trust-model" class="subtopic">4.1 Суть доверия</a>
+                        <a href="../04-trusts/#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="../04-trusts/#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="../04-trusts/#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="../04-trusts/#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="../04-trusts/#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="../04-trusts/#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="../04-trusts/#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="../04-trusts/#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">5. Групповые политики</button>
+                    <div class="subtopics">
+                        <a href="../05-group-policy/#gpo-architecture" class="subtopic">5.1 GPC и GPT</a>
+                        <a href="../05-group-policy/#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="../05-group-policy/#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="../05-group-policy/#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="../05-group-policy/#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="../05-group-policy/#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="../05-group-policy/#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="../05-group-policy/#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="../05-group-policy/#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="../05-group-policy/#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">10. Бэкап и DR</button>
+                    <div class="subtopics">
+                        <a href="../10-backup-dr/#s10-1" class="subtopic">10.1 System State</a>
+                        <a href="../10-backup-dr/#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="../10-backup-dr/#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="../10-backup-dr/#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="../10-backup-dr/#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="../10-backup-dr/#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="../10-backup-dr/#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="../10-backup-dr/#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="../10-backup-dr/#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="../10-backup-dr/#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="mental-model" class="topic-section">
+                <h2>1.1 Логика и физика</h2>
+                <div class="lesson-content">
+<p>Проектирование Active Directory начинается не с создания домена, а с разделения двух моделей. Логическая модель отвечает на вопрос, <em>какие</em> объекты существуют и кому доверяют:</p>
+<ul class="mark-list"><li>лес</li><li>дерево</li><li>домен</li><li>OU</li><li>пользователи</li><li>группы</li></ul>
+<p>Физическая модель отвечает, <em>где</em> хранятся копии каталога и как репликация проходит по сети:</p>
+<ul class="mark-list"><li>сайты</li><li>подсети</li><li>контроллеры домена</li><li>каналы связи</li></ul>
+<div class="visual-guide"><p>Не называйте OU «филиалом», пока не решили, нужна ли для филиала отдельная подсеть и сайт. OU не управляет маршрутом репликации; сайт не делегирует права на создание пользователей.</p></div>
+<div class="code-example"><pre><code class="text">ЛОГИКА  ФИЗИКА
+-- Лес academy.local +-- Site: Moscow
+-- Домен academy.local | +-- DC01, DC02
+-- OU=Users  +-- Site: Kazan
+-- OU=Servers  | +-- DC03
+-- Группы и GPO +-- Подсети и site links</code></pre></div>
+<p>Смешение карт рождает хрупкую схему: например, OU на каждый офис без делегирования, без отдельных политик. Сначала фиксируют бизнес-границы, модель администрирования, затем описывают физическую топологию по реальным сетям и задержкам.</p>
+                </div>
+            </section>
+
+            <section id="forest-domain-ou" class="topic-section">
+                <h2>1.2 Лес и домен</h2>
+                <div class="lesson-content">
+<p>Лес — верхняя граница каталога и доверия: его домены используют общую схему, конфигурацию и транзитивные двусторонние доверительные отношения. Дерево объединяет домены в непрерывном DNS-пространстве, например <code>corp.example</code> и <code>eu.corp.example</code>. Дерево редко является самостоятельной причиной для дизайна: оно полезно, когда DNS-иерархия действительно нужна.</p>
+<p>Домен содержит собственную копию доменного раздела каталога, политики паролей по умолчанию и репликационную область. OU — контейнер <strong>внутри</strong> домена для делегирования, применения GPO и организации жизненного цикла. OU не создаёт границу безопасности и не имеет собственного SID-пространства.</p>
+<div class="code-example"><pre><code class="text">Forest: skl.local
+- Domain: skl.local ← доменная политика, SID domain
+ +- OU=People  ← делегирование HR
+ | +- OU=Students
+ +- OU=Infrastructure ← GPO серверов
+ +- CN=Users (по умолчанию) ← не проектный контейнер</code></pre></div>
+<div class="note"><p>Домены создают ради различий, которые OU решить не может:</p>
+<ul class="mark-list"><li>автономные политики домена</li><li>отдельная репликационная область</li><li>юридически обособленная администрация</li><li>несовместимые требования к namespace</li></ul>
+<p>«Нам удобнее видеть отдел отдельно» — не причина.</p></div>
+                </div>
+            </section>
+
+            <section id="boundaries" class="topic-section">
+                <h2>1.3 Две границы</h2>
+                <div class="lesson-content">
+<p>Граница безопасности определяет, кто может получить власть над кем. В типовом AD это лес: компрометация привилегированного администратора леса позволяет изменить схему, доверия и, в конечном счёте, контролировать домены леса. Домен обеспечивает изоляцию части данных, политик, но не является надёжной защитой от администратора леса.</p>
+<p>Граница администрирования — место, где выдаются ограниченные права на объекты, обычно OU. Делегируйте не «полный контроль», а конкретные операции:</p>
+<ol class="steps-list"><li>сброс пароля</li><li>создание пользователей в OU</li><li>подключение компьютеров</li><li>управление членством группы</li></ol>
+<p>Используйте отдельные административные учётные записи и документируйте владельца каждого делегирования.</p>
+<div class="warn"><p>Не обещайте отделу безопасность, создав для него OU. Администратор домена сохраняет полный контроль; администратор леса — ещё более широкий. Для действительно недоверенных организаций рассматривайте отдельный лес и явно проектируйте доверия.</p></div>
+                </div>
+            </section>
+
+            <section id="domain-controllers" class="topic-section">
+                <h2>1.4 Контроллер домена</h2>
+                <div class="lesson-content">
+<p>Контроллер домена (DC) — не просто сервер с ролью AD DS, а авторитетная реплика каталога. База <code>NTDS.dit</code> хранит объекты и атрибуты; SYSVOL хранит реплицируемые файлы GPO и сценарии. Изменение, принятое одним DC, распространяется мультимастерной репликацией. Поэтому резервное копирование DC и проверка здоровья репликации — архитектурные, а не операционные детали.</p>
+<div class="code-example"><pre><code class="text">Администратор -> DC01 -> NTDS.dit
+  |
+  репликация AD
+  / \
+  DC02 DC03
+ Site A Site B
+
+GPO-файлы: SYSVOL -- DFSR --> SYSVOL</code></pre></div>
+<p>Для отказоустойчивости размещают минимум два записываемых DC в основном сайте и обеспечивают независимые питание, хосты и сетевые пути. Два DC на одном физическом хосте не защищают от отказа этого хоста. Нельзя копировать NTDS.dit как обычный файл или откатывать снимок неподдерживаемым способом.</p>
+                </div>
+            </section>
+
+            <section id="gc-and-fsmo" class="topic-section">
+                <h2>1.5 GC и FSMO</h2>
+                <div class="lesson-content">
+<p>Глобальный каталог (GC) содержит полную копию объектов своего домена и частичный набор атрибутов объектов остальных доменов леса. Он нужен для поиска по лесу, универсальных групп и часто для входа пользователей. В одно-доменном лесу почти каждый DC обычно является GC; в многодоменном — рассчитывайте нагрузку и доступность GC в каждом важном сайте.</p>
+<p>Мультимастерность не годится для операций, в которых две одновременные записи создали бы конфликт, поэтому существуют FSMO:</p>
+<ol class="steps-list"><li>Schema Master меняет схему</li><li>Domain Naming Master добавляет и удаляет домены</li><li>RID Master выдаёт пулы RID</li><li>PDC Emulator служит точкой времени, паролей и совместимости</li><li>Infrastructure Master обновляет междоменные ссылки</li></ol>
+<div class="code-example"><pre><code class="text">Forest-wide: [Schema] [Domain Naming]
+Domain-wide: [RID] [PDC Emulator] [Infrastructure]
+
+Один владелец = одна последовательность для операции,
+не «самый мощный DC» и не постоянная точка входа.</code></pre></div>
+<div class="tip"><p>PDC Emulator синхронизируйте с надёжным внешним NTP-источником; остальные DC берут время по иерархии домена. Kerberos чувствителен к рассогласованию времени.</p></div>
+                </div>
+            </section>
+
+            <section id="role-placement" class="topic-section">
+                <h2>1.6 Размещение ролей</h2>
+                <div class="lesson-content">
+<p>Роли FSMO можно объединить на хорошо защищённом, резервируемом DC малого леса, но это не освобождает от документации и плана переноса. Forest-wide роли размещают на доступном DC корневого домена. RID и PDC выбирают с учётом стабильности и наблюдаемости. Infrastructure Master не размещают на GC в многодоменном лесу, если не все DC являются GC; при «все DC — GC» это ограничение исчезает.</p>
+<p>Read-Only Domain Controller (RODC) хранит только читаемую реплику и подходит для площадки с плохой физической защитой. Политика кэширования паролей должна разрешать только нужные группы; привилегированные учётные записи кэшировать нельзя. RODC не заменяет защищённый записываемый DC и не исправляет плохую сеть.</p>
+<div class="code-example"><pre><code class="text">HQ: DC01 (PDC,RID,GC) + DC02 (GC)
+Branch: RODC01 (GC, только разрешённый cache)
+
+Площадка без охраны → RODC
+Нужны локальные записи/администрация → защищённый writable DC</code></pre></div>
+                </div>
+            </section>
+
+            <section id="domain-decision" class="topic-section">
+                <h2>1.7 Один или много</h2>
+                <div class="lesson-content">
+<p>Начальная гипотеза для новой организации — один лес, один домен. Она минимизирует репликацию, число политик, стоимость поддержки, количество точек ошибки. Несколько доменов добавляют DNS, доверия, GC-зависимости, миграции, экспертную нагрузку. Сначала попытайтесь выразить требование через OU, делегирование, группы и fine-grained password policies.</p>
+<div class="code-example"><pre><code class="text">Нужно изолировать недоверенную администрацию?
+-- да --> отдельный ЛЕС
+-- нет --> нужны разные доменные политики/репликация/namespace?
+ +-- да --> оценить отдельный ДОМЕН
+ +-- нет --> один ДОМЕН + OU + delegation + GPO</code></pre></div>
+<p>Мультидоменность оправдывают измеримым требованием, а не исторической структурой отделов. До утверждения решения опишите владельцев ролей, DNS-namespace, размещение GC, доверия, стратегию входа и сценарий восстановления.</p>
+                </div>
+            </section>
+
+            <section id="architecture-antipatterns" class="topic-section">
+                <h2>1.8 Антипаттерны</h2>
+                <div class="lesson-content">
+<p>Опасные шаблоны:</p>
+<ol class="steps-list"><li>домен на отдел</li><li>один DC «потому что маленькая компания»</li><li>ежедневная работа под Domain Admin</li><li>DC как файловый/прикладной сервер</li><li>сайты не сопоставлены с подсетями</li><li>DNS клиента указывает на публичный резолвер</li></ol>
+<p>Каждый из них увеличивает либо поверхность атаки, либо время простоя.</p>
+<div class="info"><p>Проектный артефакт должен отвечать на четыре вопроса:</p>
+<ol class="steps-list"><li>где находятся DC и почему</li><li>кто владеет привилегиями</li><li>какие границы реальны</li><li>как восстановить лес после потери сайта</li></ol>
+<p>Диаграмма без этих ответов — инвентаризация, не дизайн.</p></div>
+                </div>
+            </section>
+
+            <section id="replication-sites" class="topic-section">
+                <h2>1.9 Сайты и каналы</h2>
+                <div class="lesson-content">
+<p>Сайт Active Directory — это модель сетевой связности, а не название города на организационной схеме. В сайт помещают IP-подсети, между которыми ожидается быстрая и постоянно доступная связь. Контроллеры домена относятся к сайту, а клиент определяет свой сайт по адресу интерфейса. Поэтому проектировщик обязан собрать актуальную таблицу VLAN, масок, маршрутов, пропускной способности, задержки и владельца канала. Без такой таблицы «автоматический» выбор контроллера становится случайным.</p>
+<p>Site link выражает разрешённый путь репликации и его стоимость. Стоимость — относительное предпочтение, а не стоимость рубля, не число миллисекунд. Меньшее значение выбирается раньше. Интервал репликации на межсайтовой связи назначают по RPO, объёму изменений, доступности канала. Не следует уменьшать его до минимума только потому, что канал быстрый: сначала измерьте нагрузку, подтвердите резервирование и определите окно обслуживания.</p>
+<div class="code-example"><pre><code class="text">Подсети  Сайты Каналы
+10.10.0.0/16 --------> Moscow --10--> Kazan
+10.20.0.0/16 --------> Kazan --80--> Branch
+10.30.5.0/24 --------> Branch
+
+Число на стрелке — относительная стоимость,
+а не географическое расстояние.</code></pre></div>
+<p>Внутри сайта репликация предполагает надёжную LAN-связность; между сайтами Knowledge Consistency Checker строит топологию с учётом site links. Администратор не должен вручную создавать connection objects как постоянный способ управления топологией: такие объекты затрудняют диагностику, часто переживают исходную причину. Ручное соединение допустимо как документированное исключение и когда стандартная топология не отражает реальную сеть.</p>
+<div class="tip">Точное соответствие подсетей сайтам уменьшает время интерактивного входа, трафик через WAN и вероятность применения политики с задержкой. Оно также делает инцидент воспроизводимым: по IP можно объяснить, почему клиент выбрал конкретный DC. Архитектура становится проверяемой а не основанной на привычке пользователей подключаться к «своему» серверу.
+</div>
+<div class="note"><strong>Частая ошибка:</strong> не создавайте сайт на каждую комнату и не включайте в один сайт сети, между которыми есть дорогой нестабильный туннель. В первом случае появляется административный шум, во втором — Locator обещает клиенту локальность, которой сеть не обеспечивает. Не подменяйте сайты OU: OU не хранит подсети и не влияет на выбор DC.</div>
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Решение</th><th>Когда применять</th><th>Риск при неверном применении</th></tr></thead><tbody><tr><td>Один сайт</td><td>Единая быстрая LAN</td><td>WAN-клиенты выбирают случайный DC</td></tr><tr><td>Несколько сайтов</td><td>Отдельные подсети и каналы</td><td>Неверная подсеть ломает локатор</td></tr><tr><td>RODC в филиале</td><td>Слабая физическая защита</td><td>Ненужное кэширование секретов</td></tr></tbody></table></div>
+<div class="note"><p>В проекте храните матрицу «подсеть — сайт — DC — DNS — владелец канала». Изменение сети без обновления этой матрицы является изменением архитектуры AD.</p></div>
+                </div>
+            </section>
+
+            <section id="identity-security" class="topic-section">
+                <h2>1.10 Модель привилегий</h2>
+                <div class="lesson-content">
+<p>Active Directory является системой идентичности, поэтому её главный актив — не виртуальная машина DC, а возможность выпускать и проверять удостоверения. Захват учётной записи с полномочиями Domain Admin, Enterprise Admin или правом изменять критичные GPO способен дать атакующему устойчивый доступ даже после замены отдельного сервера. Проектирование должно начинаться с перечня привилегий, а не со списка должностей.</p>
+<p>Разделяйте повседневную и административную идентичности. Обычная учётная запись читает почту и открывает документы; административная используется только на административной рабочей станции и только для назначенной области. Разделяйте уровни управления:</p>
+<ol class="steps-list"><li>Tier 0 — инфраструктура идентичности</li><li>Tier 1 — серверы</li><li>Tier 2 — рабочие станции</li></ol>
+<p>Администратор низшего уровня не должен входить на DC, потому что это создаёт путь к компрометации более высокого уровня через кэш учётных данных и токены.</p>
+<div class="code-example"><pre><code class="text">Tier 0: лес, DC, PKI, AAD Connect
+ ↑ администрируется только с PAW
+Tier 1: серверы и приложения
+ ↑ отдельные учётные записи
+Tier 2: рабочие станции пользователей
+
+Запрещён путь: Tier 2 admin → интерактивный вход на DC</code></pre></div>
+<p>Группы Domain Admins и Enterprise Admins не являются «группами опытных специалистов». Их членство должно быть почти пустым, временным, контролируемым и оправданным конкретной операцией. Для повседневной делегации используйте OU, специальные группы операторов и точные ACL. Проверьте также вложенное членство: опасная привилегия часто приходит через универсальную или локальную группу, которую никто не считает частью админ-модели.</p>
+<div class="tip">Минимизация привилегий сокращает число маршрутов атаки и делает аудит реальным. Когда известно, какая роль может изменить схему, пароль привилегированного пользователя или GPO, можно настроить журналирование и реагирование. Разделение учётных записей не бюрократия: вредоносное письмо в обычной почте не должно стать входом в лес.</div>
+<div class="note"><strong>Частая ошибка:</strong> не решайте проблему медленной поддержки добавлением команды Helpdesk в Domain Admins. Это меняет границу риска всего домена из-за одной операции сброса пароля. Не устанавливайте на DC браузеры, офисные приложения, агенты, не требуемые ролью, и не используйте DC как универсальный jump host.</div>
+<div class="code-example"><pre><code class="powershell">Get-ADGroupMember "Domain Admins" -Recursive
+Get-ADGroupMember "Enterprise Admins" -Recursive
+Get-ADDomainController -Filter * |
+ Select-Object HostName,Site,IsGlobalCatalog,OperationMasterRoles</code></pre></div>
+<div class="tip"><p>Ежеквартально подтверждайте владельца каждой привилегированной группы, удаляйте устаревшие учётные записи и проверяйте, что аварийные процедуры не требуют общего пароля или неаудируемого доступа.</p></div>
+                </div>
+            </section>
+
+            <section id="architecture-checklist" class="topic-section">
+                <h2>1.11 Чеклист</h2>
+                <div class="lesson-content">
+<p>Архитектурное решение считается завершённым, когда его можно передать другой команде без устных пояснений. Для каждого леса зафиксируйте DNS-имя, владельца, назначение, доверия, число доменов, схему имён, DC, GC, FSMO, сайты, подсети, резервное копирование и процедуру восстановления. Для каждого решения запишите альтернативу, которую отклонили, и критерий отказа. Эта дисциплина особенно ценна через год, когда меняются люди и первоначальная логика исчезает.</p>
+<div class="visual-guide"><p><strong>Контрольный список перед вводом:</strong></p>
+<ol class="steps-list"><li>два ли независимых writable DC доступны в критичном сайте</li><li>все ли подсети сопоставлены сайтам</li><li>есть ли авторитетный источник времени</li><li>проверена ли DNS-репликация</li><li>понятен ли владелец каждой FSMO-роли</li><li>протестировано ли восстановление System State</li><li>изолированы ли привилегированные учётные записи?</li></ol>
+</div>
+<p>Проверяйте дизайн сценариями отказа. Отключите один DC в тестовой среде: находят ли клиенты другой DNS, DC, применяются ли GPO, продолжается ли вход? Смоделируйте потерю WAN: остаётся ли филиал работоспособным в пределах заявленного RPO? Спросите, что произойдёт при компрометации аккаунта локальной поддержки. Если ответ — «он станет Domain Admin» и делегирование спроектировано неверно.</p>
+<div class="code-example"><pre><code class="text">Сценарий  Ожидаемый результат
+Потерян DC01 DC02 обслуживает DNS, LDAP, Kerberos
+Потерян WAN филиала локальный DC/RODC даёт заявленные функции
+Сменился сотрудник меняется группа, не ACL сотен ресурсов
+Новый VLAN добавлен в Site/Subnet до выдачи адресов</code></pre></div>
+<p>Антипаттерн контроля — считать зелёный индикатор одной консоли доказательством здоровья леса. Нужны независимые сигналы: репликация, DNS, журнал событий, восстановление из резервной копии, тест входа с клиентской подсети. Мониторинг не заменяет дизайн но превращает его предположения в измеряемые свойства.</p>
+<div class="info"><p>Финальное правило: выберите простейшую структуру, которая выполняет подтверждённые требования, допускает восстановление. Каждая дополнительная доменная граница, роль или исключение должна иметь владельца, стоимость и сценарий удаления.</p></div>
+                </div>
+            </section>
+
+            <section id="architecture-workbook" class="topic-section">
+                <h2>1.12 Практикум</h2>
+                <div class="lesson-content">
+<p>Проектирование архитектуры леса, доменов, сайтов и контроллеров домена должно быть доказуемым. Сначала собирают факты: владельцев сервисов, перечень зависимых систем, сетевые ограничения, требования к доступности, срокам восстановления, аудиту. Затем формулируют несколько вариантов, выбирают минимально сложный, записывают измеримые критерии успеха. Формулировка «так исторически сложилось» не является требованием и не должна переживать пересмотр дизайна.</p>
+<p>Полезный приём — отделить решение от реализации. Решение описывает границу, владельца, допустимый риск, ожидаемое поведение при отказе; реализация перечисляет конкретные OU, DNS-зоны, контроллеры, группы или команды. Тогда изменение имени сервера не превращает архитектурный документ в ложный а новый инженер может проверить намерение до изменения конфигурации.</p>
+<div class="tip">Простая одно-доменная модель с документированными сайтами и двумя независимыми DC обычно даёт больше управляемости, чем многодоменная схема, созданная ради отражения организационной диаграммы. Такой подход уменьшает число неявных исключений. Он позволяет команде объяснить не только нормальную работу, но и последствия отказа, расширения организации или появления нового приложения. Хороший дизайн выдерживает вопрос «кто изменит это через два года и по каким правилам?».</div>
+<div class="note"><strong>Частая ошибка:</strong> нельзя считать единичный успешный вход доказательством отказоустойчивости: важно проверить DNS, репликацию, время, GC и доступность привилегированного управления при потере узла. Антипаттерн обычно выглядит быстрее в день внедрения, но переносит цену в инциденты и аудит. Исключение допустимо только с владельцем, сроком пересмотра, мониторингом и планом удаления. Если исключение становится типовым, надо изменить базовую модель, а не размножать ручные настройки.</div>
+<h3>Методика проверки</h3>
+<p>Перед изменением зафиксируйте исходные результаты и согласуйте окно. Внесите одно обратимое изменение, проверьте его с точки зрения пользователя и службы, затем зарегистрируйте итог. Для критичной инфраструктуры тестируйте не только успешный запрос, но и отказ одного узла, недоступность канала, истечение кэша и восстановление из резервной копии. Автоматизация полезна лишь после того, как вручную подтверждён правильный сценарий.</p>
+<div class="visual-guide"><p><strong>Проектный чек-лист:</strong></p>
+<ol class="steps-list"><li>определена цель</li><li>известен владелец</li><li>описана граница ответственности</li><li>есть метрика успеха</li><li>проверен отказ</li><li>задокументирован откат</li><li>назначена дата ревизии</li><li>исключения имеют обоснование</li></ol>
+</div>
+<div class="code-example"><pre><code class="text">Требование → вариант → риск → владелец
+ ↓ ↓ ↓
+ тестовый проверка решение об
+ сценарий отказа эксплуатации
+
+Документация обновляется после проверки,
+а не до того, как факт подтверждён.</code></pre></div>
+<div class="code-example"><pre><code class="powershell">repadmin /replsummary
++dcdiag /e /c
++netdom query fsmo</code></pre></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

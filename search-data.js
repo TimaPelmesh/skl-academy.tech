@@ -7,6 +7,26 @@ const SEARCH_DATA = {
   // Курсы
   courses: [
     {
+      id: 'ad',
+      title: 'Active Directory',
+      description: 'Архитектура AD, проектирование OU, DNS, trusts, GPO, репликация, gMSA, модель Tiering, PKI/AD CS и Disaster Recovery.',
+      url: 'courses/ad/01-architecture/',
+      icon: 'fas fa-sitemap',
+      tags: ['active directory', 'ad', 'fsmo', 'gpo', 'dns', 'ou', 'trusts', 'репликация', 'gmsa', 'pki', 'ad cs', 'laps', 'windows server'],
+      lessons: [
+        { title: 'Архитектура', url: 'courses/ad/01-architecture/', description: 'Лес, домен, DC, GC и роли FSMO' },
+        { title: 'Проектирование OU', url: 'courses/ad/02-ou-design/', description: 'Структура OU и стратегия AGDLP' },
+        { title: 'Службы DNS', url: 'courses/ad/03-dns-integration/', description: 'AD-Integrated Zones и SRV-записи' },
+        { title: 'Доверительные отношения', url: 'courses/ad/04-trusts/', description: 'Trusts, транзитивность и SID Filtering' },
+        { title: 'Групповые политики', url: 'courses/ad/05-group-policy/', description: 'GPC/GPT, LSDOU и фильтрация' },
+        { title: 'Репликация', url: 'courses/ad/06-sites-replication/', description: 'Sites, Intersite/Intrasite и KCC' },
+        { title: 'Сервисные учетки', url: 'courses/ad/07-service-accounts/', description: 'gMSA, sMSA и Kerberoasting' },
+        { title: 'Безопасность (Tiering)', url: 'courses/ad/08-security-tiering/', description: 'Tier Model и LAPS' },
+        { title: 'PKI / AD CS', url: 'courses/ad/09-pki-adcs/', description: 'Offline Root CA и Enterprise CA' },
+        { title: 'Бэкап и DR', url: 'courses/ad/10-backup-dr/', description: 'System State и сценарии восстановления' }
+      ]
+    },
+    {
       id: 'ai',
       title: 'Введение в AI',
       description: 'Курс про искусственный интеллект: нейросети, LLM (большие языковые модели), движки и алгоритмы, модели прогнозов — CatBoost, LightGBM, XGBoost и другие. Понимание работы ИИ и машинного обучения.',

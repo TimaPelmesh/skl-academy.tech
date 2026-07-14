@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Проектирование и безопасная эксплуатация доверительных отношений Active Directory.">
+    <meta name="keywords" content="Active Directory, trusts, доверие, SID Filtering, forest trust, external trust">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Доверительные отношения Active Directory | SKL Academy">
+    <meta property="og:description" content="Проектирование и безопасная эксплуатация доверительных отношений Active Directory.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/04-trusts/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Доверительные отношения Active Directory | SKL Academy">
+    <meta name="twitter:description" content="Проектирование и безопасная эксплуатация доверительных отношений Active Directory.">
+    <title>Доверительные отношения Active Directory | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/04-trusts/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+            <a href="../05-group-policy/" class="next-btn" title="Следующий урок">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </a>
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn">1. Архитектура</button>
+                    <div class="subtopics">
+                        <a href="../01-architecture/#mental-model" class="subtopic">1.1 Логика и физика</a>
+                        <a href="../01-architecture/#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="../01-architecture/#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="../01-architecture/#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="../01-architecture/#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="../01-architecture/#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="../01-architecture/#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="../01-architecture/#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="../01-architecture/#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="../01-architecture/#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="../01-architecture/#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="../01-architecture/#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">2. Проектирование OU</button>
+                    <div class="subtopics">
+                        <a href="../02-ou-design/#ou-purpose" class="subtopic">2.1 Зачем OU</a>
+                        <a href="../02-ou-design/#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="../02-ou-design/#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="../02-ou-design/#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="../02-ou-design/#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="../02-ou-design/#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="../02-ou-design/#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="../02-ou-design/#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="../02-ou-design/#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="../02-ou-design/#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="../02-ou-design/#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="../02-ou-design/#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">3. Службы DNS</button>
+                    <div class="subtopics">
+                        <a href="../03-dns-integration/#dns-dependency" class="subtopic">3.1 Зачем DNS</a>
+                        <a href="../03-dns-integration/#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="../03-dns-integration/#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="../03-dns-integration/#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="../03-dns-integration/#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="../03-dns-integration/#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="../03-dns-integration/#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="../03-dns-integration/#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="../03-dns-integration/#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="../03-dns-integration/#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="../03-dns-integration/#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="../03-dns-integration/#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn active">4. Доверительные отношения</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#trust-model" class="subtopic active">4.1 Суть доверия</a>
+                        <a href="#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">5. Групповые политики</button>
+                    <div class="subtopics">
+                        <a href="../05-group-policy/#gpo-architecture" class="subtopic">5.1 GPC и GPT</a>
+                        <a href="../05-group-policy/#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="../05-group-policy/#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="../05-group-policy/#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="../05-group-policy/#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="../05-group-policy/#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="../05-group-policy/#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="../05-group-policy/#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="../05-group-policy/#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="../05-group-policy/#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">10. Бэкап и DR</button>
+                    <div class="subtopics">
+                        <a href="../10-backup-dr/#s10-1" class="subtopic">10.1 System State</a>
+                        <a href="../10-backup-dr/#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="../10-backup-dr/#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="../10-backup-dr/#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="../10-backup-dr/#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="../10-backup-dr/#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="../10-backup-dr/#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="../10-backup-dr/#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="../10-backup-dr/#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="../10-backup-dr/#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="trust-model" class="topic-section">
+                <h2>4.1 Суть доверия</h2>
+                <div class="lesson-content">
+<p>Доверие (trust) — это соглашение между двумя границами аутентификации: доменами, лесами или Kerberos-областями. Оно отвечает на вопрос: <em>может ли контроллер одной стороны принять доказательство личности, выданное другой стороной?</em> Само по себе доверие не выдаёт разрешений на файловую папку, сервер или приложение.</p>
+
+<div class="info"><p>Не путайте направление доверия с потоком доступа. Если <code>corp.example</code> доверяет <code>partner.example</code>, пользователи partner могут быть авторизованы в corp; доступ к ресурсу всё равно определяется ACL ресурса.</p></div>
+
+<div class="code-example"><pre><code class="text">Направление доверия: PARTNER -- trusted by --> CORP
+Поток аутентификации: user@PARTNER -------------> ресурс в CORP
+Проверка разрешений: ACL ресурса в CORP ----------> разрешить / запретить
+
+Trust = «чьи удостоверения я готов проверить»
+ACL = «что это удостоверение может сделать»</code></pre></div>
+
+<p>В проекте сначала рисуют границы администрирования, безопасности, DNS и жизненного цикла компаний. Только затем решают, нужен ли trust. Он расширяет поверхность атаки и усложняет расследование, поэтому не является способом «быстро объединить две сети».</p>
+
+<div class="tip"><p>До создания trust сформулируйте владельца каждой стороны, конкретные ресурсы, срок действия, способ отзыва и журнал, по которому будут выявляться межлесные входы.</p></div>
+                </div>
+            </section>
+
+            <section id="direction-transitivity" class="topic-section">
+                <h2>4.2 Направление доступа</h2>
+                <div class="lesson-content">
+<p>Одностороннее доверие направлено от доверяющей стороны к доверенной. В двустороннем доверии создаются два односторонних направления. Транзитивность определяет, можно ли «передать» доверие дальше по цепочке.</p>
+
+<div class="code-example"><pre><code class="text">A доверяет B: A <----- trust ----- B
+Доступ пользователей: users B -------------> ресурсы A
+
+Двустороннее: A <===== trust =====> B
+  users A -> B; users B -> A
+
+Транзитивная цепочка: A <--> B <--> C
+  A может доверять C через B
+Нетранзитивная: A <--> B C
+  доступ A к C не появляется</code></pre></div>
+
+<div class="note"><p>Внутри одного леса родительско-дочерние и tree-root trusts создаются автоматически, являются двусторонними и транзитивными. Это не означает, что каждый администратор дочернего домена должен получить доступ ко всем ресурсам леса.</p></div>
+
+<p>Двусторонность удобна, но часто чрезмерна. Если после поглощения сотрудники приобретённой компании должны пользоваться только порталом покупателя, достаточно одностороннего доверия и строго выделенной группы доступа. Обратный поток не создают «на всякий случай».</p>
+                </div>
+            </section>
+
+            <section id="trust-types" class="topic-section">
+                <h2>4.3 Типы трастов</h2>
+                <div class="lesson-content">
+<p>Тип trust выбирают по границе, протоколу и требуемой области действия, а не по привычному названию.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Тип</th><th>Граница</th><th>Свойства и назначение</th></tr></thead><tbody>
+<tr><td>Forest trust</td><td>Два леса AD</td><td>Транзитивен между лесами, обычно двусторонний; подходит устойчивым организациям.</td></tr>
+<tr><td>External trust</td><td>Два конкретных домена</td><td>Нетранзитивен; точечное соединение со старым или чужим доменом.</td></tr>
+<tr><td>Realm trust</td><td>AD и Kerberos realm</td><td>Интеграция с MIT Kerberos/Unix, требует согласования realm и шифров.</td></tr>
+<tr><td>Shortcut trust</td><td>Домены одного леса</td><td>Сокращает длинный путь аутентификации; не заменяет топологию.</td></tr>
+</tbody></table></div>
+
+<div class="code-example"><pre><code class="text">Лес покупателя  Лес приобретённой компании
+corp.example  acquired.example
+ na.corp  users.acquired
+ \  /
+ +====== forest trust =========+
+ транзитивный на уровне лесов
+
+Legacy.local -- external trust --> apps.corp.example
+Только один домен и один сценарий</code></pre></div>
+
+<div class="warn"><p>Forest trust требует совместимого DNS-разрешения и доверия к уровню безопасности всего второго леса. Если нужен один устаревший домен, forest trust превращает маленькую задачу в широкую границу риска.</p></div>
+                </div>
+            </section>
+
+            <section id="forest-design" class="topic-section">
+                <h2>4.4 Лес или домен</h2>
+                <div class="lesson-content">
+<p>Современный базовый выбор — один лес, один домен. Он даёт единый каталог, простую репликацию, один набор UPN, меньше исключений в GPO, PKI, приложениях. Дополнительный домен оправдан только отдельным DNS-именем, автономной политикой паролей/аккаунтов, юридической границей или наследуемым требованием и которое нельзя устранить.</p>
+
+<div class="visual-guide"><ol><li>Нужна независимая граница безопасности и схема администрирования? Рассмотрите отдельный лес.</li><li>Нужен только другой офис, VLAN или WAN? Используйте site/subnet, не домен.</li><li>Нужна другая политика для пользователей? Примените группы, fine-grained password policies и GPO.</li><li>Нужен отдельный DNS-суффикс? Часто достаточно UPN suffix, а не нового домена.</li></ol>
+</div>
+
+<div class="code-example"><pre><code class="text">Плохая причина: «в каждом городе свой домен»
+moscow.corp spb.corp vlad.corp
+ \ | /
+ больше trusts, DNS, GPO и администрирования
+
+Обычно лучше:
+  corp.example (один домен)
+ Sites: Москва | Санкт-Петербург | Владивосток</code></pre></div>
+
+<p>Лес — настоящая граница безопасности: у него собственные Schema Admins и Enterprise Admins. Несколько доменов одного леса не защищают от компрометации уровня леса.</p>
+                </div>
+            </section>
+
+            <section id="sid-filtering" class="topic-section">
+                <h2>4.5 SID Filtering</h2>
+                <div class="lesson-content">
+<p>SID — идентификатор безопасности, который попадает в Kerberos PAC. Атрибут <code>SIDHistory</code> помогает при миграции: пользователь сохраняет старый SID и временно получает доступ к ресурсам, где он записан в ACL. Но при доверии атакующий из другой стороны мог бы попытаться представить привилегированный SID как историю.</p>
+
+<div class="code-example"><pre><code class="text">Атака без фильтрации:
+Токен user@UNTRUSTED:
+ SID: UNTRUSTED-1107
+ SIDHistory: CORP-512 <-- «Domain Admins» доверяющего домена
+  |
+  v
+ ресурс CORP ошибочно видит привилегированную группу
+
+SID Filtering:
+ принимать только SID, допустимые для доверенной стороны
+ чужие/поддельные SIDHistory отбрасываются</code></pre></div>
+
+<div class="warn"><p>Не отключайте SID filtering ради миграции без контролируемого окна, документированного списка SIDHistory и плана удаления. «Временно» отключённый фильтр часто остаётся навсегда.</p></div>
+
+<p>Проверяйте состояние trust и атрибуты мигрированных объектов. После завершения миграции очищайте SIDHistory по утверждённой процедуре, а не массовой неподтверждённой командой.</p>
+
+<div class="code-example"><pre><code class="powershell">Get-ADTrust -Filter * | Select-Object Name, Direction, TrustType, ForestTransitive, SIDFilteringForestAware
+Get-ADUser -LDAPFilter "(sIDHistory=*)" -Properties sIDHistory |
+ Select-Object SamAccountName, sIDHistory</code></pre></div>
+                </div>
+            </section>
+
+            <section id="merger-scenarios" class="topic-section">
+                <h2>4.6 Сценарии M&A</h2>
+                <div class="lesson-content">
+<p>При слиянии компаний trust — переходный механизм, а не обязательная конечная архитектура. Сначала инвентаризируют идентичности, приложения, DNS, PKI, привилегии, владельцев данных. Затем определяют, какой лес станет целевым а какие ресурсы должны работать во время перехода.</p>
+
+<div class="code-example"><pre><code class="text">Фаза 1: два независимых леса
+BUYER.FOREST TARGET.FOREST
+ |  |
+ +--- односторонний trust --+
+ только к порталу buyer
+
+Фаза 2: миграция аккаунтов и ACL
+TARGET users --> BUYER users (SIDHistory под контролем)
+
+Фаза 3: отзыв trust
+TARGET forest: архив / вывод из эксплуатации</code></pre></div>
+
+<div class="note"><p>Для ограниченного доступа применяйте select authentication там, где это оправдано: пользователи доверенного леса получают право аутентифицироваться только на явно разрешённых компьютерах. Это снижает масштаб случайного доступа, но увеличивает операционную сложность.</p></div>
+
+<p>Устанавливайте дату пересмотра trust, метрики использования и владельца. Если через шесть месяцев ни одно приложение не использует межлесную аутентификацию, trust следует удалить после верификации.</p>
+                </div>
+            </section>
+
+            <section id="trust-operations" class="topic-section">
+                <h2>4.7 Проверка трастов</h2>
+                <div class="lesson-content">
+<p>Работоспособность trust зависит не только от объекта в AD: требуются корректные conditional forwarders или зоны DNS, синхронизация времени, доступность DC, Kerberos, сетевые правила. Диагностику ведут по слоям — имя, сеть, билет, токен и ACL.</p>
+
+<div class="code-example"><pre><code class="powershell"># Обзор отношений и проверка конкретного trust
+Get-ADTrust -Identity "partner.example" -Properties *
+netdom trust corp.example /domain:partner.example /verify
+
+# DNS и билет пользователя
+Resolve-DnsName dc01.partner.example
+klist
+whoami /groups</code></pre></div>
+
+<div class="code-example"><pre><code class="text">Порядок разбора «доступ запрещён»:
+1. Разрешается ли имя DC доверенного домена?
+2. Синхронизировано ли время (Kerberos допускает малое расхождение)?
+3. Есть ли билет и нужные SID в токене?
+4. Разрешён ли вход на этот компьютер/select authentication?
+5. Даёт ли ACL ресурса нужное право?</code></pre></div>
+
+<div class="tip"><p>Документируйте trust как сервис:</p>
+<ul class="mark-list"><li>стороны</li><li>направление</li><li>DNS-маршрут</li><li>владельцев</li><li>разрешённые приложения</li><li>фильтрацию SID</li><li>дату ревизии</li><li>процедуру аварийного отзыва</li></ul>
+</div>
+                </div>
+            </section>
+
+            <section id="architecture-deep-dive" class="topic-section">
+                <h2>4.8 Архитектура</h2>
+                <div class="lesson-content">
+<p>Архитектура доверий начинается с картирования границ, а не с мастера
+<em>New Trust</em>. Нарисуйте все леса и домены, их владельцев, DNS-пространства,
+привилегированные группы, приложения и поток обращений. Затем для каждого
+потока сформулируйте минимальное утверждение: «пользователь из X может
+аутентифицироваться на Y только для приложения Z». Из него следуют направление
+trust, необходимость select authentication, группа назначения и ACL ресурса.
+Фраза «два леса должны видеть друг друга» не является требованием — она не
+говорит ни о направлении, ни о допустимом масштабе.</p>
+
+<div class="code-example"><pre><code class="text">Карта решения для партнёра
+
+users@partner.example ---- Kerberos ----> portal.corp.example
+   |
+   +--> группа CORP\Portal-Partner-Users
+   +--> ACL только на Portal
+   +--> trust: CORP trusts PARTNER
+
+Не требуется:
+users@corp.example --------------X-----> ресурсы PARTNER
+партнёрские SID -----------------X-----> административные ACL CORP</code></pre></div>
+
+<p>Нужно различать доверенную сторону и доверяющую сторону при чтении
+документации. Если домен A <strong>доверяет</strong> домену B, A принимает
+проверку личности B; следовательно, пользователи B потенциально получают
+доступ к ресурсам A. На схеме стрелка аутентификации поэтому полезнее стрелки
+«доверия»: она меньше провоцирует ошибку, при которой администратор создаёт
+trust в обратную сторону и затем расширяет его до двустороннего, чтобы
+«заработало».</p>
+
+<div class="code-example"><pre><code class="text">Односторонняя модель, читаемая по доступу:
+
+ Partner user ---- билет/логон ----> CORP resource
+   ^
+   |
+  CORP trusts PARTNER
+
+Двусторонняя модель добавляет второй независимый риск:
+ CORP user ------------------------> PARTNER resource</code></pre></div>
+
+<p>Forest trust — сильное архитектурное утверждение: он говорит, что два леса
+согласны обрабатывать широкую межлесную идентичность. Выбирайте его, когда
+организации сохранятся надолго, существует много доменов и многим приложениям
+нужна предсказуемая межлесная модель. Если один старый домен предоставляет
+один ресурс, external trust точнее выражает границу. Shortcut trust имеет иной
+смысл: он сокращает маршрут аутентификации внутри уже существующего леса и не
+создаёт новую независимую границу безопасности.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Ситуация</th><th>Минимальное решение</th><th>Почему не шире</th></tr></thead><tbody>
+<tr><td>Один портал для подрядчика</td><td>Односторонний external/forest trust по фактической границе, ACL группы.</td><td>Двусторонность не нужна потоку.</td></tr>
+<tr><td>Долгое сотрудничество двух лесов</td><td>Forest trust с DNS, владельцами и фильтрацией.</td><td>Набор доменных external trusts плохо масштабируется.</td></tr>
+<tr><td>Миграция после покупки</td><td>Временный trust, миграционный план, отзыв.</td><td>Вечный «переходный» trust сохраняет риск.</td></tr>
+<tr><td>Unix Kerberos realm</td><td>Realm trust и проверка шифров/принципалов.</td><td>AD-домен не является заменой realm.</td></tr>
+</tbody></table></div>
+
+<p>SID filtering не следует воспринимать как переключатель, мешающий работе.
+Это проверка того, что другая сторона не навязала доверяющей среде
+идентификаторы, которыми она не вправе распоряжаться. Особенно опасно
+сочетание ослабленной фильтрации, широких ACL по старым SID и отсутствия
+инвентаря <code>SIDHistory</code>. При миграции SIDHistory должен иметь
+владельца, основание, дату окончания и тест: после удаления истории доступ
+должен обеспечиваться новым SID или быть сознательно закрыт.</p>
+
+<div class="code-example"><pre><code class="text">Контролируемая миграция SIDHistory
+
+старый ACL: FILE01\Share -> OLD\Finance-Read
+  |
+миграция пользователя + временный SIDHistory
+  |
+перевод ACL: FILE01\Share -> NEW\Finance-Read
+  |
+тест нового токена -> удаление SIDHistory -> повторный тест
+
+Нельзя: оставить историю «пока никто не жалуется».</code></pre></div>
+
+<p>DNS для trust — часть протокола, а не вспомогательная настройка. Conditional
+forwarder с конкретным владельцем обычно понятнее, чем неограниченное
+разрешение внешних зон. Проверяйте прямое и обратное разрешение нужных DC,
+SRV-записи, доступность портов и время. В отчёте об инциденте отделяйте
+«trust не существует» от «trust существует, но клиент выбрал недоступный DC»:
+для пользователя оба выглядят как отказ входа, но исправления противоположны.</p>
+
+<div class="code-example"><pre><code class="powershell"># Диагностируйте с обеих сторон и фиксируйте результат.
+Get-ADTrust -Filter * -Properties Direction,TrustType,SelectiveAuthentication
+Resolve-DnsName -Type SRV "_kerberos._tcp.dc._msdcs.partner.example"
+netdom trust corp.example /domain:partner.example /verify
+klist purge
+klist get krbtgt</code></pre></div>
+
+<div class="warn"><p>Не добавляйте пользователей чужого леса напрямую в
+привилегированные группы домена. Для доступа к приложению создайте локальную
+или доменную ресурсную группу с понятным именем, внесите в неё разрешённую
+внешнюю группу и назначьте ACL именно этой группе. Это уменьшает последствия
+ошибки в trust и делает аудит читаемым.</p></div>
+                </div>
+            </section>
+
+            <section id="operations-review" class="topic-section">
+                <h2>4.9 Эксплуатация</h2>
+                <div class="lesson-content">
+<p>Техническое решение считается завершённым только тогда, когда оно может быть
+проверено другим администратором. Для этого в эксплуатационном описании фиксируют
+цель, границу действия, владельца, зависимые DNS-имена и сети, журнал изменений,
+контрольную метрику и способ отмены. Такая дисциплина может казаться избыточной
+для небольшой среды, однако именно небольшие среды чаще остаются без автора
+исходного решения и превращают одно исключение в постоянную архитектуру.</p>
+
+<div class="code-example"><pre><code class="text">Жизненный цикл настройки AD
+
+Потребность -> модель угроз/ограничений -> pilot
+ |   |
+ v   v
+владелец <- документация <- измерение <- внедрение
+ |   |
+ +-------- пересмотр / удаление --------+
+
+«Создано без ошибки» не является критерием качества.
+Критерий: известны ожидаемый эффект, границы и способ доказать эффект.</code></pre></div>
+
+<p>Разделяйте плоскости управления. Идентичность отвечает за то, кто предъявляет
+учётную запись; аутентификация — как система проверяет это предъявление;
+авторизация — какие операции разрешены; сеть — куда может дойти трафик; журнал
+событий — как восстановить картину. Попытка заменить одну плоскость другой
+создаёт ложное чувство защиты. Например, группа AD не заменяет сегментацию
+сети, а firewall не заменяет разрешение на объект.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Вопрос ревизии</th><th>Доказательство</th><th>Типичная ошибка</th></tr></thead><tbody>
+<tr><td>Кому нужна функция?</td><td>Владелец сервиса и список сценариев.</td><td>«Всем администраторам может пригодиться».</td></tr>
+<tr><td>Какая область затронута?</td><td>OU, site, домен, лес, группа или subnet.</td><td>Выбрать область шире, чем задача.</td></tr>
+<tr><td>Как проверяется результат?</td><td>Команда, журнал, тестовый пользователь и время.</td><td>Опираться на снимок экрана консоли.</td></tr>
+<tr><td>Как отменяется изменение?</td><td>План rollback и резервная копия конфигурации.</td><td>Удалить объект, не зная зависимостей.</td></tr>
+</tbody></table></div>
+
+<p>Для production-процесса полезна трёхступенчатая модель: лаборатория подтверждает синтаксис, pilot подтверждает совместимость с реальными образами, приложениями, а поэтапное развёртывание ограничивает радиус поражения. Нельзя считать результатом лаборатории доказательство того, что политика, репликация или доверие безопасны для всей организации: в лаборатории обычно нет её задержек, наследованных ACL, исключений DNS и старых клиентов.</p>
+
+<div class="code-example"><pre><code class="powershell"># Полезный минимум перед и после изменения:
+Get-Date
+whoami /all
+Get-ADDomainController -Filter * | Select-Object HostName, Site, IPv4Address
+
+# Сохраняйте вывод с номером заявки, а не только в истории консоли.
+New-Item -ItemType Directory -Force -Path C:\Temp\AD-Change |
+ Out-Null</code></pre></div>
+
+<div class="warn"><p>Команды с <code>-Force</code>, массовые изменения ACL и
+ручные правки системных контейнеров не являются признаком экспертности.
+Перед ними нужны подтверждённая причина, резервная копия и критерий остановки.
+Если причина неизвестна, принудительная операция часто уничтожает следы,
+которые позволили бы её установить.</p></div>
+
+<p>Качественная документация отделяет факт от предположения. Факт: команда
+показала конкретный DC, версию или ошибку в указанное время. Предположение:
+эта ошибка объясняет наблюдаемое поведение. Для предположения нужен следующий тест, который может как подтвердить, так, опровергнуть его. Такой подход особенно важен в AD: один пользователь может попасть на другой контроллер домена, другой site или иметь старый токен и поэтому единичный удачный тест не описывает состояние всей среды.</p>
+
+<div class="code-example"><pre><code class="text">Минимальная запись в журнале изменений
+
+Время: 2026-07-14 15:00 UTC+3
+Объект: имя, GUID и область действия
+Гипотеза: какую причину проверяем
+До: сохранённый отчёт / экспорт
+Действие: одна обратимая операция
+После: тот же тест, другой пользователь/узел при необходимости
+Откат: условие, команда и ответственный
+
+Такую запись можно передать дежурной смене без устных пояснений.</code></pre></div>
+
+<p>Права на изменение AD должны быть минимальными и раздельными. Человек,
+который утверждает нужду в политике или trust, не обязательно должен быть тем,
+кто имеет право менять все GPO, связи sites или объекты безопасности. Делегируйте
+операции на конкретную OU, группу или набор объектов, используйте отдельную
+привилегированную учётную запись и проверяйте членство в группах администрирования
+так же регулярно, как и рабочие ACL. Широкое членство в Domain Admins ради
+одной административной операции почти всегда является признаком недоработанного
+процесса.</p>
+
+<div class="note"><p>Автоматизация полезна только при идемпотентности и
+проверяемости: повторный запуск должен либо оставить правильное состояние неизменным, либо завершиться понятной ошибкой. Скрипт, который каждый раз добавляет новую ссылку, группу или connection object и не является безопасной автоматизацией.</p></div>
+
+<p>Наконец, заранее определите, какие события означают успех, предупреждение и
+остановку работ. Для одних изменений это успешный вход тестовой учётной записи,
+для других — отсутствие репликационных ошибок в согласованном окне или
+результирующий отчёт GPO. Наблюдаемость превращает архитектурное правило из
+намерения в управляемое свойство системы и позволяет удалить временное
+исключение, когда первоначальная причина исчезла.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

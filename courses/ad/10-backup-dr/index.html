@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Книга о System State, восстановлении AD, forest recovery и ransomware DR.">
+    <meta name="keywords" content="Active Directory backup, System State, DSRM, authoritative restore, forest recovery">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Бэкап и DR | SKL Academy">
+    <meta property="og:description" content="Книга о System State, восстановлении AD, forest recovery и ransomware DR.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/10-backup-dr/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Бэкап и DR | SKL Academy">
+    <meta name="twitter:description" content="Книга о System State, восстановлении AD, forest recovery и ransomware DR.">
+    <title>Бэкап и DR | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/10-backup-dr/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn">1. Архитектура</button>
+                    <div class="subtopics">
+                        <a href="../01-architecture/#mental-model" class="subtopic">1.1 Логика и физика</a>
+                        <a href="../01-architecture/#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="../01-architecture/#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="../01-architecture/#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="../01-architecture/#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="../01-architecture/#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="../01-architecture/#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="../01-architecture/#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="../01-architecture/#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="../01-architecture/#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="../01-architecture/#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="../01-architecture/#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">2. Проектирование OU</button>
+                    <div class="subtopics">
+                        <a href="../02-ou-design/#ou-purpose" class="subtopic">2.1 Зачем OU</a>
+                        <a href="../02-ou-design/#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="../02-ou-design/#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="../02-ou-design/#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="../02-ou-design/#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="../02-ou-design/#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="../02-ou-design/#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="../02-ou-design/#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="../02-ou-design/#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="../02-ou-design/#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="../02-ou-design/#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="../02-ou-design/#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">3. Службы DNS</button>
+                    <div class="subtopics">
+                        <a href="../03-dns-integration/#dns-dependency" class="subtopic">3.1 Зачем DNS</a>
+                        <a href="../03-dns-integration/#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="../03-dns-integration/#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="../03-dns-integration/#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="../03-dns-integration/#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="../03-dns-integration/#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="../03-dns-integration/#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="../03-dns-integration/#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="../03-dns-integration/#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="../03-dns-integration/#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="../03-dns-integration/#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="../03-dns-integration/#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">4. Доверительные отношения</button>
+                    <div class="subtopics">
+                        <a href="../04-trusts/#trust-model" class="subtopic">4.1 Суть доверия</a>
+                        <a href="../04-trusts/#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="../04-trusts/#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="../04-trusts/#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="../04-trusts/#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="../04-trusts/#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="../04-trusts/#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="../04-trusts/#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="../04-trusts/#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">5. Групповые политики</button>
+                    <div class="subtopics">
+                        <a href="../05-group-policy/#gpo-architecture" class="subtopic">5.1 GPC и GPT</a>
+                        <a href="../05-group-policy/#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="../05-group-policy/#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="../05-group-policy/#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="../05-group-policy/#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="../05-group-policy/#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="../05-group-policy/#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="../05-group-policy/#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="../05-group-policy/#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="../05-group-policy/#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn active">10. Бэкап и DR</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#s10-1" class="subtopic active">10.1 System State</a>
+                        <a href="#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="s10-1" class="topic-section">
+                <h2>10.1 System State</h2>
+                <div class="lesson-content">
+<p><code>ntds.dit</code> — только часть состояния DC. Простая копия файла на работающем
+контроллере не является согласованной поддерживаемой backup copy и не включает SYSVOL,
+registry, boot files, service configuration и AD-aware metadata. Восстановление такой
+копии может создать неясное состояние репликации.</p>
+<p>System State backup использует
+поддерживаемый механизм и включает компоненты, которые нужны для восстановления DC как
+целого. Он должен быть защищён, каталогизирован и регулярно проверен restore-тестом.</p>
+
+<div class="code-example"><pre><code class="text">raw ntds.dit -> incomplete / inconsistent artifact
+System State -> AD DB + SYSVOL + registry + boot + metadata
+  |
+  v
+  supported recovery</code></pre></div>
+
+<div class="info">Согласованный System State сохраняет не только данные, но и контекст, необходимыйAD-aware восстановлению. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> копировать ntds.dit из файловой системы или считать snapshot VM единственным планом DR.</div>
+
+<div class="code-example"><pre><code class="text">wbadmin start systemstatebackup -backupTarget:E: -quiet
+wbadmin get versions -backupTarget:E:</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-2" class="topic-section">
+                <h2>10.2 RPO и RTO</h2>
+                <div class="lesson-content">
+<p>RPO отвечает, сколько изменений AD допустимо потерять; RTO — за какое время сервис должен вернуться. Частота backup должна быть результатом этих чисел, а не настройкой «раз в неделю по умолчанию». Retention учитывает время обнаружения скрытого компрометационного инцидента а не только случайное удаление пользователя.</p>
+
+<p>Следуйте 3-2-1 с отдельными credentials и immutable/offline копией. Если attacker
+с Domain Admin может удалить backup или переписать retention, этот backup не является
+надёжным последним рубежом.</p>
+
+<div class="code-example"><pre><code class="text">production DC -> local backup -> offsite copy -> immutable/offline copy
+ RPO availability ransomware resilience</code></pre></div>
+
+<div class="info">RPO/RTO превращают договорённость с бизнесом в проверяемые параметры расписания ипроцедуры восстановления. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> измерять качество backup только статусом job success и не знать возраст последнейвосстанавливаемой копии.</div>
+
+<div class="code-example"><pre><code class="text">wbadmin get status
+wbadmin get versions -backupTarget:\backupd</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-3" class="topic-section">
+                <h2>10.3 Корзина AD</h2>
+                <div class="lesson-content">
+<p>AD Recycle Bin позволяет восстановить удалённый объект с большинством attributes
+и связей без authoritative restore. Это лучший первый ответ на случайное удаление
+пользователя, группы или OU в пределах deleted object lifetime. Функцию включают
+осознанно: включение необратимо для леса.</p>
+<p>Recycle Bin не заменяет backup. Он не
+исправляет повреждённый лес, ransomware, старую ошибку за пределами retention или
+нужду в восстановлении SYSVOL/GPO.</p>
+
+<div class="code-example"><pre><code class="text">delete user -> Deleted Objects container -> Restore-ADObject
+ |   |
+ +---- within retention only -------+</code></pre></div>
+
+<div class="info">Быстрое object-level восстановление уменьшает необходимость опасного полномасштабногоrestore при обычной административной ошибке. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> восстановить первый совпавший объект без проверки DN, групп и владельца заявки.</div>
+
+<div class="code-example"><pre><code class="powershell">Get-ADObject -SearchBase 'CN=Deleted Objects,DC=contoso,DC=com' `
+ -IncludeDeletedObjects -Filter 'Name -like "*ivanov*"' |
+ Restore-ADObject</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-4" class="topic-section">
+                <h2>10.4 Non-Authoritative</h2>
+                <div class="lesson-content">
+<p>Когда другие DC здоровы, восстановленный DC возвращают non-authoritative. После
+restore он получает актуальные изменения с партнёров: backup — стартовая точка, а не
+новый источник истины. Это нормальный сценарий ремонта одного контроллера.</p>
+<p>AD
+использует USN, invocation ID и протоколы репликации. Поддерживаемая процедура и
+правильная виртуализация защищают от опасных rollback-сценариев. Не откатывайте DC
+дисковым образом, игнорируя рекомендации платформы и AD.</p>
+
+<div class="code-example"><pre><code class="text">DC1 damaged -> restore System State (non-authoritative)
+  |
+  v
+healthy DC2 -------- replication --------> current DC1</code></pre></div>
+
+<div class="info">Здоровая реплика остаётся источником последних данных и минимизирует риск распространитьустаревшее состояние. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> выбирать authoritative restore для любого сбоя одного DC, не проверив здоровых партнёров.</div>
+
+<div class="code-example"><pre><code class="powershell">repadmin /replsummary
+repadmin /showrepl
+dcdiag /v</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-5" class="topic-section">
+                <h2>10.5 Authoritative</h2>
+                <div class="lesson-content">
+<p>Authoritative restore применяют, когда конкретные объекты или часть SYSVOL из
+backup должны победить более новые реплицированные изменения. Процедура поднимает
+версию восстановленных данных, чтобы партнёры приняли их как более новые. Это точный
+инструмент, а не «более сильная кнопка restore».</p>
+<p>До решения определяют scope,
+здоровые реплики, характер удаления и зависимые объекты. Ошибка может распространить
+старые данные на весь домен, поэтому необходим согласованный runbook и change authority.</p>
+
+<div class="code-example"><pre><code class="text">ordinary: backup object version < replicas
+authoritative: backup object + raised version > replicas
+   |
+   v
+  replicates outward</code></pre></div>
+
+<div class="info">Явное ограничение scope сохраняет возможность вернуть именно потерянные данные, а неоткатить неизвестный набор изменений. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> использовать authoritative restore как первую реакцию на panic без анализа USN ирепликации.</div>
+
+<div class="code-example"><pre><code class="powershell"># Команды authoritative restore выполняют только по утверждённому runbook.
+# Сначала зафиксируйте репликационное состояние:
+repadmin /showrepl * /csv > C:\Temp
+epl-before.csv</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-6" class="topic-section">
+                <h2>10.6 DSRM</h2>
+                <div class="lesson-content">
+<p>Directory Services Restore Mode — специальный режим запуска DC, используемый при восстановлении AD. DSRM password задаётся при promotion, должен быть доступен через защищённый break-glass процесс, а не забыт в старой инструкции. Его хранение и доступ проверяют в контролируемом упражнении.</p>
+<p>DSRM — не режим для экспериментов на production. Runbook должен включать консольный доступ, backup target, порядок reboot, сеть, проверку восстановленной службы и безопасный возврат к нормальной репликации.</p>
+
+<div class="code-example"><pre><code class="text">incident -> console access -> boot DSRM -> restore procedure
+   |
+   v
+  validate -> normal boot -> replication</code></pre></div>
+
+<div class="info">Подготовленный аварийный доступ предотвращает ситуацию, где backup существует, новосстановить его некому или нечем. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> хранить DSRM password в той же скомпрометированной AD/парольной учётке.</div>
+
+<div class="code-example"><pre><code class="text"># Identify backup versions before maintenance window
+wbadmin get versions -backupTarget:E:
+bcdedit /enum</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-7" class="topic-section">
+                <h2>10.7 Forest recovery</h2>
+                <div class="lesson-content">
+<p>Forest recovery требуется, когда лес нельзя считать здоровым: DC зашифрованы, компрометация распространилась, репликация несёт разрушительные изменения. Это не набор независимых restore: сначала изолируют инцидент, выбирают доверенную backup точку, затем восстанавливают первый DC корневого домена и следуют топологии.</p>
+
+<p>Runbook должен учитывать FSMO, DNS, SYSVOL, trusts, дочерние домены, AD CS,
+синхронизацию идентичностей и приложения. После возврата DC нельзя автоматически
+считать окружение доверенным —</p>
+<ul class="mark-list"><li>нужен review identities</li><li>секретов</li><li>политик</li></ul>
+<div class="code-example"><pre><code class="text">contain -> trusted backup -> first root-domain DC
+ -> DNS/SYSVOL -> other DCs -> validate AD health
+ -> reset secrets -> staged service reconnect</code></pre></div>
+
+<div class="info">Строгий порядок не позволяет заражённой сети или повреждённой реплике снова испортитьвосстановленный control plane. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> подключить первый восстановленный DC к прежней сети и сразу включить все сервисы.</div>
+
+<div class="code-example"><pre><code class="powershell">repadmin /replsummary
+dcdiag /test:DNS /v
+netdom query fsmo</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-8" class="topic-section">
+                <h2>10.8 Ransomware</h2>
+                <div class="lesson-content">
+<p>Ransomware обычно виден на фазе шифрования, но до неё attacker мог получить
+привилегии, отключить защиту, создать persistence и уничтожить backups. При компрометации
+AD предполагайте риск для Domain Admins, service accounts, GPO, сертификатов и
+интеграционных секретов.</p>
+<p>Восстановление должно идти с clean management host,
+изолированной сетью и проверенной копией. Подключение восстановленных DC к заражённой
+сети раньше containment может заново импортировать вредоносную policy или credential.</p>
+
+<div class="code-example"><pre><code class="text">initial access -> escalation -> AD control -> backup sabotage
+   |
+visible encryption <---------------------+
+recovery: isolate -> restore -> rotate -> validate -> reconnect</code></pre></div>
+
+<div class="info">Подход «restore trust first» признаёт, что данные без надёжной identity plane не даютбезопасного возврата бизнеса. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> считать инцидент закрытым после расшифровки файлов и не менять привилегированные секреты.</div>
+
+<div class="code-example"><pre><code class="powershell">Get-ADUser -LDAPFilter '(adminCount=1)' -Properties WhenChanged |
+ Select SamAccountName,WhenChanged
+Get-GPO -All | Select DisplayName,ModificationTime</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-9" class="topic-section">
+                <h2>10.9 Чеклист DR</h2>
+                <div class="lesson-content">
+<p>Качественный DR измеряется упражнением, а не наличием документа. Команда должна
+подтвердить возраст backup, доступ к immutable copy, DSRM/break-glass, шаги restore,
+контакты владельцев систем, критерии health и порядок credential reset. Результаты
+упражнения превращают в улучшения runbook.</p>
+<div class="spec-table-wrapper"><table class="spec-table"><thead>
+<tr><th>Контроль</th><th>Доказательство</th></tr></thead><tbody>
+<tr><td>System State</td><td>Свежая копия и успешный isolated restore</td></tr>
+<tr><td>Документация</td><td>Offline доступна, актуальна и назначены владельцы</td></tr>
+<tr><td>Безопасность</td><td>Отдельные backup credentials и immutable copy</td></tr>
+<tr><td>Готовность</td><td>Табличное упражнение и техническая тренировка</td></tr>
+</tbody></table></div>
+
+<div class="code-example"><pre><code class="text">plan -> exercise -> findings -> update runbook -> next exercise
+ ^    |
+ +------------------- continuous resilience --------+</code></pre></div>
+
+<div class="info">Тест превращает assumptions о backup, времени и полномочиях в наблюдаемый факт. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект защищается, откуда допустимо управление и как проверить результат.
+</div>
+
+<div class="warn"><strong>Не делай так:</strong> писать DR plan один раз, не тестировать его и считать документ доказательством готовности.</div>
+
+<div class="code-example"><pre><code class="powershell">wbadmin get versions
+repadmin /replsummary
+Get-ADDomainController -Filter * | Select HostName,Site,IsGlobalCatalog</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+
+            <section id="s10-10" class="topic-section">
+                <h2>10.10 Итоги курса</h2>
+                <div class="lesson-content">
+<p>Active Directory — не просто набор DC. Модули курса образуют одну систему:
+логическая структура и DNS задают основу; sites и replication определяют доступность;
+OU/GPO формируют управляемость; identities и groups выражают доступ. Сервисные account
+не должны превращаться в постоянные секреты, tiering не допускает смешения доверия,
+PKI строит проверяемую криптографическую идентичность, а DR доказывает способность
+восстановить control plane.</p>
+<p>Зрелость — это не отсутствие инцидентов, а способность объяснить каждое доверительное отношение, обнаружить отклонение, восстановить сервис без импровизации. Улучшайте архитектуру итерациями: сначала самые опасные paths, затем автоматизация, мониторинг и регулярные упражнения.</p>
+
+<div class="code-example"><pre><code class="text">1–3 Foundation: AD design, DNS, replication
+4–6 Operations: OU/GPO, identities, delegation
+7 Service accounts: managed secrets, least privilege
+8 Tiering: protect credential paths
+9 PKI: cryptographic trust
+10 DR: recover the identity control plane</code></pre></div>
+
+<div class="info">Связь всех модулей предотвращает локальную оптимизацию: удобный сервисный пароль,широкая админская сессия или нетестируемая копия способны перечеркнуть хороший дизайностальных уровней. Архитектурное решение должно быть
+понятно следующему администратору без устного контекста: кто владелец, какой объект
+защищается, откуда допустимо управление и как проверить результат.</div>
+
+<div class="warn"><strong>Не делай так:</strong> рассматривать AD, PKI, endpoint security и backup как независимые команды без общеймодели доверия и общего incident runbook.</div>
+
+<div class="code-example"><pre><code class="powershell"># Финальная регулярная проверка базового health
+dcdiag /q
+repadmin /replsummary
+Get-ADGroupMember 'Domain Admins' -Recursive | Select Name</code></pre></div>
+
+<div class="note">Любое изменение сначала проходит
+инвентаризацию зависимостей, тест в ограниченной области, наблюдение за журналами и
+план отката. Удобство разовой настройки не равно безопасности жизненного цикла.
+В production фиксируют дату ревизии, владельца и доказательство проверки, а не только
+саму команду.</div>
+
+<div class="tip"><strong>Проверь себя.</strong> Что произойдёт при компрометации этого
+объекта? Какие системы перестанут работать при ротации секрета или отзыве доступа?
+Кто заметит отказ и за какое время? Ответы превращают набор технических параметров в
+эксплуатируемый сервис. Если на эти вопросы нет ответа, решение ещё не готово к
+масштабированию.</div>
+
+<div class="tip">Для DR это означает: упражнение должно доказывать способность восстановитьдоверие, а не только наличие файла резервной копии.</div>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Этап</th><th>Доказательство качества</th></tr></thead>
+<tbody><tr><td>Проектирование</td><td>Обоснование, владелец, граница доступа и rollback</td></tr>
+<tr><td>Внедрение</td><td>Pilot, журнал изменений и контрольный тест</td></tr>
+<tr><td>Эксплуатация</td><td>Мониторинг, review прав и актуальная документация</td></tr>
+<tr><td>Инцидент</td><td>Понятный runbook, контакты и безопасный путь восстановления</td></tr>
+</tbody></table></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

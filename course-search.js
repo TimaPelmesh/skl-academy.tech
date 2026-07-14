@@ -56,6 +56,11 @@ class CourseSearchSystem {
         title: 'Windows и PowerShell',
         icon: 'fab fa-windows',
         color: '#0078d4'
+      },
+      'ad': {
+        title: 'Active Directory',
+        icon: 'fas fa-sitemap',
+        color: '#0078d4'
       }
     };
 

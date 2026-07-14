@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Архитектура, обработка и проектирование Group Policy в Active Directory.">
+    <meta name="keywords" content="Group Policy, GPO, GPC, GPT, LSDOU, loopback, gpresult, RSOP">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Групповые политики Active Directory | SKL Academy">
+    <meta property="og:description" content="Архитектура, обработка и проектирование Group Policy в Active Directory.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/05-group-policy/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Групповые политики Active Directory | SKL Academy">
+    <meta name="twitter:description" content="Архитектура, обработка и проектирование Group Policy в Active Directory.">
+    <title>Групповые политики Active Directory | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/05-group-policy/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+            <a href="../06-sites-replication/" class="next-btn" title="Следующий урок">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </a>
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn">1. Архитектура</button>
+                    <div class="subtopics">
+                        <a href="../01-architecture/#mental-model" class="subtopic">1.1 Логика и физика</a>
+                        <a href="../01-architecture/#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="../01-architecture/#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="../01-architecture/#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="../01-architecture/#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="../01-architecture/#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="../01-architecture/#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="../01-architecture/#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="../01-architecture/#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="../01-architecture/#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="../01-architecture/#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="../01-architecture/#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">2. Проектирование OU</button>
+                    <div class="subtopics">
+                        <a href="../02-ou-design/#ou-purpose" class="subtopic">2.1 Зачем OU</a>
+                        <a href="../02-ou-design/#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="../02-ou-design/#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="../02-ou-design/#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="../02-ou-design/#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="../02-ou-design/#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="../02-ou-design/#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="../02-ou-design/#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="../02-ou-design/#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="../02-ou-design/#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="../02-ou-design/#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="../02-ou-design/#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">3. Службы DNS</button>
+                    <div class="subtopics">
+                        <a href="../03-dns-integration/#dns-dependency" class="subtopic">3.1 Зачем DNS</a>
+                        <a href="../03-dns-integration/#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="../03-dns-integration/#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="../03-dns-integration/#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="../03-dns-integration/#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="../03-dns-integration/#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="../03-dns-integration/#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="../03-dns-integration/#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="../03-dns-integration/#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="../03-dns-integration/#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="../03-dns-integration/#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="../03-dns-integration/#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">4. Доверительные отношения</button>
+                    <div class="subtopics">
+                        <a href="../04-trusts/#trust-model" class="subtopic">4.1 Суть доверия</a>
+                        <a href="../04-trusts/#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="../04-trusts/#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="../04-trusts/#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="../04-trusts/#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="../04-trusts/#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="../04-trusts/#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="../04-trusts/#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="../04-trusts/#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn active">5. Групповые политики</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#gpo-architecture" class="subtopic active">5.1 GPC и GPT</a>
+                        <a href="#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">10. Бэкап и DR</button>
+                    <div class="subtopics">
+                        <a href="../10-backup-dr/#s10-1" class="subtopic">10.1 System State</a>
+                        <a href="../10-backup-dr/#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="../10-backup-dr/#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="../10-backup-dr/#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="../10-backup-dr/#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="../10-backup-dr/#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="../10-backup-dr/#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="../10-backup-dr/#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="../10-backup-dr/#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="../10-backup-dr/#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="gpo-architecture" class="topic-section">
+                <h2>5.1 GPC и GPT</h2>
+                <div class="lesson-content">
+<p>Один GPO состоит из двух реплицируемых частей. Group Policy Container (GPC) хранится в Active Directory и содержит метаданные, ссылки и номера версий. Group Policy Template (GPT) лежит в SYSVOL каждого DC и содержит файлы настроек, сценарии и Administrative Templates.</p>
+
+<div class="code-example"><pre><code class="text">Active Directory (GPC)  SYSVOL (GPT)
+CN={GUID},CN=Policies,... \\domain\SYSVOL\domain\Policies\{GUID}
+ displayName  Machine\
+ versionNumber  User\
+ gPCFileSysPath  GPT.INI (Version=...)
+ \  /
+ \---- один логический GPO ----/
+
+Клиент применяет GPO только когда версии согласованы.</code></pre></div>
+
+<div class="warn"><p>Если AD реплицировался раньше SYSVOL или наоборот, клиент может увидеть новую ссылку на GPO, но старые файлы. Не лечите это случайным копированием каталогов SYSVOL: найдите сбой DFS Replication и проверьте согласованность версий.</p></div>
+
+<div class="code-example"><pre><code class="powershell">Get-GPO -All | Select-Object DisplayName, Id, GpoStatus, CreationTime, ModificationTime
+Get-GPOReport -Name "Workstations - Baseline" -ReportType Html -Path .\baseline.html</code></pre></div>
+                </div>
+            </section>
+
+            <section id="cse-processing" class="topic-section">
+                <h2>5.2 Обработка клиентом</h2>
+                <div class="lesson-content">
+<p>Служба Group Policy Client получает список применимых GPO, а Client-Side Extensions (CSE) интерпретируют конкретные разделы: Security Settings, Registry, Group Policy Preferences, Scripts, Software Installation, Folder Redirection, другие. У каждой CSE собственные правила фонового обновления и повторного применения.</p>
+
+<div class="code-example"><pre><code class="text">Загрузка / вход:
+ GPSVC -> ищет DC -> читает GPC -> читает GPT
+ -> определяет применимые GPO
+ -> CSE Security Settings -> параметры безопасности
+ -> CSE Registry -> политики реестра
+ -> CSE Preferences -> предпочтения
+ -> CSE Scripts -> сценарии
+
+«GPO применён» не равно «каждая настройка успешно обработана».</code></pre></div>
+
+<div class="note"><p>Policies обычно принудительно поддерживают заданное состояние. Preferences — управляемые предпочтения; пользователь или другой процесс может изменить часть таких настроек. Выбирайте механизм по требуемой строгости.</p></div>
+
+<p>При проектировании группируйте настройки по области владения и циклу изменений: базовая безопасность, браузер, инженерное ПО, киоск. Не объединяйте всё в один «главный GPO» — его невозможно безопасно тестировать и откатывать.</p>
+                </div>
+            </section>
+
+            <section id="lsdou" class="topic-section">
+                <h2>5.3 Порядок LSDOU</h2>
+                <div class="lesson-content">
+<p>Стандартный порядок — Local, Site, Domain, Organizational Unit (LSDOU). Позднее применённая настройка обычно выигрывает при конфликте но конкретная CSE может иметь особые правила. Вложенные OU обрабатываются от родительской к дочерней.</p>
+
+<div class="code-example"><pre><code class="text">Порядок обработки:
+Local --> Site --> Domain --> OU=Workstations --> OU=Engineering
+   ранее позднее
+
+Конфликт «Screen lock timeout»:
+Domain GPO: 900 sec
+Engineering GPO: 300 sec <-- обычно итоговое значение</code></pre></div>
+
+<p>Компьютерная конфигурация определяется местом объекта компьютера в AD, пользовательская — местом объекта пользователя. Не переносите пользователя в OU компьютеров в надежде получить настройки рабочего места: это ломает модель и затрудняет делегирование.</p>
+
+<div class="tip"><p>Структура OU должна отражать применение политик и делегирование, а не диаграмму отделов HR. Для динамических признаков вроде роли устройства используйте ясные OU или группы с контролируемым процессом перемещения.</p></div>
+                </div>
+            </section>
+
+            <section id="inheritance" class="topic-section">
+                <h2>5.4 Enforced и Block</h2>
+                <div class="lesson-content">
+<p><strong>Block Inheritance</strong> на OU блокирует обычные GPO, пришедшие сверху. Ссылка с флагом <strong>Enforced</strong> проходит через эту блокировку и получает приоритет над обычными наследуемыми ссылками. Оба механизма применяйте крайне редко: они усложняют предсказуемость и расследования.</p>
+
+<div class="code-example"><pre><code class="text">Domain
+ [GPO: Security Baseline, Enforced] -----------+
+ [GPO: Standard Desktop]  |
+ |   |
+ v   v
+OU=Kiosks (Block Inheritance) всё равно применяется
+ [GPO: Kiosk Restrictions]
+
+Итог: Security Baseline + Kiosk Restrictions
+ Standard Desktop заблокирован</code></pre></div>
+
+<div class="warn"><p>Enforced — не средство «гарантировать безопасность». Локальный администратор, неверные ACL GPO, отключённая служба или несовместимая настройка всё ещё могут разрушить ожидаемый результат. Для критических требований нужны контроль состояния и аудит.</p></div>
+
+<p>Сначала используйте отдельную OU с узко назначенными GPO. Block Inheritance оставляйте для документированных исключений; Enforced — для малого набора действительно обязательных базовых правил.</p>
+                </div>
+            </section>
+
+            <section id="targeting" class="topic-section">
+                <h2>5.5 Фильтрация</h2>
+                <div class="lesson-content">
+<p>Ссылка GPO задаёт область видимости (site/domain/OU), а Security Filtering ограничивает применение ACL-правами <code>Read</code> и <code>Apply group policy</code>. Это основной механизм назначения небольшим устойчивым группам.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Механизм</th><th>Когда применять</th><th>Ограничение</th></tr></thead><tbody>
+<tr><td>OU</td><td>Постоянная роль или жизненный цикл объекта</td><td>Требует дисциплины размещения объектов.</td></tr>
+<tr><td>Security filter</td><td>Ясная группа устройств/пользователей</td><td>Проверяйте Read и Apply вместе.</td></tr>
+<tr><td>WMI filter</td><td>Редкие свойства ОС/железа</td><td>Выполняется на клиенте и может замедлять обработку.</td></tr>
+<tr><td>Item-level targeting</td><td>Точная настройка GPP</td><td>Не заменяет понятную архитектуру GPO.</td></tr>
+</tbody></table></div>
+
+<div class="code-example"><pre><code class="powershell"># Пример WMI-фильтра: только Windows 11
+SELECT * FROM Win32_OperatingSystem
+WHERE Version LIKE "10.0%" AND ProductType = "1"
+
+# Сначала проверяйте запрос локально
+Get-CimInstance Win32_OperatingSystem |
+ Select-Object Caption, Version, ProductType</code></pre></div>
+
+<div class="note"><p>Не делайте один WMI-фильтр на каждую модель ноутбука. Рост таких условий создаёт скрытую зависимость, которую трудно заметить в Resultant Set of Policy.</p></div>
+                </div>
+            </section>
+
+            <section id="loopback-slow-link" class="topic-section">
+                <h2>5.6 Loopback</h2>
+                <div class="lesson-content">
+<p>Loopback processing меняет способ выбора <em>пользовательских</em> GPO при входе на определённый компьютер. В режиме Merge сначала применяются обычные пользовательские GPO, затем пользовательские GPO из OU компьютера. В Replace применяются только пользовательские GPO из OU компьютера.</p>
+
+<div class="code-example"><pre><code class="text">Пользователь Alice из OU=Sales входит на Kiosk-17:
+обычный путь: User GPO из OU=Sales
+Merge: User GPO Sales + User GPO OU=Kiosks (последние приоритетнее)
+Replace: только User GPO OU=Kiosks
+
+Сценарии: киоски, RDS/VDI, экзаменационные ПК.
+Не сценарий: «хочу исправить плохую структуру OU пользователей».</code></pre></div>
+
+<p>На медленном канале Windows может не обрабатывать часть расширений в фоновом обновлении. Порог slow link и поведение зависят от политики и CSE. Сценарии запуска, перенаправление папок и установка ПО особенно чувствительны к WAN.</p>
+
+<div class="tip"><p>Проверяйте GPO на реальном удалённом site, а не только в LAN. Для первого входа и критичных компьютерных политик заранее определите, нужна ли синхронная обработка.</p></div>
+                </div>
+            </section>
+
+            <section id="troubleshooting" class="topic-section">
+                <h2>5.7 Диагностика</h2>
+                <div class="lesson-content">
+<p>Начинайте с конкретного пользователя, конкретного компьютера и времени события. Отчёт RSoP показывает результирующий набор и причины отклонения:</p>
+<ul class="mark-list"><li>disabled link</li><li>security filtering</li><li>WMI filter</li><li>недоступный DC или конфликт приоритета</li></ul>
+<div class="code-example"><pre><code class="powershell"># Запускать в контексте проверяемого пользователя/администратора
+gpresult /r
+gpresult /h C:\Temp\gpresult.html
+gpresult /scope computer /v
+
+# Перечитать политики; не заменяет поиск корня проблемы
+gpupdate /force
+
+# Журнал: Microsoft-Windows-GroupPolicy/Operational
+Get-WinEvent -LogName "Microsoft-Windows-GroupPolicy/Operational" -MaxEvents 50</code></pre></div>
+
+<div class="code-example"><pre><code class="text">Порядок диагностики:
+1. Объект находится в ожидаемой OU?
+2. Включена ли часть Computer/User и сама link?
+3. Проходит ли Security Filtering и WMI?
+4. Есть ли SYSVOL/GPC на выбранном DC?
+5. Что сообщает Operational log конкретной CSE?
+6. Какая более приоритетная GPO задаёт конфликтующее значение?</code></pre></div>
+                </div>
+            </section>
+
+            <section id="gpo-design" class="topic-section">
+                <h2>5.8 Дизайн политик</h2>
+                <div class="lesson-content">
+<p>GPO sprawl — это не просто большое число объектов; это множество дублирующих, неясно названных, не имеющих владельца политик. Он приводит к непредсказуемым конфликтам и долгой обработке входа.</p>
+
+<div class="visual-guide"><ol><li>Используйте имя с областью и назначением: <code>COMP - Baseline - Windows 11</code>, <code>USER - Chrome - Finance</code>.</li><li>Один GPO — одна связная цель и владелец; не «настройки на 2024 год».</li><li>Не редактируйте Default Domain Policy для обычных настроек; оставьте её для параметров уровня домена.</li><li>Тестируйте в pilot OU, сохраняйте HTML-отчёт/резервную копию и план отката.</li><li>Регулярно выявляйте unlinked, empty и дублирующие GPO перед удалением с проверкой зависимостей.</li></ol>
+</div>
+
+<div class="code-example"><pre><code class="powershell"># Резервная копия перед изменением
+Backup-GPO -Name "COMP - Baseline - Windows 11" -Path "\\backup\GPO"
+
+# Найти не связанные с OU/domain/site GPO для ревизии
+Get-GPO -All | Where-Object { $_.GpoStatus -ne "AllSettingsDisabled" } |
+ Select-Object DisplayName, Id, ModificationTime</code></pre></div>
+
+<div class="warn"><p>Наличие GPO в списке ещё не доказывает, что он не связан: окончательное решение об удалении принимайте после проверки ссылок, фильтров, WMI и журналов изменений.</p></div>
+                </div>
+            </section>
+
+            <section id="architecture-deep-dive" class="topic-section">
+                <h2>5.9 Архитектура</h2>
+                <div class="lesson-content">
+<p>Проектирование Group Policy — это управление изменениями конфигурации, а не
+коллекция галочек. У каждого GPO должна быть одна понятная ответственность:
+базовая защита компьютера, параметры браузера, настройка киоска, политика конкретного приложения. Когда в одном объекте смешаны парольная политика, принтеры, ярлыки, BitLocker, сценарии, невозможно ответить, кто владеет изменением, какой тест нужен и что именно надо откатить при регрессии.</p>
+
+<div class="code-example"><pre><code class="text">Предсказуемая библиотека GPO
+
+COMP - Baseline - Windows 11 -> все управляемые ПК
+COMP - Security - Kiosk -> OU=Kiosks
+USER - Browser - Finance -> группа Finance-Users
+USER - RDS - Session Restrictions -> OU=RDS Hosts (loopback)
+
+Неудачное имя:
+GPO_new_final_2025_2 -> неизвестны цель, область и владелец</code></pre></div>
+
+<p>GPC и GPT нужно мыслить как одну версионируемую сущность, размещённую в двух
+репликационных системах. GPC сообщает клиенту, что политика существует и где
+искать шаблон; GPT хранит фактические файлы. Поэтому диагностика «политика не
+применяется» начинается не с бесконечного <code>gpupdate /force</code>, а с
+проверки выбранного DC, доступности SYSVOL, согласования версий и события
+конкретной CSE. Принудительное обновление полезно для теста после исправления,
+но не чинит DNS, DFSR или неверный scope.</p>
+
+<div class="code-example"><pre><code class="text">Клиентская цепочка:
+IP/DNS -> DC Locator -> LDAP: GPC -> SMB: GPT/SYSVOL -> CSE -> результат
+  | |
+  | +-- файлы, GPT.INI, scripts
+  +-- link, ACL, версия, WMI filter
+
+Сбой на любом звене может выглядеть как «GPO проигнорирован».</code></pre></div>
+
+<p>LSDOU следует использовать как модель чтения, а не как игру приоритетов.
+Сначала Local, затем Site, Domain и OU от родительской к дочерней. Поздняя
+настройка обычно перекрывает раннюю, но конкретные расширения имеют собственные
+семантики. Поэтому не строят дизайн на десятках конфликтующих значений одного
+параметра. Лучше установить значение в одном явном месте и убрать старое,
+после того как отчёт RSoP подтверждает отсутствие зависимости.</p>
+
+<div class="code-example"><pre><code class="text">OU=Devices
+ ├─ OU=Standard <- обычная базовая политика
+ ├─ OU=Kiosks <- отдельный режим и явные исключения
+ └─ OU=Servers
+ └─ OU=RDS <- loopback Replace для общих сессий
+
+Не создавайте OU «исключения-2» только для обхода старого Enforced.</code></pre></div>
+
+<p>Security filtering — основной способ сузить применение в пределах
+связанной OU. Группа должна выражать бизнес- или техническую роль, а не
+временную ручную подборку компьютеров. WMI-фильтр уместен, когда признак
+невозможно выразить OU или группой и он стабилен; его запрос выполняется на
+клиенте, поэтому сотни тяжёлых WMI-проверок ухудшают вход и затрудняют
+объяснение результата. Предпочтения с item-level targeting используют для
+точечной доставки настройки, но ими не маскируют плохую структуру объектов.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Требование</th><th>Предпочтительный инструмент</th><th>Почему</th></tr></thead><tbody>
+<tr><td>Все серверы одного назначения</td><td>OU + computer GPO.</td><td>Роль видна по размещению объекта.</td></tr>
+<tr><td>Небольшая устойчивая аудитория</td><td>Security filtering группой.</td><td>Состав прозрачно ревизуется.</td></tr>
+<tr><td>Только Windows конкретного выпуска</td><td>Короткий WMI filter после теста.</td><td>Признак принадлежит ОС.</td></tr>
+<tr><td>Один ярлык при наличии приложения</td><td>GPP item-level targeting.</td><td>Это настройка, а не новая архитектура.</td></tr>
+</tbody></table></div>
+
+<p>Block Inheritance и Enforced — исключения, потому что они скрывают
+контекст. Block Inheritance может быть оправдан для изолированной OU киосков,
+а Enforced — для малого числа базовых ссылок, которые должны пережить блокировку. Но если для обычной работы понадобились оба флага на многих уровнях, это сигнал переосмыслить OU, область ссылок. «Enforced исправил проблему» часто означает лишь, что конфликт перенесён в место и которое сложнее заметить.</p>
+
+<div class="code-example"><pre><code class="text">Проверка замысла, а не только флагов:
+
+Domain: [COMP Baseline] --------------------> наследуется
+OU=Kiosks: Block Inheritance
+OU=Kiosks: [COMP Kiosk] -------------------> применяется
+
+Если Baseline обязан остаться:
+Domain: [COMP Security Minimum, Enforced] -> применяется поверх блока
+
+В документации: почему это именно исключение и кто его пересмотрит.</code></pre></div>
+
+<p>Loopback Replace и Merge описывают пользовательскую конфигурацию в контексте
+компьютера. Они полезны, когда машине требуется определённый пользовательский
+режим независимо от владельца аккаунта: RDS, VDI, киоск, экзаменационный ПК. Replace не означает «более сильный GPO для всех»; он исключает обычные пользовательские настройки, способен неожиданно лишить пользователя параметров диска, браузера или сертификата. Перед включением loopback составьте перечень обязательных user-политик, проверьте вход обычного и привилегированного пользователя.</p>
+
+<div class="code-example"><pre><code class="powershell">gpresult /scope computer /h C:\Temp\computer-gpo.html
+gpresult /scope user /h C:\Temp\user-gpo.html
+Get-GPInheritance -Target "OU=Kiosks,DC=corp,DC=example"
+Get-GPOReport -All -ReportType Xml -Path C:\Temp\all-gpo.xml</code></pre></div>
+
+<div class="warn"><p>Не используйте Group Policy Preferences для хранения
+паролей. Исторические механизмы GPP с паролями создавали восстанавливаемые
+секреты в SYSVOL. Для локальных администраторов применяйте современное LAPS,
+для сервисов — управляемые учётные записи или защищённое хранилище секретов.</p></div>
+                </div>
+            </section>
+
+            <section id="operations-review" class="topic-section">
+                <h2>5.10 Эксплуатация</h2>
+                <div class="lesson-content">
+<p>Техническое решение считается завершённым только тогда, когда оно может быть
+проверено другим администратором. Для этого в эксплуатационном описании фиксируют
+цель, границу действия, владельца, зависимые DNS-имена и сети, журнал изменений,
+контрольную метрику и способ отмены. Такая дисциплина может казаться избыточной
+для небольшой среды, однако именно небольшие среды чаще остаются без автора
+исходного решения и превращают одно исключение в постоянную архитектуру.</p>
+
+<div class="code-example"><pre><code class="text">Жизненный цикл настройки AD
+
+Потребность -> модель угроз/ограничений -> pilot
+ |   |
+ v   v
+владелец <- документация <- измерение <- внедрение
+ |   |
+ +-------- пересмотр / удаление --------+
+
+«Создано без ошибки» не является критерием качества.
+Критерий: известны ожидаемый эффект, границы и способ доказать эффект.</code></pre></div>
+
+<p>Разделяйте плоскости управления. Идентичность отвечает за то, кто предъявляет
+учётную запись; аутентификация — как система проверяет это предъявление;
+авторизация — какие операции разрешены; сеть — куда может дойти трафик; журнал
+событий — как восстановить картину. Попытка заменить одну плоскость другой
+создаёт ложное чувство защиты. Например, группа AD не заменяет сегментацию
+сети, а firewall не заменяет разрешение на объект.</p>
+
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Вопрос ревизии</th><th>Доказательство</th><th>Типичная ошибка</th></tr></thead><tbody>
+<tr><td>Кому нужна функция?</td><td>Владелец сервиса и список сценариев.</td><td>«Всем администраторам может пригодиться».</td></tr>
+<tr><td>Какая область затронута?</td><td>OU, site, домен, лес, группа или subnet.</td><td>Выбрать область шире, чем задача.</td></tr>
+<tr><td>Как проверяется результат?</td><td>Команда, журнал, тестовый пользователь и время.</td><td>Опираться на снимок экрана консоли.</td></tr>
+<tr><td>Как отменяется изменение?</td><td>План rollback и резервная копия конфигурации.</td><td>Удалить объект, не зная зависимостей.</td></tr>
+</tbody></table></div>
+
+<p>Для production-процесса полезна трёхступенчатая модель: лаборатория подтверждает синтаксис, pilot подтверждает совместимость с реальными образами, приложениями, а поэтапное развёртывание ограничивает радиус поражения. Нельзя считать результатом лаборатории доказательство того, что политика, репликация или доверие безопасны для всей организации: в лаборатории обычно нет её задержек, наследованных ACL, исключений DNS и старых клиентов.</p>
+
+<div class="code-example"><pre><code class="powershell"># Полезный минимум перед и после изменения:
+Get-Date
+whoami /all
+Get-ADDomainController -Filter * | Select-Object HostName, Site, IPv4Address
+
+# Сохраняйте вывод с номером заявки, а не только в истории консоли.
+New-Item -ItemType Directory -Force -Path C:\Temp\AD-Change |
+ Out-Null</code></pre></div>
+
+<div class="warn"><p>Команды с <code>-Force</code>, массовые изменения ACL и
+ручные правки системных контейнеров не являются признаком экспертности.
+Перед ними нужны подтверждённая причина, резервная копия и критерий остановки.
+Если причина неизвестна, принудительная операция часто уничтожает следы,
+которые позволили бы её установить.</p></div>
+
+<p>Качественная документация отделяет факт от предположения. Факт: команда
+показала конкретный DC, версию или ошибку в указанное время. Предположение:
+эта ошибка объясняет наблюдаемое поведение. Для предположения нужен следующий тест, который может как подтвердить, так, опровергнуть его. Такой подход особенно важен в AD: один пользователь может попасть на другой контроллер домена, другой site или иметь старый токен и поэтому единичный удачный тест не описывает состояние всей среды.</p>
+
+<div class="code-example"><pre><code class="text">Минимальная запись в журнале изменений
+
+Время: 2026-07-14 15:00 UTC+3
+Объект: имя, GUID и область действия
+Гипотеза: какую причину проверяем
+До: сохранённый отчёт / экспорт
+Действие: одна обратимая операция
+После: тот же тест, другой пользователь/узел при необходимости
+Откат: условие, команда и ответственный
+
+Такую запись можно передать дежурной смене без устных пояснений.</code></pre></div>
+
+<p>Права на изменение AD должны быть минимальными и раздельными. Человек,
+который утверждает нужду в политике или trust, не обязательно должен быть тем,
+кто имеет право менять все GPO, связи sites или объекты безопасности. Делегируйте
+операции на конкретную OU, группу или набор объектов, используйте отдельную
+привилегированную учётную запись и проверяйте членство в группах администрирования
+так же регулярно, как и рабочие ACL. Широкое членство в Domain Admins ради
+одной административной операции почти всегда является признаком недоработанного
+процесса.</p>
+
+<div class="note"><p>Автоматизация полезна только при идемпотентности и
+проверяемости: повторный запуск должен либо оставить правильное состояние неизменным, либо завершиться понятной ошибкой. Скрипт, который каждый раз добавляет новую ссылку, группу или connection object и не является безопасной автоматизацией.</p></div>
+
+<p>Наконец, заранее определите, какие события означают успех, предупреждение и
+остановку работ. Для одних изменений это успешный вход тестовой учётной записи,
+для других — отсутствие репликационных ошибок в согласованном окне или
+результирующий отчёт GPO. Наблюдаемость превращает архитектурное правило из
+намерения в управляемое свойство системы и позволяет удалить временное
+исключение, когда первоначальная причина исчезла.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /**
  * SKL Academy — единый скрипт для всех курсов.
  * Подключать: <script src="../courses.js"></script>
- * На <body> задать data-course="python" | "git" | "web" | "english" | "linux" | "windows" | "networks" | "ai" | "oge"
+ * На <body> задать data-course="python" | "git" | "web" | "english" | "linux" | "windows" | "networks" | "ai" | "oge" | "ad" | "math"
  */
 (function() {
     const COURSE_ID = (document.body && document.body.getAttribute('data-course')) || 'default';

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DNS как механизм поиска служб Active Directory: зоны, SRV-записи, клиентская настройка и диагностика.">
+    <meta name="keywords" content="DNS, Active Directory, SRV, _msdcs, AD-integrated zone, forwarder">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Интеграция DNS и Active Directory | SKL Academy">
+    <meta property="og:description" content="DNS как механизм поиска служб Active Directory: зоны, SRV-записи, клиентская настройка и диагностика.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/03-dns-integration/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Интеграция DNS и Active Directory | SKL Academy">
+    <meta name="twitter:description" content="DNS как механизм поиска служб Active Directory: зоны, SRV-записи, клиентская настройка и диагностика.">
+    <title>Интеграция DNS и Active Directory | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/03-dns-integration/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+            <a href="../04-trusts/" class="next-btn" title="Следующий урок">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </a>
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn">1. Архитектура</button>
+                    <div class="subtopics">
+                        <a href="../01-architecture/#mental-model" class="subtopic">1.1 Логика и физика</a>
+                        <a href="../01-architecture/#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="../01-architecture/#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="../01-architecture/#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="../01-architecture/#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="../01-architecture/#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="../01-architecture/#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="../01-architecture/#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="../01-architecture/#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="../01-architecture/#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="../01-architecture/#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="../01-architecture/#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">2. Проектирование OU</button>
+                    <div class="subtopics">
+                        <a href="../02-ou-design/#ou-purpose" class="subtopic">2.1 Зачем OU</a>
+                        <a href="../02-ou-design/#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="../02-ou-design/#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="../02-ou-design/#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="../02-ou-design/#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="../02-ou-design/#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="../02-ou-design/#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="../02-ou-design/#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="../02-ou-design/#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="../02-ou-design/#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="../02-ou-design/#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="../02-ou-design/#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn active">3. Службы DNS</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#dns-dependency" class="subtopic active">3.1 Зачем DNS</a>
+                        <a href="#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">4. Доверительные отношения</button>
+                    <div class="subtopics">
+                        <a href="../04-trusts/#trust-model" class="subtopic">4.1 Суть доверия</a>
+                        <a href="../04-trusts/#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="../04-trusts/#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="../04-trusts/#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="../04-trusts/#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="../04-trusts/#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="../04-trusts/#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="../04-trusts/#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="../04-trusts/#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">5. Групповые политики</button>
+                    <div class="subtopics">
+                        <a href="../05-group-policy/#gpo-architecture" class="subtopic">5.1 GPC и GPT</a>
+                        <a href="../05-group-policy/#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="../05-group-policy/#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="../05-group-policy/#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="../05-group-policy/#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="../05-group-policy/#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="../05-group-policy/#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="../05-group-policy/#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="../05-group-policy/#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="../05-group-policy/#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">10. Бэкап и DR</button>
+                    <div class="subtopics">
+                        <a href="../10-backup-dr/#s10-1" class="subtopic">10.1 System State</a>
+                        <a href="../10-backup-dr/#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="../10-backup-dr/#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="../10-backup-dr/#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="../10-backup-dr/#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="../10-backup-dr/#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="../10-backup-dr/#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="../10-backup-dr/#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="../10-backup-dr/#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="../10-backup-dr/#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="dns-dependency" class="topic-section">
+                <h2>3.1 Зачем DNS</h2>
+                <div class="lesson-content">
+<p>AD использует DNS не как телефонную книгу серверов, а как протокол обнаружения служб. Клиент ищет DC, Kerberos KDC, LDAP и GC через SRV-записи. Если имя домена «пингуется», это ещё не доказывает работоспособность AD: могут отсутствовать SRV-записи, неверно определяться сайт или быть недоступен нужный DC.</p>
+<div class="code-example"><pre><code class="text">Клиент знает DNS suffix: skl.local
+ |
+_ldap._tcp.dc._msdcs.skl.local → DC01.skl.local
+ |
+LDAP/Kerberos/Netlogon → вход в домен</code></pre></div>
+<div class="warn"><p>Публичный DNS не знает внутренние SRV-записи вашего леса. Клиент домена, у которого в NIC указан 8.8.8.8 или DNS провайдера, рано или поздно потеряет вход, GPO или поиск контроллера.</p></div>
+                </div>
+            </section>
+
+            <section id="integrated-zones" class="topic-section">
+                <h2>3.2 AD-зоны</h2>
+                <div class="lesson-content">
+<p>AD-integrated зона хранит данные зоны в каталоге и реплицируется вместе с AD, а не через отдельные zone transfer. Выберите область репликации осознанно: все DNS-серверы леса, все DNS-серверы домена или конкретный application partition. Для внутренней зоны включайте только secure dynamic updates: объект получает право обновлять собственную запись через AD-аутентификацию.</p>
+<div class="code-example"><pre><code class="text">AD DS replication
+ ├─ DomainDnsZones.skl.local → DNS домена
+ └─ ForestDnsZones.skl.local → _msdcs и данные леса
+
+Dynamic update: computer account → A/PTR record</code></pre></div>
+<p>Статические записи нужны для инфраструктуры с фиксированным именем, но не заменяют корректную динамическую регистрацию. Настройте scavenging после измерения реальных сроков аренды DHCP: агрессивная очистка может удалить запись отключённого, но нужного устройства.</p>
+                </div>
+            </section>
+
+            <section id="srv-locator" class="topic-section">
+                <h2>3.3 Поиск DC</h2>
+                <div class="lesson-content">
+<p>DC Locator сначала использует DNS-суффикс и SRV, затем сопоставляет IP клиента с подсетью AD Site. При наличии site-specific записи клиент выбирает локальный DC; при отсутствии подсети он может обращаться через WAN. Поэтому «медленный логон» часто начинается не с GPO, а с неописанной подсети.</p>
+<div class="code-example"><pre><code class="text">10.20.0.0/16 → Site=Kazan
+Client 10.20.5.8
+ → _ldap._tcp.Kazan._sites.dc._msdcs.skl.local
+ → DC03.skl.local
+
+Нет matching subnet → общий SRV → возможно DC в Moscow</code></pre></div>
+<p>SRV имеют приоритет и вес; обычно их не редактируют вручную. Netlogon регистрирует записи при старте и может перерегистрировать их командой <code>nltest /dsregdns</code>.</p>
+                </div>
+            </section>
+
+            <section id="dns-on-nic" class="topic-section">
+                <h2>3.4 DNS на NIC</h2>
+                <div class="lesson-content">
+<p>На DC в качестве DNS-серверов NIC указывают только внутренние DNS-серверы, обслуживающие AD-зоны. В двух-DC среде обычно каждый DC указывает на другого как preferred, а на себя как alternate либо применяют согласованную, документированную схему запуска. Важнее всего: никаких внешних резолверов в настройках интерфейса DC и клиентов домена.</p>
+<div class="code-example"><pre><code class="text">DC01 NIC DNS: 10.0.0.12 (DC02), 10.0.0.11 (DC01)
+DC02 NIC DNS: 10.0.0.11 (DC01), 10.0.0.12 (DC02)
+Client DNS: 10.0.0.11, 10.0.0.12
+Internet DNS: только через DNS forwarder</code></pre></div>
+<p>Многосетевые DC требуют особого контроля: не регистрируйте в DNS адреса резервных, изолированных или management-интерфейсов и если клиенты по ним не должны ходить. Иначе Locator выдаст недостижимое имя.</p>
+                </div>
+            </section>
+
+            <section id="forwarding" class="topic-section">
+                <h2>3.5 Перенаправители</h2>
+                <div class="lesson-content">
+<p>Внутренний DNS должен быть авторитетен за внутренние зоны и пересылать внешние запросы через forwarders: корпоративный резолвер, шлюз безопасности или разрешённый рекурсивный DNS. Это сохраняет единый контроль, журналирование, фильтрацию. Root hints — резервный путь при отсутствии forwarder но обычно не желаемый маршрут в корпоративной сети.</p>
+<p>Conditional forwarder направляет только определённый namespace: запросы к <code>partner.example</code> — на DNS партнёра, остальные — на обычные forwarders. Если требуется доверие между лесами, DNS-разрешение namespace — обязательная предпосылка, а не побочная настройка.</p>
+<div class="tip"><p>Не создавайте внутреннюю первичную зону для публичного имени партнёра, чтобы «быстрее открывался сайт»: вы теневым образом скроете его реальные публичные записи.</p></div>
+                </div>
+            </section>
+
+            <section id="msdcs-splitdns" class="topic-section">
+                <h2>3.6 Зона _msdcs</h2>
+                <div class="lesson-content">
+<p>Зона <code>_msdcs.имя-леса</code> содержит критические записи леса: GUID-алиасы DC, SRV Locator и CNAME, используемые репликацией. Её потеря или неверная делегация проявляются как ошибки репликации и поиск неправильных DC. Не удаляйте «странные» записи в _msdcs ради уборки.</p>
+<p>Split-brain (split-horizon) DNS — намеренное существование внутренней, внешней версии одного namespace. Он допустим, если внутренним клиентам нужны внутренние адреса, а внешним — публичные. Но записи надо сопровождать как две независимые зоны и тестировать с обеих сторон.</p>
+<div class="code-example"><pre><code class="text">www.example.com
+ internal DNS → 10.10.5.20
+ public DNS → 203.0.113.20
+
+_msdcs.skl.local
+ internal only → GUID DC, LDAP/Kerberos SRV</code></pre></div>
+                </div>
+            </section>
+
+            <section id="troubleshooting" class="topic-section">
+                <h2>3.7 Диагностика</h2>
+                <div class="lesson-content">
+<p>Диагностируйте цепочку, а не один симптом: NIC клиента → доступность внутреннего DNS → A-запись DC → SRV нужной службы → сайт и подсеть → Netlogon/репликация. Кэш очистите только после фиксации наблюдений, иначе вы уничтожите полезный след.</p>
+<div class="code-example"><pre><code class="powershell">Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.skl.local
+nltest /dsgetdc:skl.local
+dcdiag /test:dns /v
+repadmin /replsummary
+ipconfig /flushdns
+ipconfig /registerdns</code></pre></div>
+<p>Если SRV отсутствует, проверяйте службу Netlogon, журналы DNS Server/System, права secure update и состояние репликации разделов DNS. Если SRV есть, но выбран далёкий DC, проверяйте подсети и site links, а не меняйте записи вручную.</p>
+                </div>
+            </section>
+
+            <section id="dns-rules" class="topic-section">
+                <h2>3.8 Правила дизайна</h2>
+                <div class="lesson-content">
+<p>Минимальный устойчивый дизайн: два доступных внутренних DNS на DC, AD-integrated зоны с безопасными обновлениями, документированные области репликации, forwarders для внешнего мира, все подсети назначены сайтам и регулярная проверка DNS/AD репликации. DNS восстанавливают как часть плана восстановления леса.</p>
+<div class="warn"><p>Антипаттерны:</p>
+<ol class="steps-list"><li>внешний DNS в NIC доменной машины</li><li>ручное удаление _msdcs</li><li>один DNS/DC без резервирования</li><li>открытая динамическая регистрация</li><li>условный forwarder «на глаз» без контроля доступности</li><li>создание внутренней зоны, совпадающей с внешней, без стратегии split-brain</li></ol>
+</div>
+<div class="info"><p>Правильный вопрос при любой DNS-настройке: сможет ли новый клиент в этой подсети безопасно найти ближайший DC, Kerberos, нужный ресурс после отказа одного DNS-сервера? Если нет и решение не закончено.</p></div>
+                </div>
+            </section>
+
+            <section id="dns-namespaces" class="topic-section">
+                <h2>3.9 Пространства имён</h2>
+                <div class="lesson-content">
+<p>DNS-дизайн начинается с перечня пространств имён: внутренний AD namespace, публичный namespace, зоны партнёров, обратные зоны и зоны приложений. Имя домена AD выбирают как долгоживущий идентификатор, а не как временное название проекта. Допустимы выделенный внутренний namespace или поддомен публичного имени; важнее заранее определить, кто владеет внешними записями, сертификатами, почтой и split-brain логикой.</p>
+<p>Прямая зона отвечает «какой адрес у имени», обратная — «какое имя у адреса». PTR не является механизмом безопасности, но необходим для диагностики, журналирования, некоторых сервисов. Для DHCP-клиентов заранее решите, кто регистрирует A, PTR: клиент или DHCP-сервер. При защищённых обновлениях это решение связано с учётной записью и от имени которой выполняется обновление.</p>
+<div class="code-example"><pre><code class="text">Прямое разрешение: app01.skl.local → 10.10.4.21
+Обратное разрешение: 10.10.4.21 → app01.skl.local
+
+10.10.4.0/24
+ зона: 4.10.10.in-addr.arpa
+ PTR: 21 → app01.skl.local</code></pre></div>
+<div class="tip">Явная карта зон предотвращает коллизии имён и неожиданные маршруты запроса. Она облегчает интеграцию с публичными сервисами: команда знает, следует ли создавать запись во внутренней зоне, у внешнего провайдера или в обеих. Обратные зоны позволяют быстро увидеть, какой объект занял адрес и соответствует ли имя инвентарю.
+</div>
+<div class="note"><strong>Частая ошибка:</strong> не используйте несуществующий публичный TLD как единственную стратегию без оценки сертификатов и интеграций. Не создавайте wildcard-записи, чтобы скрыть отсутствие правильных записей: они маскируют опечатки и осложняют расследование. Не публикуйте внутренние имена и RFC1918-адреса во внешнем DNS.</div>
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Зона</th><th>Содержимое</th><th>Владелец</th></tr></thead><tbody><tr><td>AD-integrated</td><td>DC, клиенты, внутренние сервисы</td><td>Команда AD/DNS</td></tr><tr><td>Public authoritative</td><td>Интернет-сервисы</td><td>DNS/веб-команда</td></tr><tr><td>Reverse</td><td>PTR адресов</td><td>Сеть/DHCP</td></tr></tbody></table></div>
+                </div>
+            </section>
+
+            <section id="dns-resilience" class="topic-section">
+                <h2>3.10 Отказоустойчивость</h2>
+                <div class="lesson-content">
+<p>DNS — критическая зависимость входа, поэтому его доступность проектируют отдельно от удобства администрирования. Минимум два внутренних DNS-сервера должны быть доступны из каждой клиентской сети; предпочтительно они работают на разных DC, хостах, стойках и, где это оправдано, площадках. Но географическое разнесение не заменяет локальный сервис при недоступном WAN: требования к филиалу определяют наличие local DC/DNS или RODC.</p>
+<p>Защищённые динамические обновления предотвращают захват имён неавторизованными клиентами. Контролируйте ACL зоны и application partitions: право создавать записи не должно быть эквивалентно праву изменить записи DC. Включайте журналирование достаточно подробно для расследования, но учитывайте объём и доступ к журналам. Рекурсию ограничивайте внутренними клиентами; открытый рекурсивный DNS становится инструментом усиления атак.</p>
+<div class="code-example"><pre><code class="text">Клиенты ─┬─ DNS/DC01 ─ AD-integrated zone
+ └─ DNS/DC02 ─ AD-integrated zone
+
+Внешний запрос:
+клиент → внутренний DNS → approved forwarder → Internet
+Internet ─X→ внутренний рекурсивный DNS</code></pre></div>
+<div class="tip">Репликация AD-integrated зоны устраняет отдельный контур передачи зон и использует уже защищённую модель AD. Два резолвера в NIC не делят запросы поровну как балансировщик: второй адрес — резерв, а не повод размещать один из них в публичном интернете.</div>
+<div class="note"><strong>Частая ошибка:</strong> не настраивайте клиентам DNS «на всякий случай» одновременно на DC и на маршрутизатор. Ответ будет зависеть от времени и кэша, а внутренние зоны станут периодически невидимыми. Не разрешайте zone transfer всем: если он нужен для legacy-сервера, ограничьте адреса и документируйте исключение.</div>
+<div class="visual-guide"><p><strong>Чек-лист устойчивости:</strong></p>
+<ol class="steps-list"><li>проверены оба DNS с каждой сети</li><li>forwarders доступны и имеют резерв</li><li>secure updates включены</li><li>scavenging согласован с DHCP lease</li><li>резервная копия System State проверена восстановлением</li><li>доступ к DNS-консолям ограничен</li></ol>
+</div>
+                </div>
+            </section>
+
+            <section id="dns-operations" class="topic-section">
+                <h2>3.11 Эксплуатация</h2>
+                <div class="lesson-content">
+<p>DNS-инцидент нужно классифицировать до исправления. Ошибка одной записи отличается от отказа рекурсии, отсутствия SRV, сломанной репликации зоны, неверного suffix search list и выбора не того сайта. Начинайте с конкретного клиента и фиксируйте IP, DNS-адреса, суффикс, результат запроса и выбранный DC. Затем проверяйте тот же запрос на каждом DNS-сервере. Такой порядок отделяет проблему данных от проблемы пути.</p>
+<div class="code-example"><pre><code class="powershell">ipconfig /all
+Resolve-DnsName dc01.skl.local -Server 10.10.0.11
+Resolve-DnsName _kerberos._tcp.dc._msdcs.skl.local -Type SRV
+Resolve-DnsName 10.10.4.21 -Type PTR
+Get-DnsServerZone
+dcdiag /test:dns /e /v</code></pre></div>
+<p>При отсутствии DC Locator не удаляйте и не создавайте SRV вручную первым действием. Проверьте здоровье AD репликации, Netlogon, права зоны и корректность DNS-серверов на DC. Ручная запись может кратко скрыть симптом, но не восстановит регистрацию после следующего изменения. После устранения причины перерегистрируйте записи и сверяйте результат с несколькими DNS.</p>
+<div class="code-example"><pre><code class="text">Проблема: клиент не входит в домен
+1. Внутренний DNS в NIC? нет → исправить DHCP/NIC
+2. A-запись DC отвечает? нет → зона/сеть
+3. SRV _ldap отвечает? нет → Netlogon/репликация
+4. Сайт соответствует подсети? нет → Sites and Services
+5. LDAP/Kerberos доступны? нет → DC/Firewall/время</code></pre></div>
+<div class="tip">Последовательная проверка снижает риск разрушительных «исправлений» в рабочей зоне. Она также создаёт повторяемую инструкцию для первой линии: команда передаёт факты, а не формулировку «DNS иногда не работает».</div>
+<div class="note"><strong>Частая ошибка:</strong> не очищайте кэш, не перезагружайте DC и не удаляйте зону до сбора минимальных доказательств. Эти действия меняют состояние и удлиняют расследование. Не считайте успешный ping проверкой DNS-служб AD: ICMP использует только A/AAAA-запись и ничего не говорит о SRV или Kerberos.</div>
+<div class="info"><p>Ежемесячный контроль включает проверку зон, SRV, replication summary, устаревших записей, доступности forwarders и соответствия новых подсетей сайтам. DNS-дизайн живёт вместе с сетью, а не заканчивается после установки первого DC.</p></div>
+                </div>
+            </section>
+
+            <section id="dns-workbook" class="topic-section">
+                <h2>3.12 Практикум</h2>
+                <div class="lesson-content">
+<p>Проектирование DNS-зон, SRV-регистрации, forwarders и клиентского locator должно быть доказуемым. Сначала собирают факты: владельцев сервисов, перечень зависимых систем, сетевые ограничения, требования к доступности, срокам восстановления, аудиту. Затем формулируют несколько вариантов, выбирают минимально сложный, записывают измеримые критерии успеха. Формулировка «так исторически сложилось» не является требованием и не должна переживать пересмотр дизайна.</p>
+<p>Полезный приём — отделить решение от реализации. Решение описывает границу, владельца, допустимый риск, ожидаемое поведение при отказе; реализация перечисляет конкретные OU, DNS-зоны, контроллеры, группы или команды. Тогда изменение имени сервера не превращает архитектурный документ в ложный а новый инженер может проверить намерение до изменения конфигурации.</p>
+<div class="tip">Внутренние AD-integrated зоны, два доступных DNS и чёткий путь через forwarders дают клиенту предсказуемый поиск DC и внешних имён без смешения полномочий. Такой подход уменьшает число неявных исключений. Он позволяет команде объяснить не только нормальную работу, но и последствия отказа, расширения организации или появления нового приложения. Хороший дизайн выдерживает вопрос «кто изменит это через два года и по каким правилам?».</div>
+<div class="note"><strong>Частая ошибка:</strong> нельзя исправлять DNS случайной ручной записью или публичным резолвером в NIC: нужно установить, какой участок цепочки — клиент, зона, Netlogon, репликация или сайт — нарушен. Антипаттерн обычно выглядит быстрее в день внедрения, но переносит цену в инциденты и аудит. Исключение допустимо только с владельцем, сроком пересмотра, мониторингом и планом удаления. Если исключение становится типовым, надо изменить базовую модель, а не размножать ручные настройки.</div>
+<h3>Методика проверки</h3>
+<p>Перед изменением зафиксируйте исходные результаты и согласуйте окно. Внесите одно обратимое изменение, проверьте его с точки зрения пользователя и службы, затем зарегистрируйте итог. Для критичной инфраструктуры тестируйте не только успешный запрос, но и отказ одного узла, недоступность канала, истечение кэша и восстановление из резервной копии. Автоматизация полезна лишь после того, как вручную подтверждён правильный сценарий.</p>
+<div class="visual-guide"><p><strong>Проектный чек-лист:</strong></p>
+<ol class="steps-list"><li>определена цель</li><li>известен владелец</li><li>описана граница ответственности</li><li>есть метрика успеха</li><li>проверен отказ</li><li>задокументирован откат</li><li>назначена дата ревизии</li><li>исключения имеют обоснование</li></ol>
+</div>
+<div class="code-example"><pre><code class="text">Требование → вариант → риск → владелец
+ ↓ ↓ ↓
+ тестовый проверка решение об
+ сценарий отказа эксплуатации
+
+Документация обновляется после проверки,
+а не до того, как факт подтверждён.</code></pre></div>
+<div class="code-example"><pre><code class="powershell">Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.skl.local
+dcdiag /test:dns /v
+ipconfig /registerdns</code></pre></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -115,6 +115,14 @@
                 "name": "Технический английский — Увеличение словарного запаса до B2",
                 "url": "https://skl-academy.tech/courses/english/01-foundations/"
               }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Course",
+                "name": "Бесплатный курс Active Directory",
+                "url": "https://skl-academy.tech/courses/ad/01-architecture/"
+              }
             }
           ]
         }
@@ -292,7 +300,7 @@
         <div class="hero-stats-block">
           <div class="stats-container">
             <div class="stat-block" style="--stat-delay: 0.1s;">
-              <div class="stat-number stat-counter" data-count="9" data-duration="1200">0</div>
+              <div class="stat-number stat-counter" data-count="10" data-duration="1200">0</div>
               <div class="stat-label">Курсов</div>
             </div>
             <div class="stat-block" style="--stat-delay: 0.25s;">
@@ -554,6 +562,33 @@
               <i class="fas fa-info-circle ml-2"></i>
             </button>
             <a href="courses/math/01-part1-baza/" class="course-button">
+              Перейти
+              <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course 10: Active Directory -->
+      <div class="course-card">
+        <div class="p-6">
+          <div class="flex items-center">
+            <div class="course-icon-container flex-shrink-0 bg-gray-100 p-3 rounded-xl">
+              <i class="fas fa-sitemap text-indigo-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-xl font-medium text-gray-900">Active Directory</h3>
+            </div>
+          </div>
+          <div class="mt-4">
+            <p class="text-gray-600">Архитектура AD, OU, DNS, trusts, GPO, репликация, gMSA, Tiering, PKI и Disaster Recovery.</p>
+          </div>
+          <div class="mt-6 flex space-x-4 course-card-actions">
+            <button type="button" class="course-button-secondary" data-modal-target="modal-ad">
+              Подробнее
+              <i class="fas fa-info-circle ml-2"></i>
+            </button>
+            <a href="courses/ad/01-architecture/" class="course-button">
               Перейти
               <i class="fas fa-arrow-right ml-2"></i>
             </a>
@@ -1173,6 +1208,50 @@
       </div>
       <div class="modal-footer">
         <a href="courses/math/01-part1-baza/" class="course-button">
+          Перейти к курсу
+          <i class="fas fa-arrow-right ml-2"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно для курса Active Directory -->
+  <div class="modal" id="modal-ad">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-sitemap text-blue-600 mr-3"></i>Active Directory</h3>
+        <button class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <p class="modal-lead">Практический курс по Active Directory: от логической архитектуры и OU до GPO, репликации, безопасности Tiering, PKI и Disaster Recovery.</p>
+        </div>
+        <div class="modal-divider"></div>
+        <div class="modal-section">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="modal-subtitle">Что разберём</h4>
+              <ul class="modal-list">
+                <li>• Лес, домен, DC, GC и роли FSMO</li>
+                <li>• OU, AGDLP, DNS и SRV-записи</li>
+                <li>• Trusts, GPO (LSDOU), сайты и репликация</li>
+                <li>• gMSA, Tier Model, LAPS, AD CS, бэкап и DR</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="modal-subtitle">Кому подойдёт</h4>
+              <ul class="modal-list">
+                <li>• Системным администраторам Windows</li>
+                <li>• Инженерам инфраструктуры и безопасности</li>
+                <li>• Тем, кто готовится к работе с корпоративным AD</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="courses/ad/01-architecture/" class="course-button">
           Перейти к курсу
           <i class="fas fa-arrow-right ml-2"></i>
         </a>

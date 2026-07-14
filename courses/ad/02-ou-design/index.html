@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Практическая модель OU, групп, делегирования и жизненного цикла объектов Active Directory.">
+    <meta name="keywords" content="OU, AGDLP, AGUDLP, группы Active Directory, делегирование, GPO">
+    <meta name="author" content="SKL Academy">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Проектирование OU в Active Directory | SKL Academy">
+    <meta property="og:description" content="Практическая модель OU, групп, делегирования и жизненного цикла объектов Active Directory.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://skl-academy.tech/courses/ad/02-ou-design/">
+    <meta property="og:site_name" content="SKL Academy">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Проектирование OU в Active Directory | SKL Academy">
+    <meta name="twitter:description" content="Практическая модель OU, групп, делегирования и жизненного цикла объектов Active Directory.">
+    <title>Проектирование OU в Active Directory | SKL Academy</title>
+    <link rel="canonical" href="https://skl-academy.tech/courses/ad/02-ou-design/">
+    <link rel="stylesheet" href="../../courses.css?v=20260714-lists">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
+</head>
+<body data-course="ad">
+    <header>
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <h1 class="header-title">Active Directory</h1>
+        <div class="header-buttons">
+            <div class="color-scheme-buttons">
+                <button class="color-scheme-btn" data-color="purple" title="Фиолетовая схема" aria-label="Фиолетовая цветовая схема">
+                    <span class="color-dot" style="background: #6c63ff;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="orange" title="Оранжевая схема" aria-label="Оранжевая цветовая схема">
+                    <span class="color-dot" style="background: #f97316;"></span>
+                </button>
+                <button class="color-scheme-btn" data-color="blue" title="Синяя схема" aria-label="Синяя цветовая схема">
+                    <span class="color-dot" style="background: #3b82f6;"></span>
+                </button>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+                <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+            <button class="mobile-settings-btn" id="mobileSettingsTrigger" title="Настройки" aria-label="Открыть настройки">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            </button>
+            <a href="../03-dns-integration/" class="next-btn" title="Следующий урок">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+            </a>
+            <a href="/" class="exit-btn" title="На главную">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="sidebar" class="sidebar">
+            <div class="course-structure">
+                <div class="topic">
+                    <button class="topic-btn">1. Архитектура</button>
+                    <div class="subtopics">
+                        <a href="../01-architecture/#mental-model" class="subtopic">1.1 Логика и физика</a>
+                        <a href="../01-architecture/#forest-domain-ou" class="subtopic">1.2 Лес и домен</a>
+                        <a href="../01-architecture/#boundaries" class="subtopic">1.3 Две границы</a>
+                        <a href="../01-architecture/#domain-controllers" class="subtopic">1.4 Контроллер домена</a>
+                        <a href="../01-architecture/#gc-and-fsmo" class="subtopic">1.5 GC и FSMO</a>
+                        <a href="../01-architecture/#role-placement" class="subtopic">1.6 Размещение ролей</a>
+                        <a href="../01-architecture/#domain-decision" class="subtopic">1.7 Один или много</a>
+                        <a href="../01-architecture/#architecture-antipatterns" class="subtopic">1.8 Антипаттерны</a>
+                        <a href="../01-architecture/#replication-sites" class="subtopic">1.9 Сайты и каналы</a>
+                        <a href="../01-architecture/#identity-security" class="subtopic">1.10 Модель привилегий</a>
+                        <a href="../01-architecture/#architecture-checklist" class="subtopic">1.11 Чеклист</a>
+                        <a href="../01-architecture/#architecture-workbook" class="subtopic">1.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn active">2. Проектирование OU</button>
+                    <div class="subtopics" style="max-height: 1000px;">
+                        <a href="#ou-purpose" class="subtopic active">2.1 Зачем OU</a>
+                        <a href="#strategy-choice" class="subtopic">2.2 Стратегии OU</a>
+                        <a href="#golden-tree" class="subtopic">2.3 Эталонная структура</a>
+                        <a href="#agd-lp" class="subtopic">2.4 Модель AGDLP</a>
+                        <a href="#group-scopes" class="subtopic">2.5 Области групп</a>
+                        <a href="#delegation" class="subtopic">2.6 Делегирование</a>
+                        <a href="#lifecycle-naming" class="subtopic">2.7 Жизненный цикл</a>
+                        <a href="#ou-antipatterns" class="subtopic">2.8 Антипаттерны</a>
+                        <a href="#gpo-and-ou" class="subtopic">2.9 OU и GPO</a>
+                        <a href="#access-governance" class="subtopic">2.10 Владение доступом</a>
+                        <a href="#ou-migration" class="subtopic">2.11 Миграция OU</a>
+                        <a href="#ou-workbook" class="subtopic">2.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">3. Службы DNS</button>
+                    <div class="subtopics">
+                        <a href="../03-dns-integration/#dns-dependency" class="subtopic">3.1 Зачем DNS</a>
+                        <a href="../03-dns-integration/#integrated-zones" class="subtopic">3.2 AD-зоны</a>
+                        <a href="../03-dns-integration/#srv-locator" class="subtopic">3.3 Поиск DC</a>
+                        <a href="../03-dns-integration/#dns-on-nic" class="subtopic">3.4 DNS на NIC</a>
+                        <a href="../03-dns-integration/#forwarding" class="subtopic">3.5 Перенаправители</a>
+                        <a href="../03-dns-integration/#msdcs-splitdns" class="subtopic">3.6 Зона _msdcs</a>
+                        <a href="../03-dns-integration/#troubleshooting" class="subtopic">3.7 Диагностика</a>
+                        <a href="../03-dns-integration/#dns-rules" class="subtopic">3.8 Правила дизайна</a>
+                        <a href="../03-dns-integration/#dns-namespaces" class="subtopic">3.9 Пространства имён</a>
+                        <a href="../03-dns-integration/#dns-resilience" class="subtopic">3.10 Отказоустойчивость</a>
+                        <a href="../03-dns-integration/#dns-operations" class="subtopic">3.11 Эксплуатация</a>
+                        <a href="../03-dns-integration/#dns-workbook" class="subtopic">3.12 Практикум</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">4. Доверительные отношения</button>
+                    <div class="subtopics">
+                        <a href="../04-trusts/#trust-model" class="subtopic">4.1 Суть доверия</a>
+                        <a href="../04-trusts/#direction-transitivity" class="subtopic">4.2 Направление доступа</a>
+                        <a href="../04-trusts/#trust-types" class="subtopic">4.3 Типы трастов</a>
+                        <a href="../04-trusts/#forest-design" class="subtopic">4.4 Лес или домен</a>
+                        <a href="../04-trusts/#sid-filtering" class="subtopic">4.5 SID Filtering</a>
+                        <a href="../04-trusts/#merger-scenarios" class="subtopic">4.6 Сценарии M&A</a>
+                        <a href="../04-trusts/#trust-operations" class="subtopic">4.7 Проверка трастов</a>
+                        <a href="../04-trusts/#architecture-deep-dive" class="subtopic">4.8 Архитектура</a>
+                        <a href="../04-trusts/#operations-review" class="subtopic">4.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">5. Групповые политики</button>
+                    <div class="subtopics">
+                        <a href="../05-group-policy/#gpo-architecture" class="subtopic">5.1 GPC и GPT</a>
+                        <a href="../05-group-policy/#cse-processing" class="subtopic">5.2 Обработка клиентом</a>
+                        <a href="../05-group-policy/#lsdou" class="subtopic">5.3 Порядок LSDOU</a>
+                        <a href="../05-group-policy/#inheritance" class="subtopic">5.4 Enforced и Block</a>
+                        <a href="../05-group-policy/#targeting" class="subtopic">5.5 Фильтрация</a>
+                        <a href="../05-group-policy/#loopback-slow-link" class="subtopic">5.6 Loopback</a>
+                        <a href="../05-group-policy/#troubleshooting" class="subtopic">5.7 Диагностика</a>
+                        <a href="../05-group-policy/#gpo-design" class="subtopic">5.8 Дизайн политик</a>
+                        <a href="../05-group-policy/#architecture-deep-dive" class="subtopic">5.9 Архитектура</a>
+                        <a href="../05-group-policy/#operations-review" class="subtopic">5.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">6. Репликация</button>
+                    <div class="subtopics">
+                        <a href="../06-sites-replication/#sites-subnets" class="subtopic">6.1 Сайты и подсети</a>
+                        <a href="../06-sites-replication/#site-affinity" class="subtopic">6.2 Привязка к сайту</a>
+                        <a href="../06-sites-replication/#intrasite-intersite" class="subtopic">6.3 Два вида репликации</a>
+                        <a href="../06-sites-replication/#site-links" class="subtopic">6.4 Связи сайтов</a>
+                        <a href="../06-sites-replication/#kcc-connections" class="subtopic">6.5 KCC и bridgehead</a>
+                        <a href="../06-sites-replication/#wan-design" class="subtopic">6.6 Дизайн WAN</a>
+                        <a href="../06-sites-replication/#replication-health" class="subtopic">6.7 Здоровье репликации</a>
+                        <a href="../06-sites-replication/#site-antipatterns" class="subtopic">6.8 Антипаттерны</a>
+                        <a href="../06-sites-replication/#architecture-deep-dive" class="subtopic">6.9 Архитектура</a>
+                        <a href="../06-sites-replication/#operations-review" class="subtopic">6.10 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">7. Сервисные учетки</button>
+                    <div class="subtopics">
+                        <a href="../07-service-accounts/#s7-1" class="subtopic">7.1 Сервисные учётки</a>
+                        <a href="../07-service-accounts/#s7-2" class="subtopic">7.2 Kerberoasting</a>
+                        <a href="../07-service-accounts/#s7-3" class="subtopic">7.3 user → gMSA</a>
+                        <a href="../07-service-accounts/#s7-4" class="subtopic">7.4 KDS root key</a>
+                        <a href="../07-service-accounts/#s7-5" class="subtopic">7.5 gMSA в ферме</a>
+                        <a href="../07-service-accounts/#s7-6" class="subtopic">7.6 SPN</a>
+                        <a href="../07-service-accounts/#s7-7" class="subtopic">7.7 Когда не gMSA</a>
+                        <a href="../07-service-accounts/#s7-8" class="subtopic">7.8 Least privilege</a>
+                        <a href="../07-service-accounts/#s7-9" class="subtopic">7.9 Чеклист</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">8. Безопасность (Tiering)</button>
+                    <div class="subtopics">
+                        <a href="../08-security-tiering/#s8-1" class="subtopic">8.1 Путь атаки</a>
+                        <a href="../08-security-tiering/#s8-2" class="subtopic">8.2 LSASS и станции</a>
+                        <a href="../08-security-tiering/#s8-3" class="subtopic">8.3 Модель Tier</a>
+                        <a href="../08-security-tiering/#s8-4" class="subtopic">8.4 PAW</a>
+                        <a href="../08-security-tiering/#s8-5" class="subtopic">8.5 Отдельные учётки</a>
+                        <a href="../08-security-tiering/#s8-6" class="subtopic">8.6 LAPS</a>
+                        <a href="../08-security-tiering/#s8-7" class="subtopic">8.7 Credential Guard</a>
+                        <a href="../08-security-tiering/#s8-8" class="subtopic">8.8 Границы входа</a>
+                        <a href="../08-security-tiering/#s8-9" class="subtopic">8.9 Наблюдение</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">9. PKI / AD CS</button>
+                    <div class="subtopics">
+                        <a href="../09-pki-adcs/#s9-1" class="subtopic">9.1 Зачем PKI</a>
+                        <a href="../09-pki-adcs/#s9-2" class="subtopic">9.2 Не online Root</a>
+                        <a href="../09-pki-adcs/#s9-3" class="subtopic">9.3 Иерархия CA</a>
+                        <a href="../09-pki-adcs/#s9-4" class="subtopic">9.4 Шаблоны</a>
+                        <a href="../09-pki-adcs/#s9-5" class="subtopic">9.5 Autoenrollment</a>
+                        <a href="../09-pki-adcs/#s9-6" class="subtopic">9.6 CRL и OCSP</a>
+                        <a href="../09-pki-adcs/#s9-7" class="subtopic">9.7 Типовые сценарии</a>
+                        <a href="../09-pki-adcs/#s9-8" class="subtopic">9.8 Защита ключей</a>
+                        <a href="../09-pki-adcs/#s9-9" class="subtopic">9.9 Эксплуатация</a>
+                    </div>
+                </div>
+                
+                <div class="topic">
+                    <button class="topic-btn">10. Бэкап и DR</button>
+                    <div class="subtopics">
+                        <a href="../10-backup-dr/#s10-1" class="subtopic">10.1 System State</a>
+                        <a href="../10-backup-dr/#s10-2" class="subtopic">10.2 RPO и RTO</a>
+                        <a href="../10-backup-dr/#s10-3" class="subtopic">10.3 Корзина AD</a>
+                        <a href="../10-backup-dr/#s10-4" class="subtopic">10.4 Non-Authoritative</a>
+                        <a href="../10-backup-dr/#s10-5" class="subtopic">10.5 Authoritative</a>
+                        <a href="../10-backup-dr/#s10-6" class="subtopic">10.6 DSRM</a>
+                        <a href="../10-backup-dr/#s10-7" class="subtopic">10.7 Forest recovery</a>
+                        <a href="../10-backup-dr/#s10-8" class="subtopic">10.8 Ransomware</a>
+                        <a href="../10-backup-dr/#s10-9" class="subtopic">10.9 Чеклист DR</a>
+                        <a href="../10-backup-dr/#s10-10" class="subtopic">10.10 Итоги курса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="content" class="content sidebar-active">
+            <section id="ou-purpose" class="topic-section">
+                <h2>2.1 Зачем OU</h2>
+                <div class="lesson-content">
+<p>OU имеют три рабочих назначения: делегировать ограниченные права, применять GPO к управляемому набору объектов, делать жизненный цикл объектов понятным. Они не являются списком подразделений, если подразделения не различаются по этим трём признакам. Хорошая OU отвечает на вопрос «какая политика и какой владелец здесь действуют?».</p>
+<div class="note"><p>Не создавайте OU только ради красивой навигации в ADUC. Поиск, сохранённые запросы и атрибуты решают задачу представления без усложнения политики наследования.</p></div>
+                </div>
+            </section>
+
+            <section id="strategy-choice" class="topic-section">
+                <h2>2.2 Стратегии OU</h2>
+                <div class="lesson-content">
+<p>Стратегия по типу объекта — наиболее стабильная: пользователи, рабочие станции, серверы, сервисные учётные записи получают разные GPO, владельцев. Географическая ветка оправдана, когда площадка имеет собственную поддержку, сетевые настройки или локальные политики. Оргструктура уместна только там, где начальники реально становятся делегатами и структура не меняется ежеквартально.</p>
+<div class="code-example"><pre><code class="text">Проверка выбора:
+Разные базовые GPO? → ветка по типу
+Разные локальные владельцы? → ветка по географии
+Нужна только отчётность? → атрибут Department, не OU</code></pre></div>
+<p>Гибрид допустим: верхний уровень — типы объектов, ниже для рабочих станций — площадки. Нельзя одновременно дублировать один компьютер в «OU=Москва» и «OU=Продажи»: объект имеет единственного родителя.</p>
+                </div>
+            </section>
+
+            <section id="golden-tree" class="topic-section">
+                <h2>2.3 Эталонная структура</h2>
+                <div class="lesson-content">
+<p>Эталонная структура должна быть короткой, предсказуемой и отделять привилегированные объекты от обычных. Глубина оправдана только дополнительной политикой или делегированием на каждом уровне.</p>
+<div class="code-example"><pre><code class="text">OU=SKL
+-- OU=Accounts
+| +-- OU=Standard
+| +-- OU=Privileged
+| +-- OU=Service
+-- OU=Devices
+| +-- OU=Workstations
+| +-- OU=Servers
+-- OU=Groups
+| +-- OU=Role
+| +-- OU=Resource
+-- OU=Staging
+-- OU=Disabled</code></pre></div>
+<p>Контейнеры по умолчанию <code>CN=Users</code> и <code>CN=Computers</code> не являются OU: на них нельзя нормальным образом линковать GPO и делегировать управление. Перенаправьте создание компьютеров и пользователей в проектные OU командой <code>redircmp</code> и <code>redirusr</code>, а существующие объекты мигрируйте планово.</p>
+                </div>
+            </section>
+
+            <section id="agd-lp" class="topic-section">
+                <h2>2.4 Модель AGDLP</h2>
+                <div class="lesson-content">
+<p>AGDLP означает Accounts → Global groups → Domain Local groups → Permissions</p>
+<ol class="steps-list"><li>Accounts — учётные записи</li><li>Global — роли в домене</li><li>Domain Local — права на ресурс</li><li>Permissions — ACL</li></ol>
+<p>. Учётные записи входят в глобальные группы ролей; глобальные группы входят в доменные локальные группы ресурсов; права NTFS, SMB или приложения выдаются только последним. Так смена сотрудника меняет членство роли, а не ACL на десятках папок.</p>
+<div class="code-example"><pre><code class="text">alice → GG_Sales_Read
+ → DL_FS_Contracts_Read → \fs01\Contracts (Read)
+
+AGUDLP для нескольких доменов:
+Accounts → Global → Universal → Domain Local → Permission</code></pre></div>
+<p>Universal-группа реплицируется через GC, поэтому применяйте AGUDLP только при реальной междоменной потребности. В одно-доменном лесу AGDLP проще и дешевле для понимания. Группа — это роль или ресурс, а не «папка пользователей отдела».</p>
+                </div>
+            </section>
+
+            <section id="group-scopes" class="topic-section">
+                <h2>2.5 Области групп</h2>
+                <div class="lesson-content">
+<p>Область определяет, кого группа может содержать и где ей назначают разрешения. Тип (Security или Distribution) определяет, участвует ли она в авторизации. В современном дизайне Security-группы создают с понятным назначением и минимальным владельцем.</p>
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Область</th><th>Типичное назначение</th><th>Где права</th></tr></thead><tbody><tr><td>Global</td><td>Роль в одном домене</td><td>Не напрямую, через DL</td></tr><tr><td>Domain Local</td><td>Доступ к ресурсу домена</td><td>На ресурсе своего домена</td></tr><tr><td>Universal</td><td>Агрегация ролей между доменами</td><td>Через DL</td></tr></tbody></table></div>
+<div class="warn"><p>Не добавляйте пользователя прямо в ACL и не вкладывайте группы произвольно. Это скрывает источник доступа, ломает аудит и делает отзыв прав непроверяемым. Периодически просматривайте эффективное членство, включая вложенные группы.</p></div>
+                </div>
+            </section>
+
+            <section id="delegation" class="topic-section">
+                <h2>2.6 Делегирование</h2>
+                <div class="lesson-content">
+<p>Делегирование строят от операции к OU: службе поддержки разрешают сброс пароля и разблокировку только стандартных пользователей; команде серверов — создание и управление компьютерными объектами в OU=Servers; владельцу ресурса — управлять конкретной группой. Используйте мастер Delegation of Control как старт, затем проверяйте ACL и наследование.</p>
+<div class="code-example"><pre><code class="text">OU=Accounts\Standard
+ Helpdesk: Reset password, unlock, read properties
+OU=Devices\Servers
+ ServerOps: Create/delete computer objects
+Group DL_FS_Project_RW
+ Owner: Project manager (только membership)</code></pre></div>
+<p>Не делегируйте создание объектов в корне домена и не назначайте право «Full Control» ради одного сброса пароля. Защитите привилегированные OU от случайного наследования делегированных прав, а административные аккаунты держите отдельно от обычных.</p>
+                </div>
+            </section>
+
+            <section id="lifecycle-naming" class="topic-section">
+                <h2>2.7 Жизненный цикл</h2>
+                <div class="lesson-content">
+<p>У объекта должны быть владелец, источник истины, дата проверки и путь завершения жизни. Новые устройства помещают в Staging с карантинными политиками, после проверки переводят в целевую OU; уволенных пользователей отключают, снимают сеансы и группы, затем выдерживают срок хранения перед удалением. Disabled — не архив без срока.</p>
+<div class="code-example"><pre><code class="text">GG_<роль>_<доступ> GG_Sales_Contract_Read
+DL_<ресурс>_<доступ> DL_FS_Contracts_Read
+PC-<site>-<asset> PC-MSK-0142
+SVC_<система>_<задача> SVC_Backup_Agent</code></pre></div>
+<p>Соглашение должно быть машинно проверяемым и объяснять назначение, а не пытаться уместить всю биографию объекта. Не включайте в имя персональные данные и не переименовывайте группы без плана обновления зависимых систем.</p>
+                </div>
+            </section>
+
+            <section id="ou-antipatterns" class="topic-section">
+                <h2>2.8 Антипаттерны</h2>
+                <div class="lesson-content">
+<p>Слишком глубокое дерево OU создаёт непредсказуемое наследование GPO; блокировка наследования и Enforced как стандартный приём делают результат неаудируемым. Ещё хуже — OU по проекту для временных участников, когда членство в группе выражает это точнее. Не переносите объект между OU и чтобы выдать доступ к папке: меняйте группу роли.</p>
+<div class="info"><p>Проверка качества:</p>
+<ol class="steps-list"><li>для любой OU можно назвать её GPO, делегата и правило жизненного цикла</li><li>для любой ACL — доменную локальную группу</li><li>для любой группы — владельца и бизнес-цель. Если ответа нет, объект следует перепроектировать</li></ol>
+</div>
+                </div>
+            </section>
+
+            <section id="gpo-and-ou" class="topic-section">
+                <h2>2.9 OU и GPO</h2>
+                <div class="lesson-content">
+<p>GPO связывается с сайтом, доменом или OU, но объект получает итоговую политику по порядку LSDOU: Local, Site, Domain, OU. При вложенных OU более близкая политика обычно побеждает при конфликте. Это не повод строить глубокую иерархию: каждый уровень усложняет объяснение результата. Сначала создайте небольшое число базовых политик, затем отдельные политики для чётко определённых классов устройств или пользователей.</p>
+<div class="code-example"><pre><code class="text">Domain: базовая безопасность
+ OU=Devices: общие настройки устройств
+ OU=Servers: серверное усиление
+ OU=Tier0: политика DC/критичных систем
+
+Наследование — часть дизайна, не случайный эффект.</code></pre></div>
+<p>Security filtering и WMI filter применяйте только когда OU не выражает целевой набор без искусственного перемещения объектов. Фильтрация должна быть документирована и минимальна: сложная WMI-проверка при каждом входе повышает время обработки, трудность диагностики. Если политика относится к устройству и не привязывайте её к OU пользователей из-за удобства.</p>
+<div class="tip">OU выражает устойчивую границу управления, а GPO — конфигурационное намерение. Раздельная модель позволяет изменить правило без перемещения объекта и проверить применение через Resultant Set of Policy. Названия политик должны описывать действие и область, например <code>SEC-Servers-Baseline</code>, а не имя администратора или дату.</div>
+<div class="note"><strong>Частая ошибка:</strong> block Inheritance и Enforced — аварийные инструменты, а не нормальный способ «починить» конфликт. Они скрывают связи между политиками и создают исключения, о которых забывают. Не копируйте один и тот же параметр в десять GPO: определите владельца настройки и один уровень приоритета.</div>
+<div class="spec-table-wrapper"><table class="spec-table"><thead><tr><th>Механизм</th><th>Хорошее применение</th><th>Плохое применение</th></tr></thead><tbody><tr><td>OU link</td><td>Стабильный класс объектов</td><td>Временный проект</td></tr><tr><td>Security filter</td><td>Небольшая ролевая выборка</td><td>Замена всей структуры OU</td></tr><tr><td>WMI filter</td><td>Реальная аппаратная разница</td><td>Сложная бизнес-логика</td></tr></tbody></table></div>
+<div class="code-example"><pre><code class="powershell">gpresult /h C:\Temp\policy.html
+Get-GPInheritance -Target "OU=Servers,DC=skl,DC=local"
+Get-GPOReport -All -ReportType Html -Path C:\Temp\gpo.html</code></pre></div>
+                </div>
+            </section>
+
+            <section id="access-governance" class="topic-section">
+                <h2>2.10 Владение доступом</h2>
+                <div class="lesson-content">
+<p>AGDLP работает только вместе с управлением жизненным циклом групп. У каждой группы должны быть технический владелец, бизнес-владелец, описание ресурса, тип доступа, срок следующего пересмотра и правило утверждения членства. Технический владелец понимает последствия изменения ACL; бизнес-владелец подтверждает, кому доступ действительно нужен. Один человек может выполнять обе роли лишь в небольшой среде и это должно быть явно зафиксировано.</p>
+<p>При выдаче доступа создавайте или используйте роль, а не меняйте ресурс напрямую. Заявка должна отвечать: какая функция сотрудника требует права, к какому ресурсу, на какой срок, кто утвердил и какая группа реализует решение. При отзыве доступа удаляется членство в глобальной группе роли; доменная локальная группа и ACL остаются стабильными. Это предотвращает «дрейф разрешений», когда уход сотрудника оставляет неизвестные записи на файлах.</p>
+<div class="code-example"><pre><code class="text">Бизнес-заявка → GG_Finance_Invoice_Approve
+ → DL_APP_Invoice_Approve
+ → роль приложения
+
+Аудит идёт справа налево:
+ресурс → DL → GG → учётная запись → владелец</code></pre></div>
+<div class="tip">Разделение ролей и ресурсов позволяет повторно использовать роли и не заставляет владельца файловой папки понимать все кадровые изменения. Оно также делает проверку доступа масштабируемой: аудитору достаточно пройти цепочку групп, а не искать SID пользователей в каждом ACL.</div>
+<div class="note"><strong>Частая ошибка:</strong> не используйте одну группу «All-IT» одновременно для рассылки, VPN, администратора сервера и доступа к исходному коду. Смешение целей делает минимальные права невозможными. Не делайте пользователя владельцем группы только потому, что ему иногда нужно добавить коллегу: назначьте ограниченного владельца роли и настройте процесс утверждения.</div>
+<div class="visual-guide"><p><strong>Чек-лист группы:</strong></p>
+<ol class="steps-list"><li>имя соответствует шаблону</li><li>назначение описано</li><li>тип и область оправданы</li><li>владелец назначен</li><li>прямые пользователи разрешены только в роли</li><li>вложения проверены</li><li>дата ревизии запланирована</li></ol>
+</div>
+                </div>
+            </section>
+
+            <section id="ou-migration" class="topic-section">
+                <h2>2.11 Миграция OU</h2>
+                <div class="lesson-content">
+<p>Перестройка OU — это изменение области GPO, делегирования, поэтому её не проводят массовым перетаскиванием в рабочее время. Сначала инвентаризируйте объекты, текущие GPO links, ACL OU, группы, скрипты, приложения, которые используют distinguishedName. Затем создайте целевую структуру, назначьте базовые политики, проведите пилот на небольшой группе устройств и только после проверки перенесите следующую волну.</p>
+<div class="code-example"><pre><code class="text">Инвентаризация → Целевая OU → Пилот 5 устройств
+ ↓  ↓
+ план отката gpresult + вход + приложение
+ ↓  ↓
+ поэтапный перенос → ревизия ACL</code></pre></div>
+<p>DN не является постоянным идентификатором объекта: перенос меняет DN, но сохраняет objectGUID, SID. Однако плохо написанные сценарии, интеграции часто хранят путь OU строкой. Найдите их до миграции. Если старую OU нужно оставить временно, сделайте её переходной, запретите создание новых объектов и назначьте дату удаления.</p>
+<div class="tip">Пилот показывает фактическое наследование политики, которое схема на бумаге не всегда раскрывает. План отката ограничивает последствия: вы заранее знаете, какую ссылку GPO вернуть, кто принимает решение остановить волну. Обязательно фиксируйте до-, послесостояние, иначе невозможно доказать и что доступ не был расширен.
+</div>
+<div class="note"><strong>Частая ошибка:</strong> не переименовывайте OU и группы «для чистоты» без учёта зависимостей. Не используйте Staging как постоянную свалку: у объекта должен быть срок и автоматическое уведомление владельцу. Не перемещайте отключённые учётные записи в рабочую OU, надеясь, что флаг Disabled сам решит все риски.</div>
+<div class="code-example"><pre><code class="powershell">Get-ADComputer -SearchBase "OU=Legacy,DC=skl,DC=local" -Filter * |
+ Move-ADObject -TargetPath "OU=Workstations,OU=Devices,OU=SKL,DC=skl,DC=local"
+Get-ADOrganizationalUnit -Filter * |
+ Select-Object Name,DistinguishedName</code></pre></div>
+<div class="info"><p>После миграции сравните отчёты GPO, журнал делегирования и количество объектов по OU. «Объекты отображаются в новой папке» не является критерием готовности.</p></div>
+                </div>
+            </section>
+
+            <section id="ou-workbook" class="topic-section">
+                <h2>2.12 Практикум</h2>
+                <div class="lesson-content">
+<p>Проектирование структуры OU, групп, GPO и делегирования должно быть доказуемым. Сначала собирают факты: владельцев сервисов, перечень зависимых систем, сетевые ограничения, требования к доступности, срокам восстановления, аудиту. Затем формулируют несколько вариантов, выбирают минимально сложный, записывают измеримые критерии успеха. Формулировка «так исторически сложилось» не является требованием и не должна переживать пересмотр дизайна.</p>
+<p>Полезный приём — отделить решение от реализации. Решение описывает границу, владельца, допустимый риск, ожидаемое поведение при отказе; реализация перечисляет конкретные OU, DNS-зоны, контроллеры, группы или команды. Тогда изменение имени сервера не превращает архитектурный документ в ложный а новый инженер может проверить намерение до изменения конфигурации.</p>
+<div class="tip">Стабильная структура по типам объектов и ролям делает права понятными: доступ меняется через членство, конфигурация — через назначенную GPO, а локальная поддержка получает только нужную делегацию. Такой подход уменьшает число неявных исключений. Он позволяет команде объяснить не только нормальную работу, но и последствия отказа, расширения организации или появления нового приложения. Хороший дизайн выдерживает вопрос «кто изменит это через два года и по каким правилам?».</div>
+<div class="note"><strong>Частая ошибка:</strong> нельзя принимать аккуратное дерево OU за признак качества: проверяйте фактическое наследование GPO, вложенные группы, владельцев и путь от пользователя до ACL ресурса. Антипаттерн обычно выглядит быстрее в день внедрения, но переносит цену в инциденты и аудит. Исключение допустимо только с владельцем, сроком пересмотра, мониторингом и планом удаления. Если исключение становится типовым, надо изменить базовую модель, а не размножать ручные настройки.</div>
+<h3>Методика проверки</h3>
+<p>Перед изменением зафиксируйте исходные результаты и согласуйте окно. Внесите одно обратимое изменение, проверьте его с точки зрения пользователя и службы, затем зарегистрируйте итог. Для критичной инфраструктуры тестируйте не только успешный запрос, но и отказ одного узла, недоступность канала, истечение кэша и восстановление из резервной копии. Автоматизация полезна лишь после того, как вручную подтверждён правильный сценарий.</p>
+<div class="visual-guide"><p><strong>Проектный чек-лист:</strong></p>
+<ol class="steps-list"><li>определена цель</li><li>известен владелец</li><li>описана граница ответственности</li><li>есть метрика успеха</li><li>проверен отказ</li><li>задокументирован откат</li><li>назначена дата ревизии</li><li>исключения имеют обоснование</li></ol>
+</div>
+<div class="code-example"><pre><code class="text">Требование → вариант → риск → владелец
+ ↓ ↓ ↓
+ тестовый проверка решение об
+ сценарий отказа эксплуатации
+
+Документация обновляется после проверки,
+а не до того, как факт подтверждён.</code></pre></div>
+<div class="code-example"><pre><code class="powershell">Get-ADGroupMember 'Domain Admins' -Recursive
+Get-GPInheritance -Target 'OU=Servers,DC=skl,DC=local'
+gpresult /r</code></pre></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtopicLinks = document.querySelectorAll('.subtopic');
+            subtopicLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    subtopicLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+
+    <div class="mobile-settings-menu" id="mobileSettingsMenu">
+        <div class="mobile-settings-content">
+            <div class="mobile-settings-header">
+                <h3>Настройки</h3>
+                <button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть настройки">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Цветовая схема</h4>
+                <div class="mobile-color-scheme-buttons">
+                    <button class="mobile-color-scheme-btn" data-color="purple">
+                        <span class="color-dot" style="background: #6c63ff;"></span>
+                        <span>Фиолетовая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="orange">
+                        <span class="color-dot" style="background: #f97316;"></span>
+                        <span>Оранжевая</span>
+                    </button>
+                    <button class="mobile-color-scheme-btn" data-color="blue">
+                        <span class="color-dot" style="background: #3b82f6;"></span>
+                        <span>Синяя</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-settings-section">
+                <h4>Тема</h4>
+                <button class="mobile-theme-toggle-btn" id="mobileThemeToggle">
+                    <span class="theme-label">Светлая</span>
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/>
+                </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

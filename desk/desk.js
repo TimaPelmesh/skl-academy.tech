@@ -74,6 +74,7 @@ function initDesk() {
         { title: 'Веб-разработка', url: root + '/courses/web/01-html-basics/', icon: 'fab fa-html5' },
         { title: 'Linux и Bash', url: root + '/courses/linux/01-linux-basics/', icon: 'fab fa-linux' },
         { title: 'Windows и PowerShell', url: root + '/courses/windows/01-windows-basics/', icon: 'fab fa-windows' },
+        { title: 'Active Directory', url: root + '/courses/ad/01-architecture/', icon: 'fas fa-sitemap' },
         { title: 'Технический английский', url: root + '/courses/english/01-foundations/', icon: 'fas fa-language' },
         { title: 'Введение в AI', url: root + '/courses/ai/00-about-course/', icon: 'fas fa-brain' }
       ]
