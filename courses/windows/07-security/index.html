@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Безопасность Windows — Защита системы и данных | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/07-security/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -186,40 +186,31 @@
             <section id="user-accounts" class="topic-section">
                 <h2>7.1 Учетные записи пользователей</h2>
                 <div class="lesson-content">
-                    <p>Управление учетными записями пользователей является основой безопасности Windows.</p>
-                    
-                    <h3>Создание пользователей</h3>
+                    <p>Локальный пользователь входит на этот компьютер. Права он получает от групп. Группа администраторов может менять систему, группа обычных пользователей — нет.</p>
+                    <p>Имена групп на русской Windows переведены. Группа Users называется «Пользователи», Administrators — «Администраторы». SID при этом один и тот же: у «Пользователи» это <code>S-1-5-32-545</code>. Список пользователей даёт <code>Get-LocalUser</code>, список групп — <code>Get-LocalGroup</code>.</p>
+                    <p>Срок и длина пароля — это политика, её показывает <code>net accounts</code>. Смотрите строки «Минимальная длина пароля» и «Максимальный срок действия пароля».</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Создание локального пользователя
-New-LocalUser -Name "НовыйПользователь" -Description "Описание пользователя" -NoPassword
-                        
-                        # Создание пользователя с паролем
-                        $Password = ConvertTo-SecureString "Пароль123!" -AsPlainText -Force
-New-LocalUser -Name "ПользовательСПаролем" -Password $Password
-                        
-                        # Добавление пользователя в группу
-                        Add-LocalGroupMember -Group "Пользователи" -Member "НовыйПользователь"
+                        <pre><code class="powershell">Get-LocalGroup | Where-Object SID -eq 'S-1-5-32-545' | Select-Object Name, SID</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> столбец <code>Name</code>. На русской Windows там «Пользователи». SID остаётся <code>S-1-5-32-545</code>.</p>
+                    <p>Добавлять человека в эту группу нужно по тому имени, которое написано в Name, или по SID:</p>
+                    <div class="code-example">
+                        <pre><code class="powershell">Add-LocalGroupMember -Group 'S-1-5-32-545' -Member 'ИмяПользователя'</code></pre>
                     </div>
 
-                    <h3>Управление группами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр локальных групп
-Get-LocalGroup
-                        
-                        # Создание группы
-New-LocalGroup -Name "МояГруппа" -Description "Описание группы"
-                        
-                        # Добавление пользователя в группу
-                        Add-LocalGroupMember -Group "МояГруппа" -Member "НовыйПользователь"
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Add-LocalGroupMember : Group Users was not found.</code> На русской Windows группы с именем Users нет, она называется «Пользователи». Та же ловушка с Administrators и «Администраторы». Если пароль слишком короткий, <code>New-LocalUser</code> пишет: <code>The password does not meet the password policy requirements</code>.
                     </div>
 
-                    <h3>Политики паролей</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр политик паролей
-Get-LocalUser | Select-Object Name, PasswordLastSet, PasswordRequired, UserMayChangePassword
-                        
-                        # Установка требования пароля
-Set-LocalUser -Name "НовыйПользователь" -PasswordRequired $true
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>Get-LocalGroup</code> и найдите строку с SID <code>S-1-5-32-545</code>. Запишите Name. Затем <code>net accounts</code> и запишите минимальную длину пароля.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Name — «Пользователи» на русской системе и Users на английской. «Минимальная длина пароля» в <code>net accounts</code> — число знаков. 0 значит, что политика разрешает пустой пароль.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -228,24 +219,27 @@ Set-LocalUser -Name "НовыйПользователь" -PasswordRequired $true
             <section id="group-policy" class="topic-section">
                 <h2>7.2 Групповые политики</h2>
                 <div class="lesson-content">
-                    <p>Групповые политики позволяют централизованно управлять настройками безопасности и конфигурацией системы.</p>
-                    
-                    <h3>Просмотр политик</h3>
+                    <p>Групповая политика — набор правил для компьютера и пользователя. На одном компьютере их редактируют в <code>gpedit.msc</code>. В домене правила приходят с контроллера, оснастка там — <code>gpmc.msc</code>. После правки политику применяют командой <code>gpupdate /force</code>.</p>
+                    <p>Ветки реестра <code>HKLM:\SOFTWARE\Policies</code> — уже результат применённой политики. Две команды <code>Set-ItemProperty</code> политику не создают: следующего <code>gpupdate</code> достаточно, чтобы домен записал свои значения поверх ручных. Отчёт о том, какие объекты политики реально применились, даёт <code>gpresult</code>.</p>
+                    <p>Параметры паролей и блокировки локально выгружает <code>secedit /export /cfg C:\Temp\secpol.cfg</code>. В файле смотрите раздел <code>[System Access]</code> и строку <code>MinimumPasswordLength</code>. Командлета Get-LocalSecurityPolicy в Windows нет.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр локальных политик безопасности
-Get-LocalSecurityPolicy
-                        
-                        # Просмотр политик через реестр
-Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System"
+                        <pre><code class="dos">gpresult /r</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> блок «Примененные объекты групповой политики» (Applied Group Policy Objects). Там список GPO. Строка «Локальная групповая политика» значит, что доменных объектов на этот компьютер не пришло. Ниже бывают разделы пользователя и компьютера — смотрите оба.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Windows cannot find 'gpedit.msc'</code>. Так бывает в Windows Home: редактора локальной политики в этом выпуске нет. <code>gpresult /r</code> при этом работает. Если запустить несуществующий Get-LocalSecurityPolicy, PowerShell ответит: <code>The term 'Get-LocalSecurityPolicy' is not recognized</code>.
                     </div>
 
-                    <h3>Настройка политик</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Отключение автозапуска
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer" -Name "NoAutoplayfornonVolume" -Value 1
-                        
-                        # Ограничение доступа к панели управления
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name "NoControlPanel" -Value 1
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>gpresult /r</code>. Выпишите имена из блока применённых объектов для компьютера.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Ищите заголовок COMPUTER SETTINGS или «Параметры компьютера», под ним «Примененные объекты групповой политики». На домашнем ПК часто одна строка — локальная групповая политика. В домене там будут имена объектов с контроллера.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -254,30 +248,25 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies
             <section id="antivirus" class="topic-section">
                 <h2>7.3 Антивирусная защита</h2>
                 <div class="lesson-content">
-                    <p>Windows Defender обеспечивает встроенную защиту от вредоносного ПО.</p>
-                    
-                    <h3>Управление Windows Defender</h3>
+                    <p>Microsoft Defender проверяет файлы по базам признаков и следит за процессами в реальном времени. Базы обновляет <code>Update-MpSignature</code>. Полная проверка — <code>Start-MpScan -ScanType FullScan</code>, она идёт долго. Папку можно исключить командой <code>Add-MpPreference -ExclusionPath</code>, список исключений показывает <code>Get-MpPreference</code>.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр статуса Windows Defender
-Get-MpComputerStatus
-                        
-                        # Запуск полного сканирования
-                        Start-MpScan -ScanType FullScan
-                        
-                        # Обновление определений
-                        Update-MpSignature
+                        <pre><code class="powershell">Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>RealTimeProtectionEnabled</code> должен быть True. <code>AntivirusSignatureLastUpdated</code> — дата баз, ей больше нескольких дней быть не должно. <code>AntivirusEnabled</code> True значит, что антивирус не отдан другой программе.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-MpComputerStatus : The term 'Get-MpComputerStatus' is not recognized</code>. Модуля Defender нет: стоит другой антивирус или система урезана. Если командлет есть, а RealTimeProtectionEnabled равен False, защита в реальном времени выключена или остановлена служба WinDefend.
                     </div>
 
-                    <h3>Настройка исключений</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Добавление исключения для папки
-                        Add-MpPreference -ExclusionPath "C:\MyApp"
-                        
-                        # Добавление исключения для процесса
-                        Add-MpPreference -ExclusionProcess "MyApp.exe"
-                        
-                        # Просмотр исключений
-Get-MpPreference | Select-Object -ExpandProperty ExclusionPath
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду. Запишите RealTimeProtectionEnabled и дату AntivirusSignatureLastUpdated.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Рабочее состояние: RealTimeProtectionEnabled — True, дата баз близка к сегодняшней. False или ошибка «term is not recognized» — встроенный Defender сейчас системой не используется. Полную проверку для задания запускать не нужно.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -286,37 +275,40 @@ Get-MpPreference | Select-Object -ExpandProperty ExclusionPath
             <section id="encryption" class="topic-section">
                 <h2>7.4 Шифрование данных</h2>
                 <div class="lesson-content">
-                    <p>Шифрование обеспечивает защиту конфиденциальных данных от несанкционированного доступа.</p>
-                    
-                    <h3>BitLocker</h3>
+                    <p>BitLocker шифрует весь том. Ключ восстановления — 48 цифр. Его сохраняют на бумаге или в учётной записи Microsoft, отдельно от этого диска. Если пароль забыт, модуль TPM сменился или плата другая, диск открывают этим ключом.</p>
+                    <p>TPM хранит ключ в оборудовании и усиливает защиту, но не обязателен. Без TPM на диск ставят пароль: его можно подбирать, к плате ключ не привязан, защита слабее. Для диска с Windows такая схема включается политикой «Разрешить использование BitLocker без совместимого TPM» (редактор политик, раздел BitLocker, диски операционной системы). Пароль и ключ восстановления — два разных защитника, их задают двумя командами.</p>
+                    <p>EFS шифрует отдельные файлы на NTFS и привязывает их к сертификату пользователя. Команда <code>cipher /e "C:\путь\файл.txt"</code> шифрует, <code>cipher /d</code> снимает шифр, <code>cipher</code> без ключей в текущей папке помечает зашифрованные файлы буквой E. Потеря сертификата делает файл нечитаемым. Это другой механизм, не BitLocker.</p>
+                    <p>В задании шифрование не включайте. <code>Suspend-BitLocker -MountPoint C:</code> временно снимает защиту и тоже не нужен для проверки.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр статуса BitLocker
-Get-BitLockerVolume
-                        
-                        # Включение BitLocker для диска
-                        Enable-BitLocker -MountPoint "C:" -EncryptionMethod XtsAes256 -UsedSpaceOnly
-                        
-                        # Приостановка BitLocker
-                        Suspend-BitLocker -MountPoint "C:"
+                        <pre><code class="powershell">Get-BitLockerVolume -MountPoint C: | Select-Object MountPoint, VolumeStatus, ProtectionStatus, EncryptionMethod</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>ProtectionStatus</code>. Off — том не защищён. On — защищён. <code>VolumeStatus</code> FullyEncrypted значит, что шифрование дошло до конца. <code>EncryptionMethod</code> — алгоритм, часто XtsAes128 или XtsAes256.</p>
+                    <p>Так включают диск без TPM. Вторая команда печатает 48 цифр ключа восстановления — их записывают сразу:</p>
+                    <div class="code-example">
+                        <pre><code class="powershell">Enable-BitLocker -MountPoint C: -UsedSpaceOnly -PasswordProtector -Password (Read-Host -AsSecureString 'Пароль BitLocker')
+Add-BitLockerKeyProtector -MountPoint C: -RecoveryPasswordProtector</code></pre>
                     </div>
 
-                    <h3>EFS (Encrypting File System)</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Шифрование файла
-                        cipher /e "C:\Users\Иван\Documents\важный_файл.txt"
-                        
-                        # Расшифровка файла
-                        cipher /d "C:\Users\Иван\Documents\важный_файл.txt"
-                        
-                        # Просмотр зашифрованных файлов
-                        cipher
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Enable-BitLocker : Parameter set cannot be resolved using the specified named parameters.</code> В команде нет защитника, только путь и метод шифрования. На диске C: без TPM и без политики будет текст, что совместимый TPM не найден. На Windows Home чаще так: <code>Get-BitLockerVolume : The term 'Get-BitLockerVolume' is not recognized</code>. У <code>cipher</code> на разделе FAT — <code>The request is not supported</code>.
+                    </div>
+
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните только <code>Get-BitLockerVolume</code> для диска C:. Запишите ProtectionStatus. Диск не шифруйте.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Off — защиты BitLocker нет. On — есть, и ключ восстановления должен лежать вне этого диска. Ошибка «term is not recognized» — выпуск Windows без BitLocker, обычно Home. Включать Enable-BitLocker в этом задании не нужно.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

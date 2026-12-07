@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Диагностика Windows — Устранение неполадок и мониторинг | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/09-troubleshooting/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -186,39 +186,26 @@
             <section id="event-viewer" class="topic-section">
                 <h2>9.1 Просмотр событий</h2>
                 <div class="lesson-content">
-                    <p>Журнал событий Windows содержит информацию о работе системы, приложений и безопасности.</p>
-                    
-                    <h3>Основные журналы</h3>
+                    <p>Журнал событий — дневник Windows. System пишет сама система, Application — программы, Security — входы и права (его чтение требует администратора). Окно журнала открывает <code>eventvwr.msc</code>.</p>
+                    <p>Уровень 1 — критическое, 2 — ошибка, 3 — предупреждение. Список журналов: <code>Get-WinEvent -ListLog *</code>. События за последний час: добавьте в фильтр <code>StartTime=(Get-Date).AddHours(-1)</code>.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр доступных журналов
-Get-WinEvent -ListLog *
-                        
-                        # Просмотр событий из журнала System
-Get-WinEvent -LogName System -MaxEvents 10
-                        
-                        # Просмотр событий из журнала Application
-Get-WinEvent -LogName Application -MaxEvents 10
+                        <pre><code class="powershell">Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5 | Select-Object TimeCreated, Id, ProviderName</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>TimeCreated</code> — когда случилось, <code>Id</code> — номер события, <code>ProviderName</code> — кто написал. Первая строка — самая свежая из этих пяти ошибок.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-WinEvent : No events were found that match the specified selection criteria.</code> В журнале System нет ошибок по этому фильтру. Для журнала Security без прав администратора текст другой: <code>Attempted to perform an unauthorized operation</code>.
                     </div>
 
-                    <h3>Фильтрация событий</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># События за последний час
-Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-1)}
-                        
-                        # Ошибки и предупреждения
-Get-WinEvent -FilterHashtable @{LogName='System'; Level=2,3} -MaxEvents 20
-                        
-                        # События конкретного источника
-Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-General'}
-                    </div>
-
-                    <h3>Анализ событий</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Группировка событий по источнику
-Get-WinEvent -LogName System -MaxEvents 100 | Group-Object ProviderName | Sort-Object Count -Descending
-                        
-                        # Поиск критических ошибок
-Get-WinEvent -FilterHashtable @{LogName='System'; Level=1} -MaxEvents 10
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду. Запишите Id и ProviderName первой строки. Если команда сказала, что событий нет, запишите эту фразу.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Берите первую строку таблицы: число Id и имя источника. Фраза No events were found значит, что ошибок уровня 2 в System сейчас нет, команда при этом отработала.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -227,36 +214,27 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=1} -MaxEvents 10
             <section id="performance" class="topic-section">
                 <h2>9.2 Мониторинг производительности</h2>
                 <div class="lesson-content">
-                    <p>Мониторинг производительности помогает выявить узкие места в работе системы.</p>
-                    
-                    <h3>Счетчики производительности</h3>
+                    <p>Счётчик показывает нагрузку в этот момент. Процессор около 100% долгое время и мало свободной памяти — повод смотреть, какой процесс виноват. Список имён счётчиков: <code>Get-Counter -ListSet *</code>, он очень длинный.</p>
+                    <p>Кто ест процессор: <code>Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU</code>. Кто ест память: сортировка по <code>WorkingSet</code>. Серия замеров: добавьте <code>-SampleInterval 1 -MaxSamples 5</code>.</p>
+                    <p>Пути счётчиков в <code>Get-Counter</code> английские и на русской Windows: <code>\Processor</code> и <code>\Memory</code>.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр доступных счетчиков
-Get-Counter -ListSet *
-                        
-                        # Мониторинг использования процессора
-Get-Counter "\Processor(_Total)\% Processor Time"
-                        
-                        # Мониторинг использования памяти
-Get-Counter "\Memory\Available MBytes"
+                        <pre><code class="powershell">Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes' | Select-Object -ExpandProperty CounterSamples | Select-Object Path, CookedValue</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> две строки <code>CookedValue</code>. У процессора это проценты занятости. У памяти — свободные мегабайты. Мало свободных мегабайт (на небольшом ПК, например, меньше 200) значит, что памяти не хватает.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-Counter : The specified object was not found on the computer.</code> Путь счётчика написан по-русски или с опечаткой, например «\Процессор». Оставьте английские имена Processor и Memory.
                     </div>
 
-                    <h3>Мониторинг в реальном времени</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Мониторинг в течение 10 секунд
-Get-Counter "\Processor(_Total)\% Processor Time" -SampleInterval 1 -MaxSamples 10
-                        
-                        # Мониторинг нескольких счетчиков
-Get-Counter @("\Processor(_Total)\% Processor Time", "\Memory\Available MBytes") -SampleInterval 2 -MaxSamples 5
-                    </div>
-
-                    <h3>Анализ процессов</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Процессы, использующие больше всего CPU
-Get-Process | Sort-Object CPU -Descending | Select-Object -First 10
-                        
-                        # Процессы, использующие больше всего памяти
-Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду и запишите оба числа CookedValue.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Первое число — процент процессора, второе — свободная память в МБ. Порядок строк виден по Path: processor и memory. Один замер — это мгновение, для вывода о перегрузке повторите команду или возьмите -MaxSamples 5.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -265,37 +243,28 @@ Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10
             <section id="system-recovery" class="topic-section">
                 <h2>9.3 Восстановление системы</h2>
                 <div class="lesson-content">
-                    <p>Восстановление системы позволяет вернуть Windows к предыдущему рабочему состоянию.</p>
-                    
-                    <h3>Точки восстановления</h3>
+                    <p>Точка восстановления — снимок системных файлов и реестра. Документы в папке пользователя она не хранит. Защита должна быть включена в свойствах системы. Новую точку создаёт <code>Checkpoint-Computer -Description 'Перед установкой' -RestorePointType MODIFY_SETTINGS</code>, нужны права администратора.</p>
+                    <p><code>Restore-Computer -RestorePoint номер</code> сразу перезагружает компьютер и откатывает систему. В задании её не запускайте.</p>
+                    <p><code>bootrec</code> чинит загрузку только в среде восстановления Windows, её открывают через «Параметры → Восстановление → Перезагрузить сейчас» и пункт «Командная строка». В обычной системе этой программы нет.</p>
+                    <p>Безопасный режим на Windows 10 и 11: удерживайте Shift и нажмите «Перезагрузка», затем «Поиск и устранение неисправностей → Дополнительные параметры → Параметры загрузки». Клавиша F8 при быстрой загрузке меню не показывает. Галочка «Безопасный режим» есть и в <code>msconfig</code>, на вкладке «Загрузка». После работы её нужно снять, иначе компьютер так и будет входить в безопасный режим.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр точек восстановления
-Get-ComputerRestorePoint
-                        
-                        # Создание точки восстановления
-                        Checkpoint-Computer -Description "Ручная точка восстановления" -RestorePointType "MODIFY_SETTINGS"
-                        
-                        # Восстановление системы
-                        Restore-Computer -RestorePoint 1 -Confirm
+                        <pre><code class="powershell">Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>CreationTime</code> и <code>Description</code>. <code>SequenceNumber</code> — номер, который просит <code>Restore-Computer</code>. Пустой вывод значит, что точек нет.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-ComputerRestorePoint : The service cannot be started, either because it is disabled or because it has no enabled devices associated with it.</code> Защита системы выключена. <code>'bootrec' is not recognized as an internal or external command</code> — команда запущена из обычной Windows, а не из среды восстановления.
                     </div>
 
-                    <h3>Диагностика загрузки</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Восстановление загрузочных файлов
-                        bootrec /fixmbr
-                        bootrec /fixboot
-                        bootrec /rebuildbcd
-                        
-                        # Проверка целостности системных файлов
-                        sfc /scannow
-                        
-                        # Восстановление образа системы
-                        dism /online /cleanup-image /restorehealth
-                    </div>
-
-                    <h3>Безопасный режим</h3>
-                    <div class="info">
-                        <strong>Безопасный режим:</strong> Для входа в безопасный режим перезагрузите компьютер и нажмите F8 во время загрузки, или используйте msconfig для настройки загрузки в безопасном режиме.
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду. Запишите CreationTime последней точки или текст ошибки, если точек нет и команда упала.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Дата в CreationTime — момент снимка. Пустой экран — защита включена, но точек ещё нет. Текст про service cannot be started — защиту надо включить в «Свойства системы → Защита системы». Restore-Computer не запускайте.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -304,55 +273,38 @@ Get-ComputerRestorePoint
             <section id="advanced-tools" class="topic-section">
                 <h2>9.4 Продвинутые инструменты диагностики</h2>
                 <div class="lesson-content">
-                    <p>Продвинутые инструменты диагностики предоставляют детальную информацию о состоянии системы.</p>
-                    
-                    <h3>System File Checker (SFC)</h3>
+                    <p><code>sfc /scannow</code> сверяет защищённые системные файлы. Если хранилище компонентов само повреждено, сначала его чинит DISM, потом снова SFC:</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Проверка системных файлов
-                        sfc /scannow
-                        
-                        # Проверка конкретного файла
-                        sfc /verifyfile=C:\Windows\System32\kernel32.dll
-                        
-                        # Просмотр результатов проверки
-                        findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log
+                        <pre><code class="dos">dism /online /cleanup-image /restorehealth
+sfc /scannow</code></pre>
+                    </div>
+                    <p>Обе команды — из консоли администратора, проверка идёт много минут. Один файл можно спросить так: <code>sfc /verifyfile=C:\Windows\System32\kernel32.dll</code>. Подробный журнал SFC лежит в <code>C:\Windows\Logs\CBS\CBS.log</code>, строки с <code>[SR]</code> ищет <code>findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log</code>.</p>
+                    <p><code>mdsched.exe</code> открывает окно проверки памяти. Проверка начнётся после перезагрузки, в консоль она ничего не печатает. <code>perfmon /report</code> собирает отчёт о производительности и тоже открывает окно, это занимает около минуты.</p>
+
+                    <h3>Команда</h3>
+                    <div class="code-example">
+                        <pre><code class="dos">sfc /scannow</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> последнюю фразу. «Windows Resource Protection did not find any integrity violations» — нарушений нет. «found corrupt files and successfully repaired them» — файлы были и их починили. «found corrupt files but was unable to fix some of them» — SFC не смог, нужен DISM и повторный SFC. На русской Windows те же три итога написаны по-русски, смысл тот же.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>You must be an administrator running a console session in order to use the sfc utility</code> (по-русски: для sfc нужны права администратора). DISM при пустом источнике файлов заканчивается так: <code>Error: 0x800f081f The source files could not be found</code>.
                     </div>
 
-                    <h3>DISM (Deployment Image Servicing and Management)</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Проверка здоровья образа
-                        dism /online /cleanup-image /checkhealth
-                        
-                        # Восстановление образа
-                        dism /online /cleanup-image /restorehealth
-                        
-                        # Сканирование источника для восстановления
-                        dism /online /cleanup-image /scanhealth
-                    </div>
-
-                    <h3>Memory Diagnostic</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Запуск диагностики памяти
-                        mdsched.exe
-                        
-                        # Планирование диагностики при следующей перезагрузке
-                        mdsched.exe /t
-                    </div>
-
-                    <h3>Performance Toolkit</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Создание отчета о производительности
-                        perfmon /report
-                        
-                        # Мониторинг в реальном времени
-                        perfmon
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Запустите PowerShell или cmd от имени администратора и выполните <code>sfc /scannow</code>. Запишите последнюю фразу отчёта.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Одна из трёх фраз Windows Resource Protection. «did not find any integrity violations» — система цела. Если sfc не смог починить файлы, следом выполните <code>dism /online /cleanup-image /restorehealth</code> и снова <code>sfc /scannow</code>.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

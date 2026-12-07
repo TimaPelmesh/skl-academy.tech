@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <meta name="author" content="SKL Academy">
     <title>Веб‑разработка — Модуль 7: Продвинутый DOM | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/07-dom-advanced/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -786,6 +786,12 @@ controller.abort();  // Удалит обработчик</code></pre>
                         </tbody>
                     </table>
                 </div>
+                <p><code>input</code> срабатывает на каждый символ, <code>change</code> — когда поле потеряло фокус и значение изменилось. Для счётчика символов нужен первый, для «сохранить черновик» часто хватает второго.</p>
+                <div class="code-example">
+<pre><code class="language-javascript">field.addEventListener("input", () => {
+  counter.textContent = field.value.length;
+});</code></pre>
+                </div>
             </section>
 
             <!-- 7.8 Объект события -->
@@ -1254,7 +1260,7 @@ element.addEventListener('touchstart', handler, { passive: true });
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/xml.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>
 

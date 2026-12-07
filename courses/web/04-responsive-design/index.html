@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -14,7 +14,7 @@
     <meta property="og:site_name" content="SKL Academy">
     <title>Веб‑разработка — Модуль 4: Адаптивная вёрстка | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/04-responsive-design/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -229,6 +229,13 @@
                         <li><strong>Гибкие изображения (Flexible Images)</strong> — масштабирование медиа-контента</li>
                         <li><strong>Медиа-запросы (Media Queries)</strong> — условные стили для разных экранов</li>
                     </ul>
+                </div>
+                <p>Проценты сужают колонку вместе с окном. Медиа-запрос нужен в момент, когда две колонки уже не читаются в ряд и их ставят друг под друга.</p>
+                <div class="code-example">
+<pre><code class="language-css">.card { width: 50%; }
+@media (max-width: 600px) {
+  .card { width: 100%; }
+}</code></pre>
                 </div>
 
                 <h3>Почему это важно?</h3>
@@ -880,7 +887,14 @@ h1 {
                 <h2>Fluid Typography (Плавная типографика)</h2>
 
                 <h3>Проблема фиксированных размеров</h3>
-                <p>При использовании медиа-запросов размер шрифта меняется "скачками". Fluid typography обеспечивает плавное изменение.</p>
+                <p>На границе медиа-запроса кегль прыгает сразу на несколько пикселей. Читатель это замечает, когда тянет окно. Плавная типографика меняет размер вместе с шириной, без ступеньки.</p>
+                <div class="code-example">
+<pre><code class="language-css">/* Скачок: 32px до 767px и сразу 48px после */
+h1 { font-size: 2rem; }
+@media (min-width: 768px) {
+  h1 { font-size: 3rem; }
+}</code></pre>
+                </div>
 
                 <h3>CSS clamp() — современное решение</h3>
                 
@@ -970,7 +984,7 @@ font-size: clamp(1rem, 0.714vw + 0.857rem, 1.5rem);</code></pre>
                 <h2>Адаптивные изображения</h2>
 
                 <h3>Проблема</h3>
-                <p>Одно изображение 2000px весит много и медленно грузится на мобильных. Разные экраны требуют разных размеров и форматов.</p>
+                <p>Один файл на 2000px телефон скачивает целиком, хотя на экране нужно около 400px. Лишние байты задерживают первую отрисовку. Ниже — как отдать ширину под слот, а не одну картинку на всех.</p>
 
                 <h3>srcset и sizes</h3>
                 
@@ -1125,8 +1139,8 @@ img {
             <section id="container-queries" class="topic-section">
                 <h2>Container Queries (Контейнерные запросы)</h2>
 
-                <h3>Революция в CSS</h3>
-                <p>Container Queries позволяют стилизовать элементы на основе размера их контейнера, а не viewport. Это меняет всё!</p>
+                <h3>Зачем контейнер, а не viewport</h3>
+                <p>Одна и та же карточка в узком сайдбаре и в широкой колонке видит один и тот же viewport. Медиа-запрос не отличит эти места. Контейнерный запрос смотрит на ширину родителя, поэтому карточка в сайдбаре остаётся колонкой, а в основной зоне становится строкой.</p>
 
                 <h3>Базовый синтаксис</h3>
                 
@@ -1668,7 +1682,7 @@ for (const viewport of viewports) {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/css.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/xml.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>
 

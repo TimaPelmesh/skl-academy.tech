@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Модуль 1: HTML — структура веб‑страницы.">
     <title>Веб‑разработка — Модуль 1: HTML — Структура | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/01-html-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -281,27 +281,51 @@
             <!-- 1.1 -->
             <section id="html-intro" class="topic-section">
                 <h2>Введение в HTML. Базовый каркас документа</h2>
-                <p>Представьте, что вы строите дом. HTML — это как чертёж и каркас здания. Он не красит стены (это делает CSS) и не добавляет электричество (это JavaScript), но без него не было бы ни стен, ни комнат, ни самого дома. HTML (HyperText Markup Language) — это язык разметки, который создаёт структуру веб-страницы. Он не программирует логику, а просто говорит браузеру: "здесь заголовок", "здесь абзац", "здесь кнопка". Основные строительные блоки HTML — это <strong>элементы</strong> (теги) и их <strong>атрибуты</strong>.</p>
-                
-                <h3>Что такое HTML и зачем он нужен</h3>
-                <p>Если бы интернет был книгой, HTML был бы её содержанием и структурой. Он определяет, где находится каждая глава, где начинается новый абзац, какие слова важные (заголовки), а какие обычные (текст). Браузер читает этот "чертёж" и превращает его в красивую страницу, которую вы видите на экране. Без HTML веб-страница просто не существовала бы — это фундамент, на котором строится всё остальное.</p>
-                
-                <p>Давайте разберёмся с основными понятиями на простых примерах:</p>
+                <p>HTML (HyperText Markup Language) говорит браузеру, где заголовок, абзац и кнопка. CSS красит эту структуру, JavaScript добавляет поведение. Без каркаса, как без стен у дома, странице не на чем держаться.</p>
+
+                <h3>Каркас документа</h3>
+                <p>Каждый файл начинается одинаково: тип документа, корень <code>html</code>, служебный <code>head</code> и видимый <code>body</code>. Браузер по этому каркасу понимает кодировку, язык и что показать на экране.</p>
+                <div class="code-example">
+<pre><code class="language-xml">&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Моя первая страница&lt;/title&gt;
+    &lt;meta name="description" content="Краткое описание страницы"&gt;
+    &lt;link rel="icon" href="/images/icon.ico" type="image/x-icon"&gt;
+    &lt;link rel="stylesheet" href="/css/styles.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;header&gt;&lt;h1&gt;О себе&lt;/h1&gt;&lt;/header&gt;
+    &lt;main&gt;
+      &lt;p&gt;Привет! Это моя первая HTML-страница.&lt;/p&gt;
+    &lt;/main&gt;
+    &lt;footer&gt;© 2026&lt;/footer&gt;
+    &lt;script src="/js/script.js"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+                <div class="note">
+                    <p><strong>Важно:</strong> <code>meta viewport</code> задаёт масштаб на телефоне. <code>lang="ru"</code> на <code>html</code> нужен поисковикам и скринридерам, чтобы они знали язык страницы.</p>
+                </div>
+
+                <h3>Элемент и атрибут</h3>
+                <p>Страница собирается из элементов (тегов) и атрибутов. Атрибут уточняет тег: куда ведёт ссылка, какой файл показать.</p>
                 <ul>
                     <li><strong>Элемент</strong> — это как контейнер с содержимым. Представьте коробку с подарком: <code>&lt;p&gt;</code> — это открывающая крышка, <code>Текст абзаца</code> — это сам подарок, а <code>&lt;/p&gt;</code> — закрывающая крышка. Получается: <code>&lt;p&gt;Текст абзаца&lt;/p&gt;</code>. Внутри элемента может быть текст, другие элементы (как матрёшка) или он может быть пустым.</li>
                     <li><strong>Атрибут</strong> — это как наклейка на коробке, которая говорит: "хрупкое", "верх не переворачивать" или "адрес получателя". Например, в ссылке <code>&lt;a href="/about" target="_blank"&gt;О нас&lt;/a&gt;</code> атрибут <code>href</code> — это адрес, куда ведёт ссылка, а <code>target="_blank"</code> — инструкция открыть её в новой вкладке. Без атрибутов элементы были бы "слепыми" — они бы знали, что это ссылка, но не знали бы, куда она ведёт.</li>
-                    <li><strong>Структура документа</strong> — это как паспорт и адрес дома. Каждый HTML-документ должен иметь обязательные элементы: <code>&lt;!DOCTYPE html&gt;</code> говорит браузеру "это современный HTML", <code>&lt;html&gt;</code> — корневой контейнер (весь документ), <code>&lt;head&gt;</code> — "служебная информация" (метаданные, стили, скрипты), <code>&lt;body&gt;</code> — "видимое содержимое" (то, что видит пользователь). Без этой структуры браузер не поймёт, что делать с вашим кодом.</li>
+                    <li><strong>Структура документа</strong> — <code>&lt;!DOCTYPE html&gt;</code> говорит «это современный HTML», <code>&lt;html&gt;</code> охватывает файл, <code>&lt;head&gt;</code> хранит служебное, <code>&lt;body&gt;</code> — то, что видно. Каркас выше как раз из этих частей.</li>
                 </ul>
                 
-                <h3>Как браузер превращает код в страницу: магия DOM</h3>
-                <p>Вы написали HTML-код, нажали F5, и на экране появилась красивая страница. Что произошло за эти миллисекунды? Браузер проделал удивительную работу, превратив ваш текст в визуальную реальность. Давайте заглянем "под капот":</p>
+                <h3>Как браузер превращает код в страницу</h3>
+                <p>Браузер читает разметку, собирает дерево DOM и рисует узлы. CSS задаёт вид, JavaScript меняет дерево уже после загрузки. DOM здесь как кукольный театр, а скрипт — кукловод: фигура сдвигается, и экран обновляется без перезагрузки.</p>
                 <ol>
-                    <li><strong>Парсинг — чтение кода</strong> — браузер читает ваш HTML-код, как человек читает книгу, но со скоростью света. Он анализирует каждую строку, распознаёт теги, атрибуты и содержимое. Всё это преобразуется в <strong>дерево DOM</strong> (Document Object Model) — особую структуру данных, похожую на генеалогическое древо.</li>
-                    <li><strong>Построение DOM — создание структуры</strong> — представьте семейное дерево: <code>&lt;html&gt;</code> — это прародитель, <code>&lt;body&gt;</code> — его ребёнок, <code>&lt;div&gt;</code> — внук, а <code>&lt;p&gt;</code> внутри — правнук. Каждый элемент становится <em>узлом</em> этого дерева со своими атрибутами (как характеристики человека) и дочерними элементами (как дети). Это создаёт иерархию, которую браузер понимает.</li>
-                    <li><strong>Рендеринг — рисование на экране</strong> — теперь браузер берёт это дерево и "рисует" его на экране. Он смотрит на каждый элемент: "Это заголовок? Сделаю его большим и жирным. Это ссылка? Подчеркну и сделаю синим." CSS добавляет краски и стили, превращая чёрно-белую структуру в красочную страницу.</li>
-                    <li><strong>Интерактивность — оживление</strong> — JavaScript может "шевелить ветками" этого дерева в реальном времени. Нажали кнопку? JavaScript добавил новый элемент в DOM. Ввели текст? DOM обновился. Всё это происходит без перезагрузки страницы — магия современного веба!</li>
+                    <li><strong>Парсинг</strong> — браузер разбирает теги, атрибуты и текст.</li>
+                    <li><strong>DOM</strong> — получается дерево: <code>html</code>, внутри <code>body</code>, внутри него остальные элементы. У каждого узла есть атрибуты и дети.</li>
+                    <li><strong>Отрисовка</strong> — по дереву и CSS появляется страница: заголовок крупнее, ссылка отличима от текста.</li>
+                    <li><strong>Интерактивность</strong> — скрипт добавляет и меняет узлы, страница обновляется сразу.</li>
                 </ol>
-                <p>DOM — это не просто структура, это живой организм. Представьте, что DOM — это кукольный театр, а JavaScript — кукловод, который может двигать кукол, менять их костюмы и даже создавать новых персонажей прямо во время представления. Любые изменения в DOM мгновенно отражаются на экране — это и есть основа интерактивности современных сайтов.</p>
                 <h3>Пустые элементы: теги-одиночки</h3>
                 <p>Большинство HTML-элементов — это "контейнеры" с открывающим и закрывающим тегом. Но есть особые элементы, которые не могут содержать внутри себя ничего — они самодостаточные, как дверной звонок или выключатель. Их называют пустыми (void) элементами, и они не требуют закрывающего тега.</p>
                 <p>Почему они пустые? Потому что их "содержимое" — это не текст, а что-то другое: файл изображения, метаданные или просто действие (перенос строки). Вот основные "одиночки":</p>
@@ -384,30 +408,6 @@
                     <li><strong>Гарантия безопасности</strong> — когда вы не уверены, как браузер интерпретирует символ, лучше перестраховаться и экранировать. Особенно это важно при динамической вставке контента через JavaScript.</li>
                 </ul>
                 <p><strong>Хорошая новость:</strong> В большинстве случаев современные браузеры умные и правильно обрабатывают символы даже без экранирования. Но для "большой тройки" — <code>&lt;</code>, <code>&gt;</code> и <code>&amp;</code> — экранирование обязательно, если они не являются частью разметки. Это как правило дорожного движения: можно не всегда следовать, но лучше следовать всегда, чтобы избежать проблем.</p>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!DOCTYPE html&gt;
-&lt;html lang="ru"&gt;
-  &lt;head&gt;
-    &lt;meta charset="UTF-8" /&gt;
-    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
-    &lt;title&gt;Моя первая страница&lt;/title&gt;
-    &lt;meta name="description" content="Краткое описание страницы" /&gt;
-    &lt;link rel="icon" href="/images/icon.ico" type="image/x-icon" /&gt;
-    &lt;link rel="stylesheet" href="/css/styles.css" /&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;header&gt;&lt;h1&gt;О себе&lt;/h1&gt;&lt;/header&gt;
-    &lt;main&gt;
-      &lt;p&gt;Привет! Это моя первая HTML‑страница.&lt;/p&gt;
-    &lt;/main&gt;
-    &lt;footer&gt;© 2025&lt;/footer&gt;
-    &lt;script src="/js/script.js"&gt;&lt;/script&gt;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre>
-                </div>
-                <div class="note">
-                    <p><strong>Важно:</strong> <code>&lt;meta name="viewport"&gt;</code> обеспечивает адаптивность. Атрибут <code>lang="ru"</code> у <code>&lt;html&gt;</code> помогает SEO и ассистивным технологиям.</p>
-                </div>
                 <h3>Частые мета‑теги</h3>
                 <div class="code-example">
 <pre><code class="language-xml">&lt;meta name="robots" content="index, follow" /&gt;
@@ -426,10 +426,10 @@
             <!-- 1.2 -->
             <section id="text-content" class="topic-section">
                 <h2>Работа с текстовым контентом</h2>
-                <p>Текст — это душа любого веб-сайта. Без текста даже самый красивый дизайн останется пустой оболочкой. Но просто написать текст недостаточно — нужно сделать его структурированным, понятным и доступным. Представьте книгу без глав, параграфов и абзацев — читать её было бы невозможно! Так и с веб-страницами: правильная структура текста критически важна для читаемости, SEO (чтобы поисковики понимали ваш контент) и доступности (чтобы люди с ограниченными возможностями могли легко навигироваться).</p>
+                <p>Текст нужно разметить, а не вывалить одним куском. Без заголовков и абзацев его трудно читать, поисковику — понять тему, а скринридеру — перейти к разделу. Это как книга без глав: структура и есть смысл разметки.</p>
                 
-                <h3>Заголовки: создаём иерархию, как в книге</h3>
-                <p>HTML предоставляет вам шесть уровней заголовков — от <code>&lt;h1&gt;</code> (самый важный, как название книги) до <code>&lt;h6&gt;</code> (наименее важный, как подпункт в подразделе). Это как система заголовков в учебнике: сначала название главы (h1), потом разделы (h2), подразделы (h3) и так далее. Заголовки создают "скелет" документа — они помогают и людям, и поисковым системам понять структуру и важность информации.</p>
+                <h3>Заголовки</h3>
+                <p>Уровней шесть: от <code>h1</code> до <code>h6</code>. Один <code>h1</code> — название страницы, дальше разделы и подразделы, как главы и параграфы в книге. Так люди и поисковики видят, что важнее.</p>
                 
                 <p><strong>Правила использования заголовков:</strong></p>
                 <ul>
@@ -439,7 +439,7 @@
                     <li><code>&lt;h4&gt;</code> — подпункты внутри <code>h3</code>. И так далее до <code>h6</code>.</li>
                 </ul>
                 
-                <p><strong>Золотое правило:</strong> Не пропускайте уровни! Это как лестница — нельзя перепрыгнуть со второго этажа на четвёртый, минуя третий. Нельзя использовать <code>h1</code>, затем сразу <code>h3</code>, минуя <code>h2</code>. Представьте оглавление книги: сначала "Глава 1", потом "Раздел 1.1", затем "Подраздел 1.1.1" — всё по порядку. Правильная последовательность: <code>h1</code> → <code>h2</code> → <code>h3</code> → <code>h4</code>... Это не просто формальность — нарушение иерархии сбивает с толку и людей, и поисковые системы.</p>
+                <p><strong>Не пропускайте уровни.</strong> После <code>h1</code> идёт <code>h2</code>, затем <code>h3</code>. Прыжок сразу к <code>h3</code> ломает оглавление: и человеку, и скринридеру непонятно, какой раздел внутри какого.</p>
                 
                 <div class="code-example">
 <pre><code class="language-xml">&lt;!-- Правильная структура заголовков --&gt;
@@ -455,7 +455,7 @@
                     <p><strong>Почему правильная иерархия заголовков — это не просто "хороший тон", а необходимость:</strong></p>
                     <ul>
                         <li><strong>SEO — дружба с поисковиками:</strong> Google и другие поисковые системы "читают" заголовки, чтобы понять структуру и важность контента. Правильная иерархия помогает вашему сайту лучше ранжироваться в поиске. Это как правильно оформленная научная работа — её легче понять и оценить.</li>
-                        <li><strong>Доступность — помощь всем пользователям:</strong> скринридеры (программы для людей с нарушениями зрения) используют заголовки для навигации. Пользователь может "прыгать" от заголовка к заголовку, быстро находя нужный раздел. Представьте, что вы читаете книгу вслепую — оглавление с правильной структурой критически важно!</li>
+                        <li><strong>Доступность:</strong> скринридер прыгает по заголовкам. Без порядка уровней этот переход бесполезен — как оглавление книги, в котором главы перепутаны.</li>
                         <li><strong>UX — удобство для всех:</strong> исследования показывают, что пользователи не читают страницы слово за словом — они сканируют их глазами, останавливаясь на заголовках. Правильная структура помогает людям быстро найти нужную информацию, не тратя время на чтение всего текста.</li>
                         <li><strong>Стилизация — радость для разработчика:</strong> когда заголовки правильно структурированы, CSS-стили применяются логично и предсказуемо. Вы можете легко задать стили для всех h2 или всех h3, зная, что они используются по назначению.</li>
                     </ul>
@@ -880,430 +880,32 @@ function hello() {
 
             <!-- 1.5 -->
             <section id="forms" class="topic-section">
-                <h2>Формы: сбор данных от пользователей</h2>
-                <p>Формы — это основной способ взаимодействия пользователей с веб-сайтом. Они позволяют собирать данные, отправлять запросы, выполнять поиск и многое другое. Правильная работа с формами критически важна для пользовательского опыта и безопасности.</p>
-                
-                <h3>Структура формы</h3>
-                <p>Форма создаётся тегом <code>&lt;form&gt;</code>, который содержит поля ввода и кнопку отправки. Каждая форма должна иметь атрибуты <code>action</code> (куда отправлять) и <code>method</code> (как отправлять).</p>
-                
+                <h2>Формы: первое знакомство</h2>
+                <p>Форма собирает данные: поиск, обратная связь, регистрация. Здесь только каркас. Типы полей, валидация, доступность и безопасность разобраны в <a href="../06-forms-validation/#form-basics">модуле 6</a> — его не заменяет этот короткий раздел.</p>
+
+                <h3>Минимальная форма</h3>
+                <p>Тег <code>form</code> объединяет поля. <code>action</code> — адрес отправки, <code>method</code> — способ: <code>get</code> для поиска (параметры видны в адресе), <code>post</code> для данных, которые что-то меняют на сервере. У каждого поля есть <code>label</code>: без него скринридер не назовёт поле, а клик по подписи его не откроет.</p>
                 <div class="code-example">
-<pre><code class="language-xml">&lt;form action="/submit" method="post" autocomplete="on" novalidate&gt;
-    &lt;!-- Поля формы --&gt;
-    &lt;button type="submit"&gt;Отправить&lt;/button&gt;
+<pre><code class="language-xml">&lt;form action="/contact" method="post"&gt;
+  &lt;label for="name"&gt;Имя&lt;/label&gt;
+  &lt;input id="name" name="name" type="text" required&gt;
+
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input id="email" name="email" type="email" required&gt;
+
+  &lt;label for="message"&gt;Сообщение&lt;/label&gt;
+  &lt;textarea id="message" name="message" rows="4" required&gt;&lt;/textarea&gt;
+
+  &lt;button type="submit"&gt;Отправить&lt;/button&gt;
 &lt;/form&gt;</code></pre>
                 </div>
-                
-                <h4>Атрибуты формы</h4>
-                <ul>
-                    <li><code>action</code> — URL, куда отправляются данные. Может быть относительным (<code>/submit</code>) или абсолютным (<code>https://api.example.com/submit</code>). Если не указан, форма отправляется на текущую страницу.</li>
-                    <li><code>method</code> — HTTP-метод отправки: <code>GET</code> или <code>POST</code> (по умолчанию <code>GET</code>).</li>
-                    <li><code>autocomplete</code> — включает/выключает автозаполнение браузера. Значения: <code>on</code> (включено) или <code>off</code> (выключено).</li>
-                    <li><code>novalidate</code> — отключает встроенную HTML5-валидацию. Используйте, если валидация выполняется через JavaScript.</li>
-                    <li><code>enctype</code> — тип кодирования данных. По умолчанию <code>application/x-www-form-urlencoded</code>. Для загрузки файлов используйте <code>multipart/form-data</code>.</li>
-                </ul>
-                
-                <h3>Типы полей ввода</h3>
-                <p>HTML5 предоставляет множество типов полей <code>&lt;input&gt;</code>, каждый оптимизирован для своего типа данных:</p>
-                
-                <h4>Текстовые поля</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Обычный текст --&gt;
-&lt;input type="text" name="username" placeholder="Введите имя"&gt;
-
-&lt;!-- Email с валидацией --&gt;
-&lt;input type="email" name="email" required&gt;
-
-&lt;!-- Пароль (скрывается) --&gt;
-&lt;input type="password" name="password" minlength="8"&gt;
-
-&lt;!-- Поиск --&gt;
-&lt;input type="search" name="q" placeholder="Поиск..."&gt;
-
-&lt;!-- URL --&gt;
-&lt;input type="url" name="website"&gt;
-
-&lt;!-- Телефон --&gt;
-&lt;input type="tel" name="phone" pattern="[0-9]{10}"&gt;
-
-&lt;!-- Число --&gt;
-&lt;input type="number" name="age" min="18" max="100" step="1"&gt;
-
-&lt;!-- Ползунок для чисел --&gt;
-&lt;input type="range" name="volume" min="0" max="100" value="50"&gt;</code></pre>
-                </div>
-                
-                <h4>Дата и время</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Дата --&gt;
-&lt;input type="date" name="birthday"&gt;
-
-&lt;!-- Время --&gt;
-&lt;input type="time" name="meeting-time"&gt;
-
-&lt;!-- Дата и время --&gt;
-&lt;input type="datetime-local" name="event-datetime"&gt;
-
-&lt;!-- Месяц --&gt;
-&lt;input type="month" name="month"&gt;
-
-&lt;!-- Неделя --&gt;
-&lt;input type="week" name="week"&gt;</code></pre>
-                </div>
-                
-                <h4>Выбор значений</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Чекбокс (можно выбрать несколько) --&gt;
-&lt;label&gt;
-    &lt;input type="checkbox" name="interests" value="coding" checked&gt;
-    Программирование
-&lt;/label&gt;
-&lt;label&gt;
-    &lt;input type="checkbox" name="interests" value="design"&gt;
-    Дизайн
-&lt;/label&gt;
-
-&lt;!-- Радио-кнопки (можно выбрать только одно) --&gt;
-&lt;label&gt;
-    &lt;input type="radio" name="gender" value="male" checked&gt;
-    Мужской
-&lt;/label&gt;
-&lt;label&gt;
-    &lt;input type="radio" name="gender" value="female"&gt;
-    Женский
-&lt;/label&gt;
-
-&lt;!-- Выпадающий список --&gt;
-&lt;select name="country" required&gt;
-    &lt;option value=""&gt;Выберите страну&lt;/option&gt;
-    &lt;option value="ru" selected&gt;Россия&lt;/option&gt;
-    &lt;option value="us"&gt;США&lt;/option&gt;
-    &lt;option value="de"&gt;Германия&lt;/option&gt;
-&lt;/select&gt;
-
-&lt;!-- Множественный выбор --&gt;
-&lt;select name="languages" multiple size="4"&gt;
-    &lt;option value="ru"&gt;Русский&lt;/option&gt;
-    &lt;option value="en"&gt;Английский&lt;/option&gt;
-    &lt;option value="de"&gt;Немецкий&lt;/option&gt;
-&lt;/select&gt;</code></pre>
-                </div>
-                
-                <h4>Специальные поля</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Цвет --&gt;
-&lt;input type="color" name="fav-color" value="#4f46e5"&gt;
-
-&lt;!-- Файл --&gt;
-&lt;input type="file" name="avatar" accept="image/*"&gt;
-
-&lt;!-- Скрытое поле (не видно пользователю) --&gt;
-&lt;input type="hidden" name="token" value="abc123"&gt;
-
-&lt;!-- Кнопка отправки --&gt;
-&lt;button type="submit"&gt;Отправить&lt;/button&gt;
-
-&lt;!-- Кнопка сброса --&gt;
-&lt;button type="reset"&gt;Очистить&lt;/button&gt;
-
-&lt;!-- Обычная кнопка (для JavaScript) --&gt;
-&lt;button type="button"&gt;Нажми меня&lt;/button&gt;</code></pre>
-                </div>
-                
-                <h3>Многострочный текст: textarea</h3>
-                <p>Для длинных текстов используйте <code>&lt;textarea&gt;</code>:</p>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;label for="message"&gt;Сообщение&lt;/label&gt;
-&lt;textarea 
-    id="message" 
-    name="message" 
-    rows="6" 
-    cols="50"
-    placeholder="Введите ваше сообщение..."
-    maxlength="500"
-    required
-&gt;&lt;/textarea&gt;
-&lt;small&gt;Осталось символов: &lt;span id="char-count"&gt;500&lt;/span&gt;&lt;/small&gt;</code></pre>
-                </div>
-                <p><strong>Атрибуты:</strong></p>
-                <ul>
-                    <li><code>rows</code> — количество видимых строк (можно изменить через CSS)</li>
-                    <li><code>cols</code> — количество видимых символов в строке (устаревший, лучше управлять через CSS <code>width</code>)</li>
-                    <li><code>maxlength</code> — максимальное количество символов</li>
-                    <li><code>wrap</code> — перенос строк: <code>soft</code> (по умолчанию) или <code>hard</code></li>
-                </ul>
-                
-                <h3>Связывание label и input</h3>
-                <p>Каждое поле должно иметь связанную метку (<code>&lt;label&gt;</code>). Это критически важно для доступности и UX.</p>
-                
-                <h4>Способ 1: через атрибут for (рекомендуется)</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;label for="email"&gt;Email адрес&lt;/label&gt;
-&lt;input id="email" type="email" name="email" required&gt;
-&lt;!-- При клике на label фокус переходит на input --&gt;</code></pre>
-                </div>
-                
-                <h4>Способ 2: обёртка</h4>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;label&gt;
-    Email адрес
-    &lt;input type="email" name="email" required&gt;
-&lt;/label&gt;
-&lt;!-- label автоматически связан с input внутри --&gt;</code></pre>
-                </div>
-                
-                <p><strong>Почему это важно:</strong></p>
-                <ul>
-                    <li>Скринридеры объявляют метку при фокусе на поле</li>
-                    <li>Клик по метке активирует поле (особенно удобно для чекбоксов и радио)</li>
-                    <li>Улучшает UX на мобильных устройствах</li>
-                    <li>Помогает SEO и поисковым системам</li>
-                </ul>
-                
-                <h3>Валидация форм</h3>
-                <p>HTML5 предоставляет встроенную валидацию без JavaScript. Это первая линия защиты от некорректных данных.</p>
-                
-                <h4>Атрибуты валидации</h4>
-                <ul>
-                    <li><code>required</code> — поле обязательно для заполнения</li>
-                    <li><code>minlength</code> / <code>maxlength</code> — минимальная/максимальная длина текста</li>
-                    <li><code>min</code> / <code>max</code> — минимальное/максимальное значение для чисел</li>
-                    <li><code>step</code> — шаг для чисел (например, 0.5 для десятичных)</li>
-                    <li><code>pattern</code> — регулярное выражение для проверки формата</li>
-                    <li><code>type</code> — тип поля автоматически валидируется (email, url, number и т.д.)</li>
-                </ul>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Примеры валидации --&gt;
-&lt;input 
-    type="email" 
-    name="email" 
-    required 
-    placeholder="example@mail.com"
-&gt;
-
-&lt;input 
-    type="password" 
-    name="password" 
-    required 
-    minlength="8"
-    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-    title="Пароль должен содержать минимум 8 символов, включая цифру, строчную и заглавную букву"
-&gt;
-
-&lt;input 
-    type="number" 
-    name="age" 
-    min="18" 
-    max="100" 
-    step="1"
-    required
-&gt;
-
-&lt;input 
-    type="tel" 
-    name="phone" 
-    pattern="[0-9]{10}" 
-    placeholder="1234567890"
-    title="Введите 10 цифр"
-&gt;</code></pre>
-                </div>
-                
-                <h4>Сообщения об ошибках</h4>
-                <p>Браузер автоматически показывает сообщения об ошибках при невалидных данных. Можно кастомизировать через JavaScript или использовать атрибут <code>title</code> для подсказки.</p>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;input 
-    type="email" 
-    name="email" 
-    required
-    oninvalid="this.setCustomValidity('Пожалуйста, введите корректный email')"
-    oninput="this.setCustomValidity('')"
-&gt;</code></pre>
-                </div>
-                
-                <h3>Группировка полей: fieldset и legend</h3>
-                <p>Для логической группировки связанных полей используйте <code>&lt;fieldset&gt;</code> и <code>&lt;legend&gt;</code>:</p>
-                <div class="code-example">
-<pre><code class="language-xml">&lt;fieldset&gt;
-    &lt;legend&gt;Контактная информация&lt;/legend&gt;
-    
-    &lt;label for="name"&gt;Имя&lt;/label&gt;
-    &lt;input id="name" type="text" name="name" required&gt;
-    
-    &lt;label for="email"&gt;Email&lt;/label&gt;
-    &lt;input id="email" type="email" name="email" required&gt;
-&lt;/fieldset&gt;
-
-&lt;fieldset&gt;
-    &lt;legend&gt;Предпочтения&lt;/legend&gt;
-    
-    &lt;label&gt;
-        &lt;input type="checkbox" name="news"&gt;
-        Подписаться на новости
-    &lt;/label&gt;
-    
-    &lt;label&gt;
-        &lt;input type="checkbox" name="promo"&gt;
-        Получать промо-предложения
-    &lt;/label&gt;
-&lt;/fieldset&gt;</code></pre>
-                </div>
-                <p><strong>Преимущества:</strong> улучшает доступность (скринридеры объявляют группу), визуально группирует связанные поля, улучшает UX.</p>
-                
-                <h3>GET vs POST: когда что использовать</h3>
-                <p>Выбор метода отправки формы критически важен для безопасности и правильной работы приложения.</p>
-                
-                <h4>GET — для получения данных</h4>
-                <p><strong>Характеристики:</strong></p>
-                <ul>
-                    <li>Данные отправляются в URL как параметры: <code>?name=Иван&email=ivan@mail.com</code></li>
-                    <li>Запрос можно закладкировать, отправить ссылкой</li>
-                    <li>Ограничение длины URL (обычно ~2000 символов)</li>
-                    <li>Данные видны в истории браузера, логах сервера</li>
-                    <li>Идемпотентный — повторный запрос не изменяет состояние</li>
-                </ul>
-                <p><strong>Когда использовать:</strong></p>
-                <ul>
-                    <li>Поисковые запросы</li>
-                    <li>Фильтры и сортировка</li>
-                    <li>Пагинация</li>
-                    <li>Любые запросы, которые только читают данные</li>
-                </ul>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Форма поиска --&gt;
-&lt;form action="/search" method="get"&gt;
-    &lt;input type="search" name="q" placeholder="Поиск..."&gt;
-    &lt;button type="submit"&gt;Найти&lt;/button&gt;
-&lt;/form&gt;
-&lt;!-- Результат: /search?q=python --&gt;</code></pre>
-                </div>
-                
-                <h4>POST — для отправки данных</h4>
-                <p><strong>Характеристики:</strong></p>
-                <ul>
-                    <li>Данные отправляются в теле запроса, не видны в URL</li>
-                    <li>Нет ограничений по размеру (практически)</li>
-                    <li>Безопаснее для чувствительных данных</li>
-                    <li>Не идемпотентный — повторная отправка может создать дубликаты</li>
-                    <li>Нельзя закладкировать результат</li>
-                </ul>
-                <p><strong>Когда использовать:</strong></p>
-                <ul>
-                    <li>Регистрация и авторизация</li>
-                    <li>Отправка форм обратной связи</li>
-                    <li>Загрузка файлов</li>
-                    <li>Любые действия, которые изменяют данные на сервере</li>
-                </ul>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;!-- Форма регистрации --&gt;
-&lt;form action="/register" method="post" enctype="application/x-www-form-urlencoded"&gt;
-    &lt;input type="text" name="username" required&gt;
-    &lt;input type="email" name="email" required&gt;
-    &lt;input type="password" name="password" required&gt;
-    &lt;button type="submit"&gt;Зарегистрироваться&lt;/button&gt;
-&lt;/form&gt;
-&lt;!-- Данные отправляются в теле запроса, не видны в URL --&gt;</code></pre>
-                </div>
-                
+                <p><code>name</code> нужен, чтобы сервер понял, какое значение пришло. <code>for</code> у метки совпадает с <code>id</code> поля.</p>
                 <div class="note">
-                    <p><strong>Важно для безопасности:</strong></p>
-                    <ul>
-                        <li><strong>Никогда</strong> не используйте GET для паролей, персональных данных, финансовых операций</li>
-                        <li>Валидация на клиенте (HTML5) — это только удобство для пользователя. <strong>Всегда</strong> валидируйте данные на сервере</li>
-                        <li>Для защиты от CSRF-атак используйте токены</li>
-                        <li>Используйте HTTPS для всех форм с чувствительными данными</li>
-                    </ul>
+                    <p>Дальше в модуле 6: <a href="../06-forms-validation/#input-types">типы полей</a>, <a href="../06-forms-validation/#native-validation">нативная валидация</a>, <a href="../06-forms-validation/#accessibility">доступность</a> и <a href="../06-forms-validation/#security">безопасность</a>. Модуль 6 остаётся в курсе.</p>
                 </div>
-                
-                <h3>Атрибуты autocomplete: улучшение UX</h3>
-                <p>Атрибут <code>autocomplete</code> помогает браузерам и менеджерам паролей правильно заполнять формы. Это значительно улучшает пользовательский опыт.</p>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;form autocomplete="on"&gt;
-    &lt;input type="text" name="name" autocomplete="name"&gt;
-    &lt;input type="email" name="email" autocomplete="email"&gt;
-    &lt;input type="tel" name="phone" autocomplete="tel"&gt;
-    &lt;input type="text" name="address" autocomplete="street-address"&gt;
-    &lt;input type="text" name="city" autocomplete="address-level2"&gt;
-    &lt;input type="text" name="zip" autocomplete="postal-code"&gt;
-    &lt;input type="password" name="current-password" autocomplete="current-password"&gt;
-    &lt;input type="password" name="new-password" autocomplete="new-password"&gt;
-&lt;/form&gt;</code></pre>
-                </div>
-                
-                <p><strong>Популярные значения autocomplete:</strong></p>
-                <ul>
-                    <li><code>name</code>, <code>given-name</code>, <code>family-name</code> — имя</li>
-                    <li><code>email</code> — email адрес</li>
-                    <li><code>tel</code> — телефон</li>
-                    <li><code>street-address</code>, <code>address-level1</code> (регион), <code>address-level2</code> (город), <code>postal-code</code> — адрес</li>
-                    <li><code>current-password</code>, <code>new-password</code> — пароли</li>
-                    <li><code>cc-name</code>, <code>cc-number</code>, <code>cc-exp</code> — данные кредитной карты</li>
-                </ul>
-                
-                <h3>Загрузка файлов</h3>
-                <p>Для загрузки файлов нужно:</p>
-                <ol>
-                    <li>Использовать <code>type="file"</code></li>
-                    <li>Установить <code>enctype="multipart/form-data"</code> в форме</li>
-                    <li>Использовать метод <code>POST</code></li>
-                </ol>
-                
-                <div class="code-example">
-<pre><code class="language-xml">&lt;form action="/upload" method="post" enctype="multipart/form-data"&gt;
-    &lt;label for="avatar"&gt;Загрузить аватар&lt;/label&gt;
-    &lt;input 
-        id="avatar" 
-        type="file" 
-        name="avatar" 
-        accept="image/png, image/jpeg, image/webp"
-        multiple
-    &gt;
-    &lt;small&gt;Максимальный размер: 5MB. Форматы: PNG, JPEG, WebP&lt;/small&gt;
-    &lt;button type="submit"&gt;Загрузить&lt;/button&gt;
-&lt;/form&gt;</code></pre>
-                </div>
-                
-                <p><strong>Атрибут accept:</strong> ограничивает типы файлов, которые можно выбрать. Можно указать MIME-типы (<code>image/*</code>, <code>application/pdf</code>) или расширения (<code>.pdf,.doc</code>).</p>
-                
-                <h3>Практические советы по формам</h3>
-                <ul>
-                    <li><strong>Всегда используйте label:</strong> не заменяйте его на placeholder. Placeholder — это подсказка, label — это описание поля.</li>
-                    <li><strong>Группируйте связанные поля:</strong> используйте <code>fieldset</code> для визуальной и логической группировки</li>
-                    <li><strong>Показывайте прогресс:</strong> для длинных форм используйте индикаторы прогресса или разбивайте на шаги</li>
-                    <li><strong>Валидируйте в реальном времени:</strong> показывайте ошибки сразу, а не только при отправке</li>
-                    <li><strong>Используйте правильные типы полей:</strong> это улучшает UX на мобильных (правильная клавиатура) и валидацию</li>
-                    <li><strong>Предоставляйте обратную связь:</strong> показывайте сообщения об успешной отправке или ошибках</li>
-                    <li><strong>Защищайте от спама:</strong> используйте CAPTCHA, honeypot-поля или другие методы</li>
-                </ul>
-                
                 <div class="exercise">
                     <h4>Практика</h4>
-                    <p>Создайте полноценную форму регистрации со следующими полями:</p>
-                    <ul>
-                        <li>Имя и фамилия (отдельные поля)</li>
-                        <li>Email с валидацией</li>
-                        <li>Пароль с требованиями (минимум 8 символов, буквы и цифры)</li>
-                        <li>Подтверждение пароля</li>
-                        <li>Дата рождения (date picker)</li>
-                        <li>Пол (radio buttons)</li>
-                        <li>Интересы (checkboxes — можно выбрать несколько)</li>
-                        <li>Страна (select с несколькими опциями)</li>
-                        <li>О себе (textarea)</li>
-                        <li>Согласие с условиями (checkbox, обязательное)</li>
-                        <li>Кнопка отправки</li>
-                    </ul>
-                    <p><strong>Требования:</strong></p>
-                    <ul>
-                        <li>Все поля должны иметь связанные label</li>
-                        <li>Используйте правильные типы input</li>
-                        <li>Добавьте валидацию через HTML5-атрибуты</li>
-                        <li>Используйте fieldset для группировки</li>
-                        <li>Добавьте autocomplete атрибуты</li>
-                        <li>Используйте метод POST</li>
-                    </ul>
+                    <p>Добавьте на страницу «О себе» короткую форму: имя, email, сообщение и кнопка. Свяжите каждую метку с полем. Проверку формата и тексты ошибок оставьте на модуль 6.</p>
                 </div>
             </section>
 
@@ -1407,11 +1009,14 @@ function hello() {
             <!-- Итоговый проект -->
             <section id="module1-project" class="topic-section">
                 <h2>Итоговый проект модуля 1</h2>
-                <p>Сверстайте главную страницу портфолио без стилей. Обязательные секции: «Обо мне», «Навыки», «Проекты», «Контакты»; шапка с меню, подвал. Используйте семантические теги и добавьте форму обратной связи.</p>
+                <p>Сверстайте главную страницу портфолио без стилей. Секции: «Обо мне», «Навыки», «Проекты», «Контакты». Шапка с меню, подвал и короткая форма обратной связи. Подробную валидацию полей оставьте на <a href="../06-forms-validation/#native-validation">модуль 6</a>.</p>
+                <h3>Чеклист перед сдачей</h3>
                 <ul>
-                    <li>Структура: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code> с 3–4 <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code></li>
-                    <li>Доступность: корректные <code>alt</code> у изображений, иерархия заголовков</li>
-                    <li>Проверка: валидируйте документ на <a href="https://validator.w3.org/" target="_blank" rel="noopener noreferrer">W3C Validator</a></li>
+                    <li><strong>Заголовки:</strong> один <code>h1</code>, у секций <code>h2</code>, без прыжка через уровень.</li>
+                    <li><strong>Семантика:</strong> <code>header</code>, <code>nav</code>, <code>main</code>, внутри 3–4 <code>section</code>, внизу <code>footer</code>. Не подменяйте их голыми <code>div</code>.</li>
+                    <li><strong>alt:</strong> у содержательных картинок осмысленный текст, у декоративных — пустой <code>alt=""</code>.</li>
+                    <li><strong>Валидатор:</strong> документ без ошибок на <a href="https://validator.w3.org/" target="_blank" rel="noopener noreferrer">W3C Validator</a>.</li>
+                    <li><strong>Форма:</strong> у каждого поля есть <code>label</code>, у формы <code>method="post"</code>.</li>
                 </ul>
             </section>
         </main>
@@ -1422,6 +1027,6 @@ function hello() {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/xml.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/css.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

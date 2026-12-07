@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Сетевые настройки Windows — Конфигурация и диагностика | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/06-networking/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -186,42 +186,26 @@
             <section id="network-config" class="topic-section">
                 <h2>6.1 Настройка сети в Windows</h2>
                 <div class="lesson-content">
-                    <p>Windows предоставляет мощные инструменты для настройки и управления сетевыми подключениями.</p>
-                    
-                    <h3>Просмотр сетевых адаптеров</h3>
+                    <p>Сетевой адаптер получает адрес IPv4, шлюз и адреса DNS. Шлюз — дверь в другие сети. DNS переводит имя сайта в адрес. Профиль сети бывает Private (домашняя или рабочая) и Public (чужая). От профиля зависит, насколько открыт брандмауэр.</p>
+                    <p>Имя адаптера смотрят так: <code>Get-NetAdapter | Select-Object Name, Status, LinkSpeed</code>. У рабочего адаптера Status равен Up. Менять адрес командой <code>New-NetIPAddress</code> на единственном адаптере легко потерять сеть, поэтому в задании только чтение.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр всех сетевых адаптеров
-Get-NetAdapter
-                        
-                        # Просмотр только активных адаптеров
-Get-NetAdapter | Where-Object {$_.Status -eq "Up"}
-                        
-                        # Детальная информация об адаптере
-Get-NetAdapter -Name "Ethernet" | Format-List *
+                        <pre><code class="powershell">Get-NetIPConfiguration | Select-Object InterfaceAlias, IPv4Address, IPv4DefaultGateway, DNSServer</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>InterfaceAlias</code> — имя адаптера, <code>IPv4Address</code> — ваш адрес, <code>IPv4DefaultGateway</code> — шлюз, <code>DNSServer</code> — серверы имён. Адаптер без адреса в этой таблице к сети не подключён.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>New-NetIPAddress : Instance MSFT_NetIPAddress already exists</code>. На адаптере уже есть такой адрес. Повторный <code>New-NetIPAddress</code> его не «обновляет». Сначала смотрите текущую конфигурацию командой выше.
                     </div>
 
-                    <h3>Настройка IP-адресов</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр IP-конфигурации
-Get-NetIPConfiguration
-                        
-                        # Настройка статического IP
-New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress "192.168.1.100" -PrefixLength 24 -DefaultGateway "192.168.1.1"
-                        
-                        # Настройка DNS
-Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses "8.8.8.8", "8.8.4.4"
-                    </div>
-
-                    <h3>Управление сетевыми профилями</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр сетевых профилей
-Get-NetConnectionProfile
-                        
-                        # Изменение профиля на "Частная"
-Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private
-                        
-                        # Изменение профиля на "Публичная"
-Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Public
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду. Запишите IPv4-адрес и шлюз адаптера со статусом Up.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Адрес вида 192.168.x.x или 10.x.x.x и шлюз в той же сети, часто 192.168.x.1. Строка без IPv4Address — выключенный или виртуальный адаптер, её можно пропустить.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -230,30 +214,26 @@ Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Public
             <section id="firewall" class="topic-section">
                 <h2>6.2 Брандмауэр Windows</h2>
                 <div class="lesson-content">
-                    <p>Брандмауэр Windows защищает систему от несанкционированного сетевого доступа.</p>
-                    
-                    <h3>Управление брандмауэром</h3>
+                    <p>Брандмауэр решает, какие входящие и исходящие соединения разрешены. Правила считаются отдельно для трёх профилей: Domain (компьютер в домене), Private и Public. Для Public набор обычно строже.</p>
+                    <p>Выключение профиля оставляет компьютер открытым. В этом уроке профиль только смотрят. Новое правило, если оно действительно нужно, создаёт <code>New-NetFirewallRule</code>, лишнее удаляет <code>Remove-NetFirewallRule -DisplayName 'имя'</code>. Обе команды требуют администратора.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр статуса брандмауэра
-Get-NetFirewallProfile
-                        
-                        # Включение брандмауэра
-Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
-                        
-                        # Отключение брандмауэра
-Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
+                        <pre><code class="powershell">Get-NetFirewallProfile | Select-Object Name, Enabled</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> три строки — Domain, Private, Public. В столбце <code>Enabled</code> должно быть True. False у Public значит, что в чужой сети фильтр для этого профиля выключен.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Set-NetFirewallProfile : Access is denied</code>. Консоль открыта без прав администратора. <code>Get-NetFirewallProfile</code> при этом обычно всё равно показывает таблицу.
                     </div>
 
-                    <h3>Управление правилами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр всех правил
-Get-NetFirewallRule
-                        
-                        # Создание правила для входящих соединений
-New-NetFirewallRule -DisplayName "My App" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
-                        
-                        # Удаление правила
-                        Remove-NetFirewallRule -DisplayName "My App"
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду и запишите Enabled для профиля Public.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Нужная строка — Name Public. Enabled True — фильтр включён. Enabled False — профиль выключен, включать его обратно: <code>Set-NetFirewallProfile -Profile Public -Enabled True</code> от администратора.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -262,27 +242,28 @@ New-NetFirewallRule -DisplayName "My App" -Direction Inbound -Protocol TCP -Loca
             <section id="remote-access" class="topic-section">
                 <h2>6.3 Удаленный доступ</h2>
                 <div class="lesson-content">
-                    <p>Windows поддерживает различные методы удаленного доступа для администрирования и работы.</p>
-                    
-                    <h3>Remote Desktop</h3>
+                    <p>Удалённый рабочий стол (RDP) показывает чужой экран, порт TCP 3389. Удалённый PowerShell ходит через службу WinRM, порты 5985 и 5986. Это разные двери.</p>
+                    <p>Ключ <code>fDenyTSConnections</code> равен 1, когда RDP запрещён, и 0, когда разрешён. Одной записи в реестре мало: нужно ещё правило брандмауэра. Имя правила не зависит от языка системы: <code>RemoteDesktop-UserMode-In-TCP</code>. Включить его: <code>Enable-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP'</code>.</p>
+                    <p>Сеанс PowerShell открывает <code>Enter-PSSession -ComputerName имя</code>. Одну команду без входа в сеанс выполняет <code>Invoke-Command -ComputerName имя -ScriptBlock { Get-Service }</code>. Служба WinRM должна быть запущена, её включает <code>Enable-PSRemoting</code>.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Включение Remote Desktop
-Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0
-                        
-                        # Настройка NLA (Network Level Authentication)
-Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" -Name "UserAuthentication" -Value 1
+                        <pre><code class="powershell">Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' | Select-Object fDenyTSConnections
+Get-Service WinRM | Select-Object Name, Status, StartType</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>fDenyTSConnections</code> — 1 или 0. У WinRM смотрите <code>Status</code>. Stopped значит, что удалённый PowerShell сейчас не примет подключение.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Enter-PSSession : Connecting to remote server RemotePC failed ... The WinRM client cannot process the request.</code> На той стороне не запущен WinRM или порт закрыт. Если <code>Enable-PSRemoting</code> пишет <code>WinRM firewall exception will not work since one of the network connection types on this machine is set to Public</code>, профиль сети сейчас Public: для домашней сети его меняют на Private командой <code>Set-NetConnectionProfile</code>.
                     </div>
 
-                    <h3>PowerShell Remoting</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Включение PowerShell Remoting
-                        Enable-PSRemoting -Force
-                        
-                        # Подключение к удаленному компьютеру
-                        Enter-PSSession -ComputerName "RemotePC" -Credential (Get-Credential)
-                        
-                        # Выполнение команды на удаленном компьютере
-                        Invoke-Command -ComputerName "RemotePC" -ScriptBlock {Get-Process}
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните обе команды. Запишите fDenyTSConnections и Status службы WinRM. Ничего не включайте.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>fDenyTSConnections 1 — рабочий стол снаружи запрещён, 0 — разрешён в реестре. Status Running у WinRM — служба удалённого PowerShell запущена. Оба значения читаются, даже если подключаться некуда.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -291,37 +272,34 @@ Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server\W
             <section id="troubleshooting" class="topic-section">
                 <h2>6.4 Диагностика сети</h2>
                 <div class="lesson-content">
-                    <p>Диагностика сетевых проблем включает проверку подключения, анализ трафика и мониторинг производительности.</p>
-                    
-                    <h3>Базовые команды диагностики</h3>
+                    <p>Проверка сети идёт по шагам: есть ли адрес (урок 6.1), решается ли имя, открывается ли порт. <code>Test-NetConnection</code> делает ping и пробует TCP-порт. Имя в адрес переводит <code>Resolve-DnsName</code>.</p>
+                    <p>Маршрут смотрят так: <code>Test-NetConnection google.com -TraceRoute</code>. Список текущих TCP-сеансов — <code>Get-NetTCPConnection</code>. Счётчик скорости адаптера — <code>Get-NetAdapterStatistics</code>.</p>
+
+                    <h3>Команда</h3>
+                    <p>Порт 443 — обычный HTTPS. Команда может идти десяток секунд.</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Проверка подключения
-                        Test-NetConnection -ComputerName "google.com" -Port 80
-                        
-                        # Трассировка маршрута
-                        Test-NetConnection -ComputerName "google.com" -TraceRoute
-                        
-                        # Проверка DNS
-                        Resolve-DnsName "google.com"
+                        <pre><code class="powershell">Test-NetConnection google.com -Port 443 | Select-Object ComputerName, RemoteAddress, PingSucceeded, TcpTestSucceeded</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>RemoteAddress</code> — адрес, в который превратилось имя. <code>PingSucceeded</code> — ответил ли узел на ICMP. <code>TcpTestSucceeded</code> — открылся ли порт 443. Для сайта важен именно TcpTestSucceeded: многие сети глушат ping, и PingSucceeded будет False при живом сайте.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>WARNING: Name resolution of google.com failed</code> и пустой RemoteAddress. DNS не ответил. Проверьте <code>DNSServer</code> из урока 6.1 и повторите <code>Resolve-DnsName google.com</code>. Текст <code>Resolve-DnsName : google.com : DNS name does not exist</code> значит, что имя написано с ошибкой или зоны нет.
                     </div>
 
-                    <h3>Мониторинг сети</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр активных соединений
-Get-NetTCPConnection
-                        
-                        # Мониторинг сетевого трафика
-Get-Counter "\Network Interface(*)\Bytes Total/sec"
-                        
-                        # Просмотр статистики адаптера
-Get-NetAdapterStatistics -Name "Ethernet"
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду к google.com и запишите PingSucceeded и TcpTestSucceeded.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>При рабочей сети TcpTestSucceeded — True, RemoteAddress заполнен. PingSucceeded может быть False, если ping запрещён, и это само по себе не ломает HTTPS. Оба False и предупреждение про name resolution — сначала чините DNS.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

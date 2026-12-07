@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -13,7 +13,7 @@
     <meta property="og:url" content="https://skl-academy.tech/courses/web/05-flexbox-grid/">
     <title>Веб‑разработка — Модуль 5: Flexbox и CSS Grid | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/05-flexbox-grid/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -568,7 +568,14 @@
 
                 <div class="exercise">
                     <h4>Практика</h4>
-                    <p>Создайте горизонтальную навигацию, где логотип слева, ссылки по центру, и кнопки (Login/Sign Up) справа.</p>
+                    <p>Соберите навбар сами: логотип слева, группа ссылок по центру, кнопки Login и Sign Up справа. Готовый макет в ответе не приводится — пример выше с <code>space-between</code> эту задачу не закрывает.</p>
+                    <p><strong>Что должно получиться:</strong></p>
+                    <ul>
+                        <li>Одна строка: логотип, ссылки и кнопки стоят на одной линии и выровнены по вертикали.</li>
+                        <li>Ссылки идут группой с одинаковым промежутком. Кнопки не переносятся, пока хватает ширины.</li>
+                        <li>Если боковые группы разной ширины, ссылки остаются по центру всей полосы, а не прилипают к кнопкам.</li>
+                    </ul>
+                    <p><strong>Какие свойства проверить:</strong> <code>display: flex</code> у полосы, <code>align-items</code>, <code>gap</code> у ссылок, <code>flex-shrink: 0</code> у логотипа и кнопок. Одного <code>justify-content: space-between</code> мало для настоящего центра — сузьте окно и посмотрите, не съехала ли группа ссылок.</p>
                 </div>
             </section>
 
@@ -1236,7 +1243,7 @@
                     <h4>Итоговый проект</h4>
                     <p>Создайте полноценный макет интернет-магазина с использованием Grid и Flexbox:</p>
                     <ul>
-                        <li>Header с навигацией (Flex)</li>
+                        <li>Header с навигацией (Flex): логотип слева, меню по центру полосы, действие справа. Проверьте <code>align-items</code>, <code>gap</code> и <code>flex-shrink</code> у логотипа. Навбар соберите по этим критериям, не копируйте готовую раскладку целиком.</li>
                         <li>Hero-секция с перекрытием (Grid)</li>
                         <li>Сетка товаров (Grid + auto-fit)</li>
                         <li>Карточки товаров (Flex column)</li>
@@ -1279,7 +1286,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/css.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/xml.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>
 

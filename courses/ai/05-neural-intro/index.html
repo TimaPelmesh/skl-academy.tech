@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <meta name="description" content="Модуль 5: Введение в нейросети — перцептрон, функции активации, MLP, Forward Pass. Код на Python, примеры, визуальные схемы.">
     <title>5. Введение в нейросети | Введение в AI | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/ai/05-neural-intro/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -141,6 +141,27 @@
                             <li><strong>b</strong> — смещение (bias), позволяет сдвигать порог срабатывания</li>
                             <li><strong>activation</strong> — функция активации (нелинейность)</li>
                         </ul>
+                    </div>
+
+                    <h3>Один нейрон: числа вручную</h3>
+                    <p>Два входа, без библиотек. Входы x₁ = 1 и x₂ = 2, веса w₁ = 3 и w₂ = −1, смещение b = 0.</p>
+                    <ol>
+                        <li>Взвешенная сумма: z = 3·1 + (−1)·2 + 0 = 3 − 2 = 1.</li>
+                        <li>ReLU(z) = max(0, z). Здесь z = 1 &gt; 0, поэтому выход ReLU равен 1. Отрицательную сумму ReLU занулил бы.</li>
+                        <li>Сигмоида: σ(z) = 1 / (1 + e<sup>−z</sup>). При z = 1 получаем e<sup>−1</sup> ≈ 0,368, затем 1 + 0,368 = 1,368 и σ(1) ≈ 1 / 1,368 ≈ 0,731. Число лежит между 0 и 1.</li>
+                    </ol>
+<pre><code class="language-python">import math
+
+x1, x2 = 1, 2
+w1, w2, b = 3, -1, 0
+z = w1 * x1 + w2 * x2 + b
+relu = z if z > 0 else 0
+sigmoid = 1 / (1 + math.exp(-z))
+print(z, relu, round(sigmoid, 3))  # 1 1 0.731
+</code></pre>
+                    <div class="practice-tips">
+                        <h4>Задание</h4>
+                        <p>Оставьте входы и w₁, замените w₂ на 0 и снова найдите z, ReLU и сигмоиду. Проверка: z = 3, ReLU = 3, σ(3) ≈ 0,953.</p>
                     </div>
 
                     <h3>Аналогия с биологическим нейроном</h3>
@@ -494,6 +515,6 @@ print(f"Всего параметров: {total_params}")
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/python.min.js"></script>
     <script>hljs.highlightAll();</script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>

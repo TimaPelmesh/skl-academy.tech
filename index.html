@@ -150,13 +150,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Critical site styles first to reduce FOUC -->
-    <link rel="stylesheet" href="styles.css?v=20260608-hero-icons-desktop">
+    <link rel="stylesheet" href="styles.css?v=20261207-nav2">
 
   <!-- Preconnect for fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Google Fonts as regular stylesheet (display=swap prevents FOIT) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap&subset=cyrillic,latin">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap&subset=cyrillic,latin">
   
   <!-- Font Awesome as regular stylesheet (avoid delayed media swap) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -178,8 +178,9 @@
         </div>
 
         <!-- Центральная навигация (только на десктопе) -->
-        <div class="hidden md:flex md:items-center md:space-x-8 md:absolute md:left-1/2 md:transform md:-translate-x-1/2">
-          <a href="#trainers" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">Интерактивные инструменты</a>
+        <div class="site-nav__links hidden md:flex md:items-center">
+          <a href="#courses" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">Курсы</a>
+          <a href="#trainers" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">Тренажёры</a>
           <a href="#articles" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">Библиотека</a>
           <a href="#contacts" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">Контакты</a>
           <a href="/about/" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-base font-medium">О проекте</a>
@@ -266,7 +267,8 @@
     <div class="mobile-menu-backdrop" tabindex="-1"></div>
     <div class="mobile-menu-panel" role="dialog" aria-modal="true" aria-label="Навигация">
       <nav class="mobile-menu-nav">
-        <a href="#trainers">Интерактивные инструменты</a>
+        <a href="#courses">Курсы</a>
+        <a href="#trainers">Тренажёры</a>
         <a href="#articles">Библиотека</a>
         <a href="#contacts">Контакты</a>
         <a href="/about/">О проекте</a>
@@ -274,48 +276,31 @@
     </div>
   </div>
 
-  <!-- Hero Section -->
-  <div class="gradient-bg text-white pt-4 relative overflow-hidden">
-    <div id="hero-webgl" aria-hidden="true"></div>
-
-    <div class="hero-floating-icons" aria-hidden="true">
-      <!-- 3 слева -->
-      <div class="hero-glass-icon hero-glass-icon--left hero-glass-icon--m hero-glass-icon--peek hero-glass-icon--l1"><i class="fas fa-network-wired"></i></div>
-      <div class="hero-glass-icon hero-glass-icon--left hero-glass-icon--l hero-glass-icon--toward hero-glass-icon--l2"><i class="fab fa-git-alt"></i></div>
-      <div class="hero-glass-icon hero-glass-icon--left hero-glass-icon--xl hero-glass-icon--peek hero-glass-icon--l3"><i class="fab fa-linux"></i></div>
-      <!-- 4 справа -->
-      <div class="hero-glass-icon hero-glass-icon--right hero-glass-icon--xxl hero-glass-icon--toward hero-glass-icon--r1"><i class="fab fa-python"></i></div>
-      <div class="hero-glass-icon hero-glass-icon--right hero-glass-icon--l hero-glass-icon--peek hero-glass-icon--r2"><i class="fab fa-html5"></i></div>
-      <div class="hero-glass-icon hero-glass-icon--right hero-glass-icon--xl hero-glass-icon--toward hero-glass-icon--r3"><i class="fab fa-windows"></i></div>
-      <div class="hero-glass-icon hero-glass-icon--right hero-glass-icon--m hero-glass-icon--peek hero-glass-icon--r4"><i class="fas fa-language"></i></div>
-    </div>
-    
-    <div class="max-w-7xl mx-auto py-6 px-4 sm:py-8 sm:px-6 lg:px-8">
-      <div class="hero-layout">
-        <div class="hero-title-block">
-          <h1 class="hero-title text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-            Освой ключевые IT‑навыки с нуля
-          </h1>
-        </div>
-        <div class="hero-stats-block">
-          <div class="stats-container">
-            <div class="stat-block" style="--stat-delay: 0.1s;">
-              <div class="stat-number stat-counter" data-count="10" data-duration="1200">0</div>
-              <div class="stat-label">Курсов</div>
-            </div>
-            <div class="stat-block" style="--stat-delay: 0.25s;">
-              <div class="stat-number stat-counter stat-counter-dual" data-count-a="24" data-count-b="7" data-duration="1400" aria-label="24/7">0/0</div>
-              <div class="stat-label">Доступ</div>
-            </div>
-            <div class="stat-block" style="--stat-delay: 0.4s;">
-              <div class="stat-number stat-counter" data-count="100" data-suffix="%" data-duration="1200">0</div>
-              <div class="stat-label">Бесплатно</div>
-            </div>
-          </div>
+  <section class="home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero__inner">
+      <div class="home-hero__copy">
+        <p class="home-hero__kicker">Бесплатно · без регистрации</p>
+        <h1 id="home-hero-title" class="home-hero__title">Освой ключевые IT-навыки с нуля</h1>
+        <p class="home-hero__lead">Уроки с примерами кода: сети, Python, Linux, веб и администрирование. Открыл тему — читаешь и сразу видишь команды.</p>
+        <div class="home-hero__actions">
+          <a class="home-btn home-btn--primary" href="#courses">Смотреть курсы</a>
+          <a class="home-btn home-btn--ghost" href="#trainers">Тренажёры</a>
         </div>
       </div>
+      <nav class="home-hero__index" aria-label="Направления">
+        <a href="courses/networks/01-networks-fundamental/"><span>01</span><strong>Сети</strong></a>
+        <a href="courses/python/01-python-basics/"><span>02</span><strong>Python</strong></a>
+        <a href="courses/git/01-git-basics/"><span>03</span><strong>Git</strong></a>
+        <a href="courses/web/01-html-basics/"><span>04</span><strong>Веб</strong></a>
+        <a href="courses/linux/01-linux-basics/"><span>05</span><strong>Linux</strong></a>
+        <a href="courses/windows/01-windows-basics/"><span>06</span><strong>Windows</strong></a>
+        <a href="courses/english/01-foundations/"><span>07</span><strong>Английский</strong></a>
+        <a href="courses/ai/00-about-course/"><span>08</span><strong>AI</strong></a>
+        <a href="courses/math/01-part1-baza/"><span>09</span><strong>Математика</strong></a>
+        <a href="courses/ad/01-architecture/"><span>10</span><strong>Active Directory</strong></a>
+      </nav>
     </div>
-  </div>
+  </section>
 
   <!-- Courses Section -->
   <div id="courses" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -1392,7 +1377,7 @@
       </div>
       <div class="modal-body">
         <div class="modal-section">
-          <p class="modal-lead">Изучите внутреннее устройство компьютера в интерактивной модели. Вращайте, рассматривайте и изучайте каждый компонент ПК в деталях.</p>
+          <p class="modal-lead">Открытый системный блок: нажимаете на деталь и читаете, зачем она, куда подключается и что будет, если её нет.</p>
         </div>
         <div class="modal-divider"></div>
         <div class="modal-section">
@@ -1550,104 +1535,6 @@
       window.open('https://t.me/tima_pelmeshka', '_blank');
     }
     
-    // Hero: лёгкая canvas-анимация (десктоп и мобильный)
-    function initHero() {
-      if (typeof window.initHeroWebGL === 'function') {
-        window.initHeroWebGL();
-      } else {
-        setTimeout(initHero, 50);
-      }
-    }
-    if (document.readyState === 'complete') {
-      setTimeout(initHero, 50);
-    } else {
-      window.addEventListener('load', function() { setTimeout(initHero, 50); });
-    }
-
-    // Hero: анимация счётчиков только на десктопе; на мобилке — сразу финальные значения
-    function animateCounters() {
-      var counters = document.querySelectorAll('.stat-counter[data-count]');
-      var dualCounters = document.querySelectorAll('.stat-counter-dual[data-count-a][data-count-b]');
-      if (!counters.length && !dualCounters.length) return;
-      var hero = document.querySelector('.gradient-bg');
-      if (!hero) return;
-
-      function easeOut(progress) {
-        return 1 - Math.pow(1 - progress, 2.2);
-      }
-
-      function setFinalValues() {
-        counters.forEach(function(el) {
-          var target = parseInt(el.getAttribute('data-count'), 10);
-          var suffix = el.getAttribute('data-suffix') || '';
-          el.textContent = target + suffix;
-        });
-        dualCounters.forEach(function(el) {
-          var a = parseInt(el.getAttribute('data-count-a'), 10);
-          var b = parseInt(el.getAttribute('data-count-b'), 10);
-          el.textContent = a + '/' + b;
-        });
-      }
-
-      function runSingleCounter(el) {
-        var target = parseInt(el.getAttribute('data-count'), 10);
-        var duration = parseInt(el.getAttribute('data-duration'), 10) || 1200;
-        var suffix = el.getAttribute('data-suffix') || '';
-        var startTime = null;
-        function step(timestamp) {
-          if (!startTime) startTime = timestamp;
-          var progress = easeOut(Math.min((timestamp - startTime) / duration, 1));
-          el.textContent = Math.round(target * progress) + suffix;
-          if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      }
-
-      function runDualCounter(el) {
-        var targetA = parseInt(el.getAttribute('data-count-a'), 10);
-        var targetB = parseInt(el.getAttribute('data-count-b'), 10);
-        var duration = parseInt(el.getAttribute('data-duration'), 10) || 1400;
-        var startTime = null;
-        function step(timestamp) {
-          if (!startTime) startTime = timestamp;
-          var progress = easeOut(Math.min((timestamp - startTime) / duration, 1));
-          var currentA = Math.max(1, Math.round(targetA * progress));
-          var currentB = Math.max(1, Math.round(targetB * progress));
-          if (progress >= 1) {
-            currentA = targetA;
-            currentB = targetB;
-          }
-          el.textContent = currentA + '/' + currentB;
-          if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      }
-
-      var isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-      if (!isDesktop) {
-        setFinalValues();
-        return;
-      }
-
-      var done = false;
-      function run() {
-        if (done) return;
-        counters.forEach(runSingleCounter);
-        dualCounters.forEach(runDualCounter);
-        done = true;
-      }
-      var obs = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) { run(); }
-        });
-      }, { threshold: 0.2 });
-      obs.observe(hero);
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', animateCounters);
-    } else {
-      animateCounters();
-    }
   </script>
 </body>
 </html>

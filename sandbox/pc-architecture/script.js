@@ -4,45 +4,46 @@ let controls;
 let pcCase;
 let raycaster, mouse;
 let hoveredObject = null;
+let selectedObject = null;
 let fanBlades = []; // Массив для всех лопастей вентиляторов
 
 // Component information
 const componentInfo = {
     motherboard: {
         name: "Материнская плата",
-        description: "Основная плата компьютера, объединяющая все компоненты. Содержит сокет для процессора, слоты DIMM для RAM, разъёмы PCI-E для видеокарт, SATA и M.2 для накопителей. Типы форм-факторов: ATX, microATX, mini-ITX."
+        html: "<p>Зелёная плата, на которой всё сходится. Сокет под процессор, слоты памяти, разъём видеокарты PCIe x16 и площадка M.2 под SSD.</p><p>Кнопка на корпусе только замыкает два контакта. Дальше плата будит блок питания, кормит процессор через VRM и запускает прошивку UEFI. Нет памяти или она не дожата — картинки не будет, загорится индикатор DRAM.</p><p>Формат ATX — обычная башня. microATX короче, Mini-ITX совсем маленькая: процессор может быть тот же, мест под диски и карты меньше.</p>"
     },
     cpu: {
         name: "Процессор (CPU)",
-        description: "Центральный процессор — мозг компьютера. Выполняет все вычисления. Состоит из ядер (2-64+), каждое обрабатывает потоки. Производители: Intel (Core i3/i5/i7/i9), AMD (Ryzen 3/5/7/9). Требует активного охлаждения."
+        html: "<p>Считает команды программ. Несколько ядер работают параллельно, частота в гигагерцах — сколько тактов в секунду, но разные архитектуры на одной частоте не равны по скорости.</p><p>Рядом с ядрами маленький быстрый кэш. Если данных там нет, процессор ждёт оперативную память. Поэтому «мало RAM» и «слабый процессор» на глаз похожи.</p><p>У многих чипов есть своя графика: монитор тогда в материнскую плату. Если встроенной графики нет и видеокарта не вставлена, вентиляторы крутятся, а сигнала нет.</p>"
     },
     cpuCooler: {
         name: "Кулер процессора",
-        description: "Система охлаждения CPU. Отводит тепло от процессора через радиатор и вентилятор. Типы: воздушные (башенные, top-flow) и жидкостные (AIO, custom loop). Эффективность зависит от TDP процессора."
+        html: "<p>Кристалл греется на десятки и сотни ватт. Кулер забирает это тепло в рёбра и сдувает его в корпус. Между крышкой процессора и подошвой — тонкий слой термопасты, не горошина.</p><p>Башня на рисунке — обычный выбор. Смотрите высоту: в корпус чаще влезает до 155–160 мм. Жидкостная система уносит тепло к радиатору на стенке, когда башня не помещается.</p><p>Вентилятор башни должен дуть к задней стенке, туда же, куда выдувает корпусный вентилятор.</p>"
     },
     ram: {
         name: "Оперативная память (RAM)",
-        description: "Быстрая временная память для активных программ и данных. При выключении данные теряются. Типы: DDR4, DDR5. Объём влияет на многозадачность. Устанавливается в слоты DIMM парами для dual-channel."
+        html: "<p>Сюда попадают открытые программы. Питание пропало — содержимое пропало. Диск хранит файлы дольше, но процессор читает память в разы быстрее.</p><p>Две планки в парных слотах (обычно второй и четвёртый) работают в два канала и быстрее одной планки того же объёма. DDR4 и DDR5 не взаимозаменяемы, дожимать чужую планку нельзя.</p><p>Для учёбы и игр хватает 16 ГБ. Если памяти мало, система прячет куски на диск и окна начинают ждать.</p>"
     },
     gpu: {
         name: "Видеокарта (GPU)",
-        description: "Графический процессор для обработки изображений. Необходима для игр, 3D, видеомонтажа. Имеет собственную память VRAM. Производители: NVIDIA (GeForce), AMD (Radeon). Подключается через PCI-E x16."
+        html: "<p>Красит кадр: тысячи простых ядер считают пиксели параллельно. Своя память, VRAM, к оперативной не прибавляется. Кончилась — игра начинает таскать текстуры через шину, и кадры проваливаются.</p><p>Сидит в длинном слоте PCIe x16. Слот даёт около 75 Вт. Игровой карте нужен ещё кабель от блока питания в торец. Монитор в этом случае втыкают в саму карту, не в плату.</p>"
     },
     psu: {
         name: "Блок питания (PSU)",
-        description: "Преобразует 220V из розетки в 12V, 5V, 3.3V для компонентов. Мощность в ваттах (500W-1500W). Типы: модульные и немодульные. Сертификация 80+ показывает КПД. Критически важен для стабильности системы."
+        html: "<p>Из розетки приходит переменное напряжение около 220 В. На детали уходит постоянный ток, в основном 12 В. Плата рядом с процессором снижает его ещё раз.</p><p>Широкий 24-pin — питание платы. Разъём 4+4 сверху — процессору. 6+2 или 12VHPWR — видеокарте. Кабели от другого блока не подходят: распиновка не общая.</p><p>Офису хватает 450–550 Вт, игре с отдельной картой чаще 650–750. Ватты — запас, они не делают компьютер быстрее.</p>"
     },
     ssd: {
         name: "SSD накопитель",
-        description: "Твердотельный накопитель на флеш-памяти. Быстрее HDD в 5-10 раз, без движущихся частей. Типы: SATA (550 МБ/с), NVMe M.2 (до 7000 МБ/с). Идеален для ОС и программ."
+        html: "<p>Флеш без движущихся частей. На нём обычно система и программы. M.2 — форма плашки на плате. SATA упирается примерно в 550 МБ/с, NVMe по PCIe делает несколько тысяч.</p><p>Включение и запуск программ зависят от мелких файлов, и здесь SSD обгоняет жёсткий диск в разы. Для единственной копии фото он не замена второму диску.</p>"
     },
     hdd: {
         name: "Жёсткий диск (HDD)",
-        description: "Механический накопитель с магнитными дисками. Дешевле SSD за гигабайт, но медленнее. Скорость: 5400/7200 RPM. Используется для хранения больших файлов. Чувствителен к вибрациям."
+        html: "<p>Внутри крутятся пластины, головка едет к нужному сектору. Поэтому мелкие файлы читаются медленно, а длинный фильм — ровнее, около 150–200 МБ/с.</p><p>Под систему его уже не ставят. Место — второй диск для видео и архива. Питание и данные идут отдельными SATA-кабелями. Удара во время работы боится: головка может задеть пластину.</p>"
     },
     fan: {
         name: "Корпусный вентилятор",
-        description: "Обеспечивает циркуляцию воздуха в корпусе. Передние — на вдув холодного воздуха, задние/верхние — на выдув горячего. Размеры: 120mm, 140mm. RGB-подсветка для эстетики."
+        html: "<p>Меняют воздух во всём корпусе, а не охлаждают одну деталь, как кулер процессора. Спереди воздух входит, сзади и сверху выходит. Если повернуть все вентиляторы внутрь, тепло крутится по кругу.</p><p>Обычный размер 120 или 140 мм. Корпусные сажают на CHA_FAN, кулер процессора — на CPU_FAN. Пустой разъём CPU_FAN многие платы считают отсутствием охлаждения и не стартуют.</p>"
     }
 };
 
@@ -54,22 +55,21 @@ function init() {
     }
 
     const container = document.getElementById('canvas-container');
-    const navHeight = window.innerWidth <= 480 ? 44 : (window.innerWidth <= 768 ? 48 : 56);
-    const width = window.innerWidth;
-    const height = window.innerHeight - navHeight;
+    const width = Math.max(container.clientWidth, 280);
+    const height = Math.max(container.clientHeight, 220);
 
     // Scene
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0a18);
-    scene.fog = new THREE.Fog(0x0a0a18, 6, 15);
+    scene.background = new THREE.Color(0xe4e4e4);
+    scene.fog = new THREE.Fog(0xe4e4e4, 9, 18);
 
     // Camera
     camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(1.8, 1.5, 2.2);
+    camera.position.set(1.65, 1.28, 1.45);
 
     // Renderer
     renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -101,10 +101,19 @@ function init() {
 
     // Events
     window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(onWindowResize);
+        ro.observe(container);
+    }
     renderer.domElement.addEventListener('mousemove', onMouseMove);
     renderer.domElement.addEventListener('click', onMouseClick);
     renderer.domElement.addEventListener('touchend', onTouchEnd, { passive: true });
-    document.getElementById('close-btn').addEventListener('click', closeInfoPanel);
+    document.querySelectorAll('.part-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            selectComponent(btn.dataset.part);
+        });
+    });
+    selectComponent('motherboard');
 
     // Hide loading
     setTimeout(() => {
@@ -116,29 +125,26 @@ function init() {
 }
 
 function setupLighting() {
-    const ambient = new THREE.AmbientLight(0x303050, 0.3);
-    scene.add(ambient);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.62));
 
-    const mainLight = new THREE.SpotLight(0xffffff, 1.5, 8, Math.PI / 5, 0.3);
-    mainLight.position.set(1, 3.5, 1);
-    mainLight.target.position.set(0.5, 1, 0);
-    mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 2048;
-    mainLight.shadow.mapSize.height = 2048;
-    scene.add(mainLight);
-    scene.add(mainLight.target);
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
+    key.position.set(2.4, 3.6, 2.2);
+    key.castShadow = true;
+    key.shadow.mapSize.width = 2048;
+    key.shadow.mapSize.height = 2048;
+    scene.add(key);
 
-    const pcGlow = new THREE.PointLight(0x00ffff, 2, 3);
-    pcGlow.position.set(0.5, 1.1, 0.1);
-    scene.add(pcGlow);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+    fill.position.set(-2.4, 2.1, 1.4);
+    scene.add(fill);
 
-    const pcGlow2 = new THREE.PointLight(0x8000ff, 0.8, 2);
-    pcGlow2.position.set(0.5, 0.9, -0.1);
-    scene.add(pcGlow2);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+    rim.position.set(0.4, 2.4, -2.6);
+    scene.add(rim);
 
-    const rimLight = new THREE.DirectionalLight(0x4060ff, 0.5);
-    rimLight.position.set(-2, 2, -2);
-    scene.add(rimLight);
+    const inside = new THREE.PointLight(0xffffff, 0.85, 1.6);
+    inside.position.set(0.55, 1.15, 0.12);
+    scene.add(inside);
 }
 
 function createRoom() {
@@ -148,23 +154,23 @@ function createRoom() {
 
     const floorGeo = new THREE.PlaneGeometry(roomWidth, roomDepth);
     const floorMat = new THREE.MeshStandardMaterial({ 
-        color: 0x12121f,
-        roughness: 0.85,
-        metalness: 0.1
+        color: 0xd8d8d8,
+        roughness: 0.9,
+        metalness: 0.02
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const gridHelper = new THREE.GridHelper(roomWidth, 12, 0x00ffff, 0x0a1520);
+    const gridHelper = new THREE.GridHelper(roomWidth, 12, 0x9a9a9a, 0xc4c4c4);
     gridHelper.position.y = 0.003;
     gridHelper.material.opacity = 0.4;
     gridHelper.material.transparent = true;
     scene.add(gridHelper);
 
     const wallMat = new THREE.MeshStandardMaterial({
-        color: 0x0a0a15,
+        color: 0xefefef,
         roughness: 0.95
     });
 
@@ -183,18 +189,6 @@ function createRoom() {
     leftWall.position.set(-roomWidth / 2, roomHeight / 2, 0);
     scene.add(leftWall);
 
-    const neonMat = new THREE.MeshStandardMaterial({
-        color: 0x00ffff,
-        emissive: 0x00ffff,
-        emissiveIntensity: 0.5
-    });
-
-    const backNeon = new THREE.Mesh(
-        new THREE.BoxGeometry(roomWidth * 0.6, 0.015, 0.015),
-        neonMat
-    );
-    backNeon.position.set(0, 0.4, -roomDepth / 2 + 0.02);
-    scene.add(backNeon);
 }
 
 function createDesk() {
@@ -206,7 +200,7 @@ function createDesk() {
     const topThickness = 0.035;
 
     const deskTopMat = new THREE.MeshStandardMaterial({
-        color: 0x1a1a28,
+        color: 0xcfcfcf,
         roughness: 0.6,
         metalness: 0.2
     });
@@ -221,7 +215,7 @@ function createDesk() {
     deskGroup.add(deskTop);
 
     const legMat = new THREE.MeshStandardMaterial({
-        color: 0x151520,
+        color: 0x4a4a4a,
         roughness: 0.3,
         metalness: 0.8
     });
@@ -259,14 +253,14 @@ function createMonitor() {
         new THREE.BoxGeometry(0.2, 0.012, 0.15),
         baseMat
     );
-    standBase.position.set(0, 0.76, -0.22);
+    standBase.position.set(0, 0.776, -0.22);
     monitorGroup.add(standBase);
 
     const standNeck = new THREE.Mesh(
         new THREE.BoxGeometry(0.03, 0.18, 0.03),
         baseMat
     );
-    standNeck.position.set(0, 0.86, -0.22);
+    standNeck.position.set(0, 0.872, -0.22);
     monitorGroup.add(standNeck);
 
     const frameMat = new THREE.MeshStandardMaterial({
@@ -300,66 +294,49 @@ function createMonitor() {
     }
     
 function createKeyboardMouse() {
-    // Keyboard
-    const kbGroup = new THREE.Group();
+    const surface = 0.7675;
+    const kb = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, roughness: 0.55, metalness: 0.25 });
+    const keyMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.72, metalness: 0.05 });
+    const baseH = 0.01;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.38, baseH, 0.14), bodyMat);
+    base.position.y = baseH / 2;
+    kb.add(base);
 
-    const kbBase = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.015, 0.12),
-        new THREE.MeshStandardMaterial({
-            color: 0x1a1a2a,
-            roughness: 0.4,
-            metalness: 0.5
-        })
-    );
-    kbGroup.add(kbBase);
-
-    const keysArea = new THREE.Mesh(
-        new THREE.BoxGeometry(0.33, 0.008, 0.1),
-        new THREE.MeshStandardMaterial({ color: 0x2a2a3a })
-    );
-    keysArea.position.y = 0.01;
-    kbGroup.add(keysArea);
-
-    // RGB underglow
-    const kbRgb = new THREE.Mesh(
-        new THREE.BoxGeometry(0.34, 0.002, 0.11),
-        new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-            emissive: 0x00ffff,
-            emissiveIntensity: 0.8
-        })
-    );
-    kbRgb.position.y = -0.005;
-    kbGroup.add(kbRgb);
-
-    kbGroup.position.set(-0.35, 0.76, 0.15);
-    scene.add(kbGroup);
-
-    // Mouse
-    const mouseMat = new THREE.MeshStandardMaterial({
-        color: 0x1a1a2a,
-        roughness: 0.3,
-        metalness: 0.5
+    const keyH = 0.007;
+    const rows = [13, 13, 12, 10];
+    rows.forEach(function (cols, row) {
+        const keyW = 0.022;
+        const keyD = 0.02;
+        const gap = 0.0035;
+        for (let col = 0; col < cols; col++) {
+            const key = new THREE.Mesh(new THREE.BoxGeometry(keyW, keyH, keyD), keyMat);
+            key.position.set(
+                (col - (cols - 1) / 2) * (keyW + gap),
+                baseH + keyH / 2 + 0.001,
+                (row - 1.4) * (keyD + gap)
+            );
+            kb.add(key);
+        }
     });
+    const space = new THREE.Mesh(new THREE.BoxGeometry(0.11, keyH, 0.02), keyMat);
+    space.position.set(0, baseH + keyH / 2 + 0.001, 2.15 * 0.0235);
+    kb.add(space);
 
-    const mouseBody = new THREE.Mesh(
-        new THREE.BoxGeometry(0.05, 0.025, 0.09),
-        mouseMat
-    );
-    mouseBody.position.set(0, 0.77, 0.15);
+    kb.position.set(-0.32, surface + 0.003, 0.16);
+    scene.add(kb);
+
+    const mouseMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4, metalness: 0.35 });
+    const mouseH = 0.02;
+    const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.042, mouseH, 0.072), mouseMat);
+    mouseBody.position.set(0.05, surface + mouseH / 2 + 0.003, 0.16);
     scene.add(mouseBody);
-
-    // Mouse RGB
-    const mouseRgb = new THREE.Mesh(
-        new THREE.BoxGeometry(0.02, 0.001, 0.06),
-        new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-            emissive: 0x00ffff,
-            emissiveIntensity: 1
-        })
+    const wheel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.006, 0.004, 0.012),
+        new THREE.MeshStandardMaterial({ color: 0x4a4a4a, metalness: 0.6, roughness: 0.3 })
     );
-    mouseRgb.position.set(0, 0.785, 0.15);
-    scene.add(mouseRgb);
+    wheel.position.set(0.05, surface + mouseH + 0.004, 0.148);
+    scene.add(wheel);
 }
 
 function createPCCase() {
@@ -371,13 +348,13 @@ function createPCCase() {
     const T = 0.012;
 
     const frameMat = new THREE.MeshStandardMaterial({
-        color: 0x18182a,
+        color: 0x3a3a3a,
         roughness: 0.3,
         metalness: 0.85
     });
 
     const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x88ccff,
+        color: 0xffffff,
         transparent: true,
         opacity: 0.12,
         roughness: 0.05,
@@ -387,9 +364,9 @@ function createPCCase() {
     });
 
     const darkMat = new THREE.MeshStandardMaterial({
-        color: 0x08080f,
-        roughness: 0.5,
-        metalness: 0.6
+        color: 0x2a2a2e,
+        roughness: 0.55,
+        metalness: 0.45
     });
 
     // Frame edges
@@ -431,28 +408,26 @@ function createPCCase() {
     botFront.position.set(0, 0, D/2);
     pcCase.add(botFront);
 
-    // Glass panels
-    const leftGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.003, H * 0.94, D * 0.94),
+    const sideGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.004, H * 0.9, D * 0.9),
         glassMat
     );
-    leftGlass.position.set(-W/2 - 0.002, H/2, 0);
-    pcCase.add(leftGlass);
+    sideGlass.position.set(W/2 + 0.006, H/2, 0);
+    pcCase.add(sideGlass);
 
     const frontGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(W * 0.94, H * 0.65, 0.003),
+        new THREE.BoxGeometry(W * 0.9, H * 0.72, 0.004),
         glassMat
     );
-    frontGlass.position.set(0, H * 0.58, D/2 + 0.002);
+    frontGlass.position.set(0, H * 0.55, D/2 + 0.006);
     pcCase.add(frontGlass);
 
-    // Solid panels
-    const rightPanel = new THREE.Mesh(
+    const leftPanel = new THREE.Mesh(
         new THREE.BoxGeometry(T, H, D),
         frameMat
     );
-    rightPanel.position.set(W/2 + T/2, H/2, 0);
-    pcCase.add(rightPanel);
+    leftPanel.position.set(-W/2 - T/2, H/2, 0);
+    pcCase.add(leftPanel);
 
     const backPanel = new THREE.Mesh(
         new THREE.BoxGeometry(W, H, T),
@@ -486,9 +461,9 @@ function createPCCase() {
     const powerBtn = new THREE.Mesh(
         new THREE.CylinderGeometry(0.012, 0.012, 0.004, 16),
         new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-            emissive: 0x00ffff,
-            emissiveIntensity: 1
+            color: 0x2a2a2a,
+            emissive: 0x2a2a2a,
+            emissiveIntensity: 0
         })
     );
     powerBtn.rotation.x = Math.PI / 2;
@@ -497,9 +472,9 @@ function createPCCase() {
 
     // RGB strips
     const rgbMat = new THREE.MeshStandardMaterial({
-        color: 0x00ffff,
-        emissive: 0x00ffff,
-        emissiveIntensity: 1.5
+        color: 0x2a2a2a,
+        emissive: 0x2a2a2a,
+        emissiveIntensity: 0
     });
 
     const bottomRgb = new THREE.Mesh(
@@ -532,7 +507,14 @@ function createPCCase() {
     createStorage(W, H, D);
     createFans(W, H, D, T);
 
-    pcCase.position.set(0.55, 0.785, 0);
+    const footMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.85 });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, 0.016, 10), footMat);
+        foot.position.set(s[0] * (W / 2 - 0.025), -0.008, s[1] * (D / 2 - 0.04));
+        pcCase.add(foot);
+    });
+
+    pcCase.position.set(0.55, 0.792, 0);
     pcCase.castShadow = true;
     scene.add(pcCase);
 }
@@ -691,9 +673,9 @@ function createCPUCooler(W, H, D) {
     const rgbRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.018, 0.0018, 8, 20),
         new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-            emissive: 0x00ffff,
-            emissiveIntensity: 1.2
+            color: 0x2a2a2a,
+            emissive: 0x2a2a2a,
+            emissiveIntensity: 0
         })
     );
     rgbRing.position.set(0, 0.026, 0.052);
@@ -730,9 +712,9 @@ function createRAM(W, H, D) {
         const rgb = new THREE.Mesh(
             new THREE.BoxGeometry(0.001, 0.004, 0.048),
             new THREE.MeshStandardMaterial({
-                color: 0x00ffff,
-                emissive: 0x00ffff,
-                emissiveIntensity: 1.8
+                color: 0x2a2a2a,
+                emissive: 0x2a2a2a,
+                emissiveIntensity: 0
             })
         );
         rgb.position.y = 0.016;
@@ -794,7 +776,9 @@ function createGPU(W, H, D) {
                 new THREE.BoxGeometry(0.016, 0.0018, 0.006),
                 new THREE.MeshStandardMaterial({ color: 0x353540 })
         );
-            blade.rotation.z = (j / 9) * Math.PI * 2;
+            const angle = (j / 9) * Math.PI * 2;
+            blade.rotation.z = angle;
+            blade.position.set(Math.cos(angle) * 0.011, Math.sin(angle) * 0.011, 0.002);
             blades.add(blade);
     }
         fanGroup.add(blades);
@@ -808,9 +792,9 @@ function createGPU(W, H, D) {
     const rgbStrip = new THREE.Mesh(
         new THREE.BoxGeometry(gpuLength - 0.02, 0.0025, 0.003),
                 new THREE.MeshStandardMaterial({
-            color: 0x00ffff,
-                    emissive: 0x00ffff,
-            emissiveIntensity: 1.2
+            color: 0x2a2a2a,
+                    emissive: 0x2a2a2a,
+            emissiveIntensity: 0
                 })
             );
     rgbStrip.position.set(0, -0.033, gpuHeight/2 - 0.01);
@@ -900,82 +884,71 @@ function createStorage(W, H, D) {
 }
 
 function createFans(W, H, D, T) {
-    for (let i = 0; i < 2; i++) {
-        createCaseFan(0, 0.12 + i * 0.12, D/2 - 0.018, 0, 0, 0, true);
-    }
-    createCaseFan(0, H * 0.72, -D/2 + 0.018, 0, Math.PI, 0, true);
+    createCaseFan(0, 0.13, D / 2 - 0.02, 0, 0, 0);
+    createCaseFan(0, 0.25, D / 2 - 0.02, 0, 0, 0);
+    createCaseFan(0, 0.37, D / 2 - 0.02, 0, 0, 0);
+    createCaseFan(0, H * 0.62, -D / 2 + 0.02, 0, Math.PI, 0);
 }
 
-function createCaseFan(x, y, z, rx, ry, rz, hasRgb) {
-        const fanGroup = new THREE.Group();
+function createCaseFan(x, y, z, rx, ry, rz) {
+    const fanGroup = new THREE.Group();
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.4, metalness: 0.65 });
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.35, metalness: 0.45 });
 
-    const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(0.1, 0.1, 0.02),
-        new THREE.MeshStandardMaterial({ color: 0x252530 })
+    [[0, 0.048, 0.108, 0.01], [0, -0.048, 0.108, 0.01]].forEach(function (b) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.012), frameMat);
+        bar.position.set(b[0], b[1], 0);
+        fanGroup.add(bar);
+    });
+    [[0.048, 0], [-0.048, 0]].forEach(function (p) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.086, 0.012), frameMat);
+        bar.position.set(p[0], p[1], 0);
+        fanGroup.add(bar);
+    });
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.004, 8, 24), frameMat);
+    ring.rotation.x = Math.PI / 2;
+    fanGroup.add(ring);
+
+    const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.01, 0.01, 0.014, 12),
+        new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.7, roughness: 0.3 })
     );
-    fanGroup.add(frame);
+    hub.rotation.x = Math.PI / 2;
+    fanGroup.add(hub);
 
-    const opening = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.04, 0.04, 0.021, 20),
-        new THREE.MeshStandardMaterial({ color: 0x151520 })
-        );
-    opening.rotation.x = Math.PI / 2;
-    fanGroup.add(opening);
-
-        const hub = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.008, 0.008, 0.01, 10),
-        new THREE.MeshStandardMaterial({ color: 0x151520 })
-        );
-        hub.rotation.x = Math.PI / 2;
-        fanGroup.add(hub);
-
-    // Blades
     const blades = new THREE.Group();
-    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x404050 });
-        for (let i = 0; i < 7; i++) {
-            const blade = new THREE.Mesh(
-            new THREE.BoxGeometry(0.03, 0.0025, 0.01),
-            bladeMat
-            );
-            const angle = (i / 7) * Math.PI * 2;
-            blade.rotation.z = angle;
-        blade.position.x = Math.cos(angle) * 0.02;
-        blade.position.y = Math.sin(angle) * 0.02;
+    for (let i = 0; i < 7; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.01, 0.003), bladeMat);
+        const angle = (i / 7) * Math.PI * 2;
+        blade.rotation.z = angle;
+        blade.position.set(Math.cos(angle) * 0.02, Math.sin(angle) * 0.02, 0.005);
         blades.add(blade);
     }
     fanGroup.add(blades);
-    
-    // Add to animation array
-    fanBlades.push({ group: blades, speed: 0.12 });
-
-    if (hasRgb) {
-        const rgb = new THREE.Mesh(
-            new THREE.TorusGeometry(0.042, 0.0025, 8, 20),
-                new THREE.MeshStandardMaterial({
-                    color: 0x00ffff,
-                    emissive: 0x00ffff,
-                emissiveIntensity: 1
-                })
-            );
-        rgb.rotation.x = Math.PI / 2;
-        fanGroup.add(rgb);
-        }
+    fanBlades.push({ group: blades, speed: 0.07 });
 
     fanGroup.position.set(x, y, z);
     fanGroup.rotation.set(rx, ry, rz);
-        fanGroup.userData = { type: 'fan', name: 'fan' };
+    fanGroup.userData = { type: 'fan', name: 'fan' };
     pcCase.add(fanGroup);
 }
 
 // Event handlers
 function onWindowResize() {
-    const navHeight = window.innerWidth <= 480 ? 44 : (window.innerWidth <= 768 ? 48 : 56);
-    const width = window.innerWidth;
-    const height = window.innerHeight - navHeight;
-
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = Math.max(container.clientWidth, 1);
+    const height = Math.max(container.clientHeight, 1);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
+}
+
+function setMouse(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 }
 
 function getComponentFromIntersect(intersects) {
@@ -994,32 +967,26 @@ function getComponentFromIntersect(intersects) {
 }
 
 function onMouseMove(event) {
-    const navHeight = window.innerWidth <= 480 ? 44 : (window.innerWidth <= 768 ? 48 : 56);
-    const height = window.innerHeight - navHeight;
-
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -((event.clientY - navHeight) / height) * 2 + 1;
-
+    setMouse(event.clientX, event.clientY);
     raycaster.setFromCamera(mouse, camera);
     
     // Check all objects in scene recursively
     const intersects = raycaster.intersectObjects(scene.children, true);
 
-    // Reset previous hover
-    if (hoveredObject) {
+    if (hoveredObject && hoveredObject !== selectedObject) {
         setHighlight(hoveredObject, false);
         hoveredObject = null;
     }
 
-    // Find component
     const component = getComponentFromIntersect(intersects);
-    
+
     if (component) {
         hoveredObject = component;
         setHighlight(component, true);
-            renderer.domElement.style.cursor = 'pointer';
-        } else {
+        renderer.domElement.style.cursor = 'pointer';
+    } else {
         renderer.domElement.style.cursor = 'grab';
+        if (selectedObject) setHighlight(selectedObject, true);
     }
 }
 
@@ -1035,8 +1002,8 @@ function setHighlight(object, active) {
                     child.userData.origIntensity = child.material.emissiveIntensity || 0;
                             }
                 if (child.material.emissive) {
-                        child.material.emissive.setHex(0x00ffff);
-                    child.material.emissiveIntensity = 0.6;
+                        child.material.emissive.setHex(0xffffff);
+                    child.material.emissiveIntensity = 0.22;
                 }
                     } else {
                 if (child.material.emissive && child.userData.origEmissive !== undefined) {
@@ -1049,52 +1016,47 @@ function setHighlight(object, active) {
 }
 
 function onMouseClick(event) {
-    const navHeight = window.innerWidth <= 480 ? 44 : (window.innerWidth <= 768 ? 48 : 56);
-    const height = window.innerHeight - navHeight;
-
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -((event.clientY - navHeight) / height) * 2 + 1;
-
+    setMouse(event.clientX, event.clientY);
     raycaster.setFromCamera(mouse, camera);
     const intersects = raycaster.intersectObjects(scene.children, true);
-
     const component = getComponentFromIntersect(intersects);
-    
-    if (component) {
-        showInfoPanel(componentInfo[component.userData.name]);
-    } else if (!document.getElementById('info-panel').classList.contains('hidden')) {
-        closeInfoPanel();
-        }
+    if (component) selectComponent(component.userData.name, component);
 }
 
 function onTouchEnd(event) {
-    if (event.changedTouches.length === 1) {
-        const touch = event.changedTouches[0];
-        const navHeight = window.innerWidth <= 480 ? 44 : (window.innerWidth <= 768 ? 48 : 56);
-        const height = window.innerHeight - navHeight;
+    if (event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    setMouse(touch.clientX, touch.clientY);
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(scene.children, true);
+    const component = getComponentFromIntersect(intersects);
+    if (component) selectComponent(component.userData.name, component);
+}
 
-        mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -((touch.clientY - navHeight) / height) * 2 + 1;
+function findByName(name) {
+    let found = null;
+    scene.traverse(function (obj) {
+        if (!found && obj.userData && obj.userData.name === name) found = obj;
+    });
+    return found;
+}
 
-        raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(scene.children, true);
-
-        const component = getComponentFromIntersect(intersects);
-        
-        if (component) {
-            showInfoPanel(componentInfo[component.userData.name]);
-        }
-    }
+function selectComponent(name, object) {
+    const info = componentInfo[name];
+    if (!info) return;
+    if (selectedObject && selectedObject !== object) setHighlight(selectedObject, false);
+    selectedObject = object || findByName(name);
+    if (selectedObject) setHighlight(selectedObject, true);
+    showInfoPanel(info);
+    document.querySelectorAll('.part-btn').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.dataset.part === name);
+    });
 }
 
 function showInfoPanel(info) {
     document.getElementById('component-name').textContent = info.name;
-    document.getElementById('component-description').textContent = info.description;
-    document.getElementById('info-panel').classList.remove('hidden');
-}
-
-function closeInfoPanel() {
-    document.getElementById('info-panel').classList.add('hidden');
+    const box = document.getElementById('component-description');
+    box.innerHTML = info.html || ('<p>' + info.description + '</p>');
 }
 
 function animate() {

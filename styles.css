@@ -2568,9 +2568,8 @@ body.mobile-search-open {
     margin: 0;
   }
 
-  /* Создаем большое расстояние между логотипом и кнопками */
-  .flex.items-center.justify-between {
-    gap: 40px;
+  .mobile-header-row {
+    gap: 8px;
   }
 
   /* Сдвигаем правую часть еще правее */
@@ -2732,6 +2731,309 @@ body.mobile-search-open {
 
   .gradient-bg::after {
     animation: none !important;
+  }
+}
+
+/* Единая оболочка главной: плоский hero, стабильные кнопки, без blur */
+.site-nav {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid #e6e6ea;
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .site-nav .max-w-7xl > .flex {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .site-nav .site-nav__links {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    justify-content: center;
+    gap: 0.15rem 0.85rem;
+    min-width: 0;
+  }
+
+  .site-nav__links .nav-link {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .site-nav .search-container {
+    margin-left: 0;
+  }
+}
+
+/* Пока строка не влезает — бургер, без наезда пунктов на логотип и поиск */
+@media (max-width: 1179px) {
+  .site-nav .max-w-7xl > .flex {
+    display: flex !important;
+  }
+
+  .site-nav .max-w-7xl > .flex > div:first-child,
+  .site-nav .site-nav__links,
+  .site-nav .search-container {
+    display: none !important;
+  }
+
+  .site-nav .mobile-header-row {
+    display: flex !important;
+    width: 100%;
+  }
+
+  .mobile-menu-overlay.is-open {
+    display: flex !important;
+  }
+}
+
+.home-hero {
+  background: #16161a;
+  color: #f4f4f5;
+}
+
+.home-hero__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 3.25rem 1.25rem 2.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 2.5rem;
+  align-items: end;
+}
+
+.home-hero__kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.home-hero__title {
+  margin: 0;
+  max-width: 16ch;
+  color: #fafafa;
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+  text-align: left;
+}
+
+.home-hero__lead {
+  margin: 1rem 0 0;
+  max-width: 38rem;
+  color: #c4c4cc;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.home-btn--primary {
+  background: #4f46e5;
+  color: #ffffff;
+  border: 1px solid #4f46e5;
+}
+
+.home-btn--primary:hover {
+  background: #4338ca;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+
+.home-btn--ghost {
+  background: transparent;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+}
+
+.home-btn--ghost:hover {
+  border-color: #a1a1aa;
+  color: #ffffff;
+}
+
+.home-hero__index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  background: #2e2e34;
+  border: 1px solid #2e2e34;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.home-hero__index a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+  background: #16161a;
+  color: #f4f4f5;
+  text-decoration: none;
+}
+
+.home-hero__index a:hover {
+  background: #222228;
+}
+
+.home-hero__index a span {
+  flex: 0 0 1.35rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-hero__index a strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.course-card,
+.article-card {
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.course-card:hover,
+.article-card:hover {
+  transform: none;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.course-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.course-card-actions > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.course-button,
+.course-button-secondary,
+.article-read-button {
+  flex: 1 1 calc(50% - 0.5rem);
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.course-button:hover,
+.course-button-secondary:hover,
+.article-read-button:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.article-read-button {
+  flex: 0 0 auto;
+  width: auto;
+  border-radius: 8px;
+}
+
+@media (hover: none) {
+  .course-card:hover,
+  .article-card:hover,
+  .course-button:hover,
+  .course-button-secondary:hover,
+  .article-read-button:hover,
+  .home-btn:hover,
+  .home-hero__index a:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .stat-block,
+  .article-card,
+  .gradient-bg::after {
+    will-change: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .home-hero__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.75rem 1rem 1.5rem;
+    align-items: stretch;
+  }
+
+  .home-hero__title {
+    max-width: none;
+  }
+
+  .home-hero__actions {
+    flex-direction: column;
+  }
+
+  .home-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .course-button,
+  .course-button-secondary {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .article-read-button {
+    width: 100%;
+  }
+
+  .home-hero__index a {
+    padding: 0.65rem 0.7rem;
+  }
+
+  .home-hero__index a strong {
+    font-size: 0.84rem;
   }
 }
 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -16,7 +16,7 @@
     <meta name="twitter:description" content="Синус, косинус, тангенс, прогрессии. Подготовка к ОГЭ и ЕГЭ.">
     <title>Часть V. Тригонометрия и прогрессии | Математика | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/math/05-part5-trigonometry/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
 <body data-course="math">
@@ -96,6 +96,25 @@
                         <p>sin(π/2 − α) = cos α &nbsp;|&nbsp; cos(π/2 − α) = sin α</p>
                         <p>sin(π + α) = −sin α &nbsp;|&nbsp; cos(π + α) = −cos α &nbsp;|&nbsp; sin(2π − α) = −sin α, cos(2π − α) = cos α</p>
                     </div>
+                    <h4>Разбор. Угол второй четверти</h4>
+                    <p><strong>Условие.</strong> Найдите sin 135°, cos 135° и tg 135°.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>135° = 180° − 45°. Это вторая четверть: синус положителен, косинус и тангенс отрицательны.</li>
+                        <li>sin 135° = sin 45° = <span class="math-frac"><span class="frac-num">√2</span><span class="frac-line"></span><span class="frac-den">2</span></span>.</li>
+                        <li>cos 135° = −cos 45° = −<span class="math-frac"><span class="frac-num">√2</span><span class="frac-line"></span><span class="frac-den">2</span></span>.</li>
+                        <li>tg 135° = <span class="math-frac"><span class="frac-num">sin 135°</span><span class="frac-line"></span><span class="frac-den">cos 135°</span></span> = −1. Тот же знак даёт формула приведения: tg(180° − α) = −tg α, а tg 45° = 1.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> <span class="math-frac"><span class="frac-num">√2</span><span class="frac-line"></span><span class="frac-den">2</span></span>; −<span class="math-frac"><span class="frac-num">√2</span><span class="frac-line"></span><span class="frac-den">2</span></span>; −1.</div>
+                    <h4>Разбор. Синус и тангенс по косинусу</h4>
+                    <p><strong>Условие.</strong> cos α = <span class="math-frac"><span class="frac-num">5</span><span class="frac-line"></span><span class="frac-den">13</span></span>, угол α лежит в первой четверти. Найдите sin α и tg α.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>Основное тождество: sin²α = 1 − cos²α = 1 − <span class="math-frac"><span class="frac-num">25</span><span class="frac-line"></span><span class="frac-den">169</span></span> = <span class="math-frac"><span class="frac-num">144</span><span class="frac-line"></span><span class="frac-den">169</span></span>.</li>
+                        <li>В первой четверти синус положителен, поэтому sin α = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">13</span></span>.</li>
+                        <li>tg α = <span class="math-frac"><span class="frac-num">sin α</span><span class="frac-line"></span><span class="frac-den">cos α</span></span> = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">5</span></span>.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> sin α = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">13</span></span>; tg α = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">5</span></span>.</div>
                 </div>
             </section>
             <section id="progressions" class="topic-section">
@@ -122,11 +141,29 @@
                         <p>Бесконечно убывающая (|q| &lt; 1): S = <span class="math-frac"><span class="frac-num">b₁</span><span class="frac-line"></span><span class="frac-den">1−q</span></span> &nbsp;|&nbsp; bₙ² = bₙ₋₁·bₙ₊₁</p>
                     </div>
                     <div class="math-key">В задачах: если разность между соседними членами постоянна — это АП (d). Если отношение соседних членов постоянно — это ГП (q). Для суммы n членов АП удобна формула с a₁ и aₙ; для ГП — с b₁, q и n (или бесконечная сумма при |q| &lt; 1).</div>
+                    <h4>Разбор. Арифметическая прогрессия</h4>
+                    <p><strong>Условие.</strong> В арифметической прогрессии a₁ = 3, d = 4. Найдите a₁₀ и сумму первых 10 членов.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>a₁₀ = a₁ + 9d = 3 + 9·4 = 39.</li>
+                        <li>S₁₀ = <span class="math-frac"><span class="frac-num">(a₁ + a₁₀)·10</span><span class="frac-line"></span><span class="frac-den">2</span></span> = <span class="math-frac"><span class="frac-num">(3 + 39)·10</span><span class="frac-line"></span><span class="frac-den">2</span></span> = 210.</li>
+                        <li>Соседние с a₂ = 7 члены — 3 и 11. Полусумма <span class="math-frac"><span class="frac-num">3 + 11</span><span class="frac-line"></span><span class="frac-den">2</span></span> = 7, характеристическое свойство выполняется.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> a₁₀ = 39; S₁₀ = 210.</div>
+                    <h4>Разбор. Геометрическая прогрессия</h4>
+                    <p><strong>Условие.</strong> В геометрической прогрессии b₁ = 2, q = 3. Найдите b₄ и сумму первых четырёх членов. Затем найдите сумму бесконечно убывающей прогрессии с b₁ = 8 и q = <span class="math-frac"><span class="frac-num">1</span><span class="frac-line"></span><span class="frac-den">2</span></span>.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>b₄ = b₁·q³ = 2·27 = 54.</li>
+                        <li>S₄ = <span class="math-frac"><span class="frac-num">2·(3⁴ − 1)</span><span class="frac-line"></span><span class="frac-den">3 − 1</span></span> = <span class="math-frac"><span class="frac-num">2·80</span><span class="frac-line"></span><span class="frac-den">2</span></span> = 80. Сложение членов: 2 + 6 + 18 + 54 = 80.</li>
+                        <li>Для второй прогрессии |q| &lt; 1, поэтому S = <span class="math-frac"><span class="frac-num">b₁</span><span class="frac-line"></span><span class="frac-den">1 − q</span></span> = <span class="math-frac"><span class="frac-num">8</span><span class="frac-line"></span><span class="frac-den">1/2</span></span> = 16.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> b₄ = 54; S₄ = 80; бесконечная сумма равна 16.</div>
                 </div>
             </section>
         </main>
     </div>
     <div class="mobile-settings-menu" id="mobileSettingsMenu"><div class="mobile-settings-content"><div class="mobile-settings-header"><h3>Настройки</h3><button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть">×</button></div><div class="mobile-settings-section"><button class="mobile-theme-toggle-btn" id="mobileThemeToggle">Тема</button></div></div></div>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>

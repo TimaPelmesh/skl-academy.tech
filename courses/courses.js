@@ -241,10 +241,15 @@
     function initSidebarInteractions() {
         document.querySelectorAll('.topic-btn').forEach(function(btn) {
             btn.addEventListener('click', function(e) {
+                var href = this.getAttribute('href');
+                var subtopics = this.nextElementSibling;
+                var hasSubtopics = subtopics && subtopics.classList.contains('subtopics');
+                if (this.tagName === 'A' && href && href.charAt(0) !== '#' && !hasSubtopics) {
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 this.classList.toggle('active');
-                var subtopics = this.nextElementSibling;
                 if (subtopics && subtopics.classList.contains('subtopics')) {
                     if (subtopics.style.maxHeight && subtopics.style.maxHeight !== '0px' && subtopics.style.maxHeight !== '') {
                         subtopics.style.maxHeight = null;
@@ -441,7 +446,6 @@
 
     // Тема (светлая/тёмная). Цветовая схема — только фиолетовая (#4f46e5)
     var themeKey = 'skl-course-theme';
-    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function toggleCourseTheme() {
         var body = document.body;
@@ -452,16 +456,7 @@
             localStorage.setItem(themeKey, willBeDark ? 'dark' : 'light');
         }
 
-        if (!prefersReducedMotion.matches && typeof document.startViewTransition === 'function') {
-            document.startViewTransition(apply);
-            return;
-        }
-
-        body.classList.add('theme-switching');
         apply();
-        window.setTimeout(function() {
-            body.classList.remove('theme-switching');
-        }, 340);
     }
 
     (function themeAndColorSwitcher() {

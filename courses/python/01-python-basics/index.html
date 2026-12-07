@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Изучите основы Python с нуля. Бесплатный курс программирования для начинающих.">
     <title>Бесплатный курс Python для начинающих — Основы программирования | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/python/01-python-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
     
@@ -218,13 +218,6 @@
             color: #111827;
         }
         
-        /* Увеличиваем отступ между бургер-меню и заголовком на мобильных устройствах */
-        @media (max-width: 576px) {
-            .header-title {
-                margin-left: 60px;
-            }
-        }
-
     </style>
 </head>
 <body data-course="python">
@@ -2046,6 +2039,20 @@ print(a << 2)     # 240 = 1111 0000 (сдвиг на 2 бита влево)
 print(a >> 2)     # 15 = 0000 1111 (сдвиг на 2 бита вправо)</code></pre>
                     </div>
                     
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Посчитайте выражение сами и запишите результат в <code>result</code>. В условии сразу три операции: <code>//</code>, <code>%</code> и <code>**</code>. Готовое число ниже спрятано.</p>
+                        <div class="code-example">
+                            <pre><code class="python">result = 20 // 6 + 3 ** 2 % 5
+print(result)</code></pre>
+                        </div>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p><code>**</code> выполняется раньше <code>//</code> и <code>%</code>, а <code>//</code> и <code>%</code> идут слева направо на одном уровне, раньше сложения.</p>
+                            <p><code>3 ** 2</code> → 9, <code>20 // 6</code> → 3, <code>9 % 5</code> → 4, затем <code>3 + 4</code> → <strong>7</strong>.</p>
+                        </details>
+                    </div>
+                    
                 </div>
             </section>
             
@@ -2112,6 +2119,6 @@ print(a >> 2)     # 15 = 0000 1111 (сдвиг на 2 бита вправо)</co
         </main>
     </div>
     
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

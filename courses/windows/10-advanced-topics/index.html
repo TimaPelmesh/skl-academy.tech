@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Продвинутые темы Windows — Виртуализация и облачные технологии | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/10-advanced-topics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -183,45 +183,27 @@
             <section id="hyper-v" class="topic-section">
                 <h2>10.1 Hyper-V</h2>
                 <div class="lesson-content">
-                    <p>Hyper-V — это технология виртуализации Microsoft, позволяющая создавать и управлять виртуальными машинами.</p>
-                    
-                    <h3>Установка Hyper-V</h3>
+                    <p>Hyper-V — гипервизор Microsoft. Он запускает виртуальные машины. Компонент есть в выпусках Pro, Enterprise и Education и в Windows Server. В Windows Home его нет.</p>
+                    <p>Включение требует перезагрузки: <code>Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All</code>. После этого появляются <code>Get-VM</code>, <code>New-VM</code>, <code>Start-VM</code>, <code>Stop-VM</code>. Диск создаёт <code>New-VHD</code>, к машине его цепляет <code>Add-VMHardDiskDrive</code>, список дисков — <code>Get-VMHardDiskDrive -VMName имя</code>.</p>
+                    <p>В задании Hyper-V не включайте: вместе с другими гипервизорами он часто конфликтует, и компьютер уйдёт в перезагрузку.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Проверка поддержки Hyper-V
-Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
-                        
-                        # Включение Hyper-V
-                        Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
-                        
-                        # Перезагрузка для применения изменений
-                        Restart-Computer
+                        <pre><code class="powershell">Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All | Select-Object FeatureName, State</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>State</code>. Enabled — компонент включён, Disabled — выключен, но выпуск Windows его содержит.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-WindowsOptionalFeature : Feature name Microsoft-Hyper-V-All is unknown.</code> Это Windows Home, компонента нет. Если компонент выключен, <code>Get-VM</code> отвечает: <code>The term 'Get-VM' is not recognized</code>.
                     </div>
 
-                    <h3>Управление виртуальными машинами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр виртуальных машин
-Get-VM
-                        
-                        # Создание виртуальной машины
-New-VM -Name "TestVM" -MemoryStartupBytes 2GB -NewVHDPath "C:\VMs\TestVM.vhdx" -NewVHDSizeBytes 50GB
-                        
-                        # Запуск виртуальной машины
-                        Start-VM -Name "TestVM"
-                        
-                        # Остановка виртуальной машины
-                        Stop-VM -Name "TestVM"
-                    </div>
-
-                    <h3>Управление виртуальными дисками</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Создание виртуального диска
-New-VHD -Path "C:\VMs\NewDisk.vhdx" -SizeBytes 20GB -Dynamic
-                        
-                        # Подключение диска к виртуальной машине
-                        Add-VMHardDiskDrive -VMName "TestVM" -Path "C:\VMs\NewDisk.vhdx"
-                        
-                        # Просмотр дисков виртуальной машины
-Get-VMHardDiskDrive -VMName "TestVM"
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду и запишите State. Если команда пишет unknown, запишите это.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Enabled или Disabled — выпуск с Hyper-V. Unknown — Home, включать нечего. Disabled само по себе не ошибка: компонент просто не включён.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -230,45 +212,26 @@ Get-VMHardDiskDrive -VMName "TestVM"
             <section id="wsl" class="topic-section">
                 <h2>10.2 WSL (Windows Subsystem for Linux)</h2>
                 <div class="lesson-content">
-                    <p>WSL позволяет запускать Linux-окружение непосредственно в Windows без виртуализации.</p>
-                    
-                    <h3>Установка WSL</h3>
+                    <p>WSL запускает Linux-программы на Windows. WSL 2 держит их в лёгкой виртуальной машине. Установка от администратора: <code>wsl --install</code>, затем перезагрузка. Отдельный дистрибутив: <code>wsl --install -d Ubuntu</code>. Войти: <code>wsl -d Ubuntu</code>. Остановить: <code>wsl --terminate Ubuntu</code>.</p>
+                    <p>Файлы Linux из проводника: <code>\\wsl$\Ubuntu\</code>. Диск C: из Linux: <code>/mnt/c/Users/...</code>.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Включение WSL
-                        dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
-                        
-                        # Включение платформы виртуальных машин
-                        dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
-                        
-                        # Установка WSL 2
-                        wsl --install
+                        <pre><code class="dos">wsl -l -v</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> столбцы NAME, STATE и VERSION. Звёздочка у имени — дистрибутив по умолчанию. VERSION 2 — текущий режим. STATE Running или Stopped.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>'wsl' is not recognized as an internal or external command</code>. Компонент не установлен. Если команда есть, но дистрибутивов нет: <code>Windows Subsystem for Linux has no installed distributions</code>.
                     </div>
 
-                    <h3>Управление дистрибутивами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр установленных дистрибутивов
-                        wsl --list --verbose
-                        
-                        # Установка дистрибутива из Microsoft Store
-                        wsl --install -d Ubuntu
-                        
-                        # Запуск дистрибутива
-                        wsl -d Ubuntu
-                        
-                        # Остановка дистрибутива
-                        wsl --terminate Ubuntu
-                    </div>
-
-                    <h3>Работа с файлами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Доступ к файлам Linux из Windows
-                        # Файлы находятся в: \\wsl$\Ubuntu\home\username\
-                        
-                        # Доступ к файлам Windows из Linux
-                        # Файлы находятся в: /mnt/c/Users/username/
-                        
-                        # Копирование файлов между системами
-                        wsl cp /mnt/c/Users/Иван/Documents/file.txt /home/username/
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>wsl -l -v</code>. Запишите VERSION дистрибутива по умолчанию. Если команды нет, запишите текст ошибки.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Строка со звёздочкой — дистрибутив по умолчанию, в столбце VERSION обычно 2. Текст is not recognized — WSL не установлен, ставить его в задании не обязательно. Фраза про no installed distributions значит, что платформа есть, а Ubuntu ещё нет.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -277,52 +240,34 @@ Get-VMHardDiskDrive -VMName "TestVM"
             <section id="containers" class="topic-section">
                 <h2>10.3 Контейнеры Windows</h2>
                 <div class="lesson-content">
-                    <p>Контейнеры Windows позволяют упаковывать приложения с их зависимостями для развертывания в изолированной среде.</p>
-                    
-                    <h3>Установка Docker Desktop</h3>
+                    <p>Контейнер — процесс со своей файловой системой, не отдельный компьютер. На Windows его обычно запускает Docker Desktop. Движок должен быть запущен, иначе клиент <code>docker</code> есть, а сервера нет.</p>
+                    <p>Образы: <code>docker images</code>. Запущенные контейнеры: <code>docker ps</code>. Остановка: <code>docker stop</code> и короткий id из первого столбца. Образ Windows Server Core обязан совпадать со сборкой хозяина, иначе контейнер не стартует.</p>
+                    <p>Текстовый рецепт образа — файл Dockerfile. Минимальный пример для Windows:</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Скачивание Docker Desktop
-                        # Перейдите на https://www.docker.com/products/docker-desktop
-                        
-                        # Проверка установки Docker
-                        docker --version
-                        
-                        # Проверка статуса Docker
-                        docker info
-                    </div>
-
-                    <h3>Работа с контейнерами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр образов
-                        docker images
-                        
-                        # Запуск контейнера Windows
-                        docker run -it mcr.microsoft.com/windows/servercore:ltsc2022 cmd
-                        
-                        # Просмотр запущенных контейнеров
-                        docker ps
-                        
-                        # Остановка контейнера
-                        docker stop container_id
-                    </div>
-
-                    <h3>Создание Dockerfile</h3>
-                    <div class="code-example">
-                        <h4>Пример Dockerfile для Windows</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-# Использование базового образа Windows
-FROM mcr.microsoft.com/windows/servercore:ltsc2022
-
-# Копирование файлов приложения
+                        <pre><code class="dockerfile">FROM mcr.microsoft.com/windows/servercore:ltsc2022
 COPY MyApp.exe C:\MyApp\
-
-# Установка рабочей директории
 WORKDIR C:\MyApp
+CMD ["MyApp.exe"]</code></pre>
+                    </div>
+                    <p><code>FROM</code> — основа, <code>COPY</code> — файлы внутрь, <code>WORKDIR</code> — папка, <code>CMD</code> — команда при старте. В задании образ не скачивайте и контейнер не запускайте.</p>
 
-# Команда запуска
-CMD ["MyApp.exe"]
-                        </div>
+                    <h3>Команда</h3>
+                    <div class="code-example">
+                        <pre><code class="dos">docker version</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> два блока, Client и Server. У обоих есть Version. Если блок Server вместо версии пишет ошибку, программа Docker стоит, а движок не запущен.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>'docker' is not recognized as an internal or external command</code>. Docker Desktop не установлен. Если клиент есть, а канал к движку нет: <code>error during connect: ... open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code>. Несовпадение образа Windows: <code>The container operating system does not match the host operating system</code>.
+                    </div>
+
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>docker version</code>. Запишите Version клиента и сервера. Если команды нет, запишите ошибку.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Две строки Version — клиент и запущенный движок. Текст is not recognized — Docker не установлен. Ошибка pipe dockerDesktopLinuxEngine — клиент есть, Docker Desktop не запущен. Образ servercore в этом задании не нужен.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -331,67 +276,42 @@ CMD ["MyApp.exe"]
             <section id="cloud-integration" class="topic-section">
                 <h2>10.4 Интеграция с облаком</h2>
                 <div class="lesson-content">
-                    <p>Windows предоставляет множество возможностей для интеграции с облачными сервисами Microsoft Azure.</p>
-                    
-                    <h3>Azure PowerShell</h3>
+                    <p>К Azure ходят двумя клиентами. Модуль PowerShell ставится так: <code>Install-Module -Name Az -Scope CurrentUser</code>. Вход: <code>Connect-AzAccount</code>, он открывает браузер. Список подписок: <code>Get-AzSubscription</code>.</p>
+                    <p>Второй клиент — программа <code>az</code>. Её ставит <code>winget install Microsoft.AzureCLI</code>. Вход: <code>az login</code>. Ресурсы таблицей: <code>az resource list --output table</code>.</p>
+                    <p>Учётные записи каталога сейчас читает модуль Microsoft Graph: <code>Connect-MgGraph</code> и <code>Get-MgUser</code>. Модуль AzureAD с командлетами <code>Connect-AzureAD</code> и <code>Get-AzureADUser</code> — старый, новые скрипты пишут на Graph.</p>
+                    <p>Клиент OneDrive на компьютере — процесс <code>OneDrive</code>. Пока он запущен, папка OneDrive синхронизируется сама.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Установка модуля Azure PowerShell
-                        Install-Module -Name Az -Force -AllowClobber
-                        
-                        # Подключение к Azure
-                        Connect-AzAccount
-                        
-                        # Просмотр подписок
-Get-AzSubscription
+                        <pre><code class="powershell">Get-Module -ListAvailable Az.Accounts | Select-Object Name, Version
+Get-Process -Name OneDrive</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> у первой команды строка с номером Version значит, что модуль Az установлен. Пусто — модуля нет, <code>Connect-AzAccount</code> ещё не из чего запускать. У второй команды смотрите <code>Id</code>: процесс жив. Несколько строк — несколько копий клиента, так тоже бывает.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Connect-AzAccount : The term 'Connect-AzAccount' is not recognized</code>. Модуль Az не установлен. Для CLI: <code>'az' is not recognized as an internal or external command</code>. Если OneDrive не запущен: <code>Cannot find a process with the name "OneDrive"</code>.
                     </div>
 
-                    <h3>Azure CLI</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Установка Azure CLI
-                        winget install Microsoft.AzureCLI
-                        
-                        # Вход в Azure
-                        az login
-                        
-                        # Просмотр ресурсов
-                        az resource list --output table
-                    </div>
-
-                    <h3>Azure Active Directory</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Установка модуля Azure AD
-                        Install-Module -Name AzureAD
-                        
-                        # Подключение к Azure AD
-                        Connect-AzureAD
-                        
-                        # Просмотр пользователей
-Get-AzureADUser
-                    </div>
-
-                    <h3>OneDrive интеграция</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Синхронизация файлов OneDrive
-                        # OneDrive автоматически синхронизирует файлы
-                        
-                        # Просмотр статуса синхронизации
-Get-Process -Name "OneDrive" -ErrorAction SilentlyContinue
-                        
-                        # Управление синхронизацией через PowerShell
-                        # (требует дополнительных модулей)
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните обе команды. Запишите Version модуля Az.Accounts или слово «нет». Запишите Id процесса OneDrive или текст ошибки.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Число Version — модуль на месте, входить в Azure для задания не нужно. Пустой вывод первой команды — модуля нет. Число Id — клиент OneDrive запущен. Cannot find a process — клиент не запущен, синхронизация сейчас не идёт.</p>
+                        </details>
                     </div>
 
                     <div class="conclusion">
                         <h3>Заключение курса</h3>
-                        <p>Поздравляем! Вы изучили основы Windows и PowerShell. Теперь вы знаете, как управлять системой, автоматизировать задачи, обеспечивать безопасность и работать с современными технологиями виртуализации и облачных сервисов.</p>
-                        <p>Продолжайте практиковаться и изучать новые возможности Windows для профессионального роста в области системного администрирования.</p>
+                        <p>Вы прошли путь от рабочего стола до служб, сети, политик, журналов и виртуальных машин. В каждой теме была одна настоящая команда, место в выводе и текст ошибки, с которым эта команда падает.</p>
+                        <p>Дальше имеет смысл повторять задания на своём компьютере и читать справку командой <code>Get-Help ИмяКоманды -Examples</code>.</p>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

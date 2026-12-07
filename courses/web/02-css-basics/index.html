@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Модуль 2: CSS — визуальное оформление.">
     <title>Веб‑разработка — Модуль 2: CSS — Визуальное оформление | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/02-css-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -864,10 +864,16 @@ a:hover { text-decoration: underline; }</code></pre>
 .card { align-self: stretch; }</code></pre>
                 </div>
                 <h3>Известные ловушки</h3>
-                <ul>
-                    <li>Сжатие контента: используйте <code>min-width</code> и <code>min-height</code>.</li>
-                    <li>Неожиданное выравнивание — различайте <code>align-items</code> и <code>align-content</code>.</li>
-                </ul>
+                <p>Flex-элемент по умолчанию сжимается и может схлопнуть текст. <code>align-items</code> выравнивает одну строку, <code>align-content</code> — несколько строк после <code>flex-wrap</code>. Без переноса второе свойство ничего не меняет.</p>
+                <div class="code-example">
+<pre><code class="language-css">.card { min-width: 16rem; } /* не схлопнется в узкой колонке */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-between; /* зазор между рядами, не внутри ряда */
+}</code></pre>
+                </div>
             </section>
 
             <!-- 2.11 -->
@@ -901,7 +907,14 @@ a:hover { text-decoration: underline; }</code></pre>
 .card--featured { /* модификатор */ }</code></pre>
                 </div>
                 <h3>ITCSS</h3>
-                <p>Слои: Settings → Tools → Generic → Elements → Objects → Components → Utilities. От абстрактного к конкретному, уменьшает специфичность.</p>
+                <p>Слои идут от общего к частному: Settings → Tools → Generic → Elements → Objects → Components → Utilities. Так стили компонента не приходится перебивать селектором с высокой специфичностью.</p>
+                <div class="code-example">
+<pre><code class="language-css">/* elements: базовый вид тега */
+a { color: inherit; }
+
+/* components: конкретный блок, без цепочки из пяти классов */
+.nav__link { color: #4f46e5; }</code></pre>
+                </div>
                 <h3>Правила поддержки</h3>
                 <ul>
                     <li>Минимизируйте специфичность: избегайте селекторов по id, вложенности &gt; 2 уровней.</li>
@@ -926,15 +939,22 @@ a:hover { text-decoration: underline; }</code></pre>
 }</code></pre>
                 </div>
                 <h3>Ретина и качество</h3>
-                <ul>
-                    <li><code>image-set()</code> для фоновых изображений; <code>srcset</code> для <code>&lt;img&gt;</code>.</li>
-                    <li>Используйте <code>aspect-ratio</code>, указывайте <code>width/height</code> у медиа для предотвращения CLS.</li>
-                </ul>
+                <p>На экране с плотностью 2x обычная картинка выглядит мыльной. Браузеру нужен файл под плотность пикселей, иначе он растянет маленький растр.</p>
+                <div class="code-example">
+<pre><code class="language-css">.hero {
+  background-image: image-set(
+    url("hero.jpg") 1x,
+    url("hero@2x.jpg") 2x
+  );
+  aspect-ratio: 16 / 9;
+}</code></pre>
+                </div>
                 <h3>Производительность CSS</h3>
-                <ul>
-                    <li>Критический CSS: инлайните ключевые стили в <code>&lt;head&gt;</code>, остальное отложенно.</li>
-                    <li>Избегайте тяжёлых теней и анимаций layout/paint; анимируйте <code>transform</code> и <code>opacity</code>.</li>
-                </ul>
+                <p>Анимация <code>width</code> заставляет браузер заново считать раскладку соседей. <code>transform</code> и <code>opacity</code> двигают уже нарисованный слой, поэтому скролл и hover не дёргаются.</p>
+                <div class="code-example">
+<pre><code class="language-css">.card { transition: transform 0.2s ease; }
+.card:hover { transform: translateY(-4px); }</code></pre>
+                </div>
             </section>
 
             <!-- Итоговый проект -->
@@ -1000,6 +1020,6 @@ a:hover { text-decoration: underline; }</code></pre>
         </main>
     </div>
     
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

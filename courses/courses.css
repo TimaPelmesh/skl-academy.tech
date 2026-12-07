@@ -63,17 +63,15 @@ body {
     color: var(--text-color);
     line-height: 1.7;
     min-height: 100vh;
-    transition:
-        background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        color 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: none;
     font-weight: 400;
 }
 
 /* Заголовок */
 header {
     background: var(--header-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     color: var(--light-text);
     height: var(--header-height);
     position: fixed;
@@ -88,11 +86,7 @@ header {
     justify-content: space-between;
     border-bottom: 1px solid var(--border-color);
     overflow: hidden;
-    transition:
-        background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        color 0.26s cubic-bezier(0.4, 0, 0.2, 1),
-        border-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: none;
 }
 
 /* Прогресс-бар чтения */
@@ -106,7 +100,7 @@ header::after {
     width: var(--scroll-progress, 0%);
     transition: width 0.1s ease;
     z-index: 1;
-    box-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+    box-shadow: none;
 }
 
 /* Эффект при скролле */
@@ -162,8 +156,9 @@ header .header-buttons {
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: transparent;
-    transition: all 0.3s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     font-size: 0;
+    touch-action: manipulation;
 }
 .exit-btn::before {
     content: '';
@@ -178,8 +173,8 @@ header .header-buttons {
 .exit-btn:hover {
     background: var(--primary-color);
     color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+    transform: none;
+    box-shadow: none;
     border-color: transparent;
 }
 .exit-btn:hover::before {
@@ -188,6 +183,37 @@ header .header-buttons {
 .exit-btn svg,
 .exit-btn > * {
     display: none !important;
+}
+
+.prev-btn,
+.next-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    color: var(--light-text);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    text-decoration: none;
+    touch-action: manipulation;
+}
+
+.prev-btn svg,
+.next-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
+.prev-btn:hover,
+.next-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: transparent;
 }
 
 /* Кнопки переключения цветовой схемы — скрыты, используется только фиолетовая схема */
@@ -272,8 +298,10 @@ header .header-buttons {
     transition: transform 0.3s ease;
 }
 
-.mobile-settings-btn:hover svg {
-    transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+    .mobile-settings-btn:hover svg {
+        transform: rotate(90deg);
+    }
 }
 
 /* Кнопка переключения темы — квадратная */
@@ -288,15 +316,16 @@ header .header-buttons {
     border: 1px solid var(--border-color);
     background: transparent;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     position: relative;
+    touch-action: manipulation;
 }
 
 .theme-toggle-btn:hover {
     background: var(--primary-color);
     color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
+    transform: none;
+    box-shadow: none;
     border-color: transparent;
 }
 
@@ -1047,25 +1076,35 @@ h4 {
     width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
-    color: #e6e6e6; /* Светлый текст для всей таблицы */
+    color: #222;
 }
 
 .operators-cheatsheet th,
 .operators-cheatsheet td {
     padding: 8px 12px;
     text-align: left;
-    border: 1px solid #4d5566; /* Более контрастная граница */
-    color: #e6e6e6; /* Явно задаем цвет текста */
+    border: 1px solid #d0d7de;
+    color: #222;
 }
 
 .operators-cheatsheet th {
-    background-color: #eef2ff; /* Indigo-50/100 */
+    background-color: #eef2ff;
     color: var(--primary-color);
     font-weight: 600;
 }
 
 .operators-cheatsheet td {
-    background-color: #2d333b; /* Темный фон для ячеек */
+    background-color: #f6f8fa;
+}
+
+body.dark-theme .operators-cheatsheet th,
+body.dark-theme .operators-cheatsheet td {
+    border-color: #4d5566;
+    color: #e6e6e6;
+}
+
+body.dark-theme .operators-cheatsheet td {
+    background-color: #2d333b;
 }
 
 /* Стили для светлой темы */
@@ -2442,20 +2481,18 @@ body.dark-theme .header-title {
     color: var(--text-bright);
 }
 
-/* Плавное переключение темы (View Transition API в Chrome/Edge/Safari) */
+/* Тема переключается сразу: без кроссфейда всей страницы */
 html {
-    view-transition-name: root;
+    view-transition-name: none;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 0.38s;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation: none;
 }
 
 body.theme-switching,
 body.theme-switching header,
-body.theme-switching .sidebar,
 body.theme-switching .content,
 body.theme-switching .topic-btn,
 body.theme-switching .exit-btn,
@@ -2463,11 +2500,17 @@ body.theme-switching .theme-toggle-btn,
 body.theme-switching .mobile-settings-content,
 body.theme-switching .contact-fab,
 body.theme-switching .contact-card {
-    transition-duration: 0.32s;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition: none;
 }
 
-.sidebar,
+.sidebar {
+    transition:
+        transform 0.28s ease,
+        background-color 0s,
+        box-shadow 0s,
+        border-color 0s;
+}
+
 .content,
 .topic-btn,
 .exit-btn,
@@ -2475,11 +2518,7 @@ body.theme-switching .contact-card {
 .mobile-settings-content,
 .contact-fab,
 .contact-card {
-    transition:
-        background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        color 0.26s cubic-bezier(0.4, 0, 0.2, 1),
-        border-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3451,4 +3490,41 @@ body.dark-theme .spec-table th {
     .topic-section h3 {
         font-size: 1.1rem;
     }
+}
+
+.vocabulary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 12px 0 20px;
+}
+
+.grammar-card,
+.vocab-card {
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    margin: 0 0 12px;
+    border-radius: 8px;
+}
+
+.vocabulary-cards .vocab-card {
+    margin: 0;
+}
+
+.nav-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+}
+
+.nav-between a {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
 }

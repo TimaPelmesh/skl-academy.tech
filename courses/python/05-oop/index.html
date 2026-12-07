@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <meta name="description" content="ООП в Python - изучите классы, объекты, наследование, полиморфизм и инкапсуляцию">
     <meta name="keywords" content="python, ооп, классы, объекты, наследование, полиморфизм, инкапсуляция">
     <title>ООП в Python</title>
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
     <style>
@@ -805,6 +805,24 @@ print(счет_анны.показать_историю())</code></pre>
                         <li>Помните, что в Python все атрибуты публичны по умолчанию</li>
                     </ul>
                 </div>
+
+                <div class="exercise">
+                    <h4>Задание: напишите класс сами</h4>
+                    <p>Опишите класс <code>Book</code> (имя латиницей). В <code>__init__</code> примите название, автора и число страниц. Если страниц не больше нуля — <code>ValueError</code>. Метод <code>info</code> возвращает строку <code>"Название — автор, N стр."</code>. Готовый класс здесь не показан: его нужно написать в редакторе.</p>
+                    <details>
+                        <summary>Ориентир, если застряли</summary>
+                        <pre><code class="language-python">class Book:
+    def __init__(self, title, author, pages):
+        if pages &lt;= 0:
+            raise ValueError("число страниц должно быть положительным")
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+    def info(self):
+        return f"{self.title} — {self.author}, {self.pages} стр."</code></pre>
+                    </details>
+                </div>
             </section>
             
             <!-- 5.2 Наследование -->
@@ -1186,6 +1204,21 @@ print(книга.информация())
                         <li>Используйте <code>super()</code> для вызова методов родительского класса</li>
                         <li>Создавайте абстрактные базовые классы для определения общих интерфейсов</li>
                     </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Задание: напишите класс сами</h4>
+                    <p>От класса <code>Book</code> из прошлого задания унаследуйте <code>AudioBook</code>. Добавьте длительность в минутах и в <code>__init__</code> вызовите родительский конструктор через <code>super()</code>. <code>info</code> должен дополнять строку родителя длительностью, а не копировать её заново. Полный код подкласса в открытом виде не приводится.</p>
+                    <details>
+                        <summary>Ориентир, если застряли</summary>
+                        <pre><code class="language-python">class AudioBook(Book):
+    def __init__(self, title, author, pages, duration_min):
+        super().__init__(title, author, pages)
+        self.duration_min = duration_min
+
+    def info(self):
+        return f"{super().info()}, {self.duration_min} мин"</code></pre>
+                    </details>
                 </div>
             </section>
             
@@ -1815,6 +1848,8 @@ print(прямоугольник.площадь)  # 60</code></pre>
     
     def __set__(self, instance, value):
         if value <= 0:
+            if self.имя == "цена":
+                raise ValueError("цена должна быть положительной")
             raise ValueError(f"{self.имя} должно быть положительным")
         setattr(instance, self.приватное_имя, value)
 
@@ -1855,7 +1890,7 @@ print(товар.стоимость)  # 225000
 try:
     товар.цена = -1000  # Вызовет ошибку
 except ValueError as e:
-    print(f"Ошибка: {e}")  # Ошибка: цена должно быть положительным</code></pre>
+    print(f"Ошибка: {e}")  # Ошибка: цена должна быть положительной</code></pre>
                 </div>
                 
                 <h3>Практический пример: Банковский счет с инкапсуляцией</h3>
@@ -2041,6 +2076,6 @@ except ValueError as e:
         </main>
     </div>
     
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

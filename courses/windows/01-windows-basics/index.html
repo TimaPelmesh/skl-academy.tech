@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Изучите основы Windows с нуля. Бесплатный курс администрирования для начинающих.">
     <title>Бесплатный курс Windows и PowerShell для начинающих — Основы администрирования | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/01-windows-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
     
@@ -276,55 +276,30 @@
                 </div>
                 
                 <div class="lesson-content">
-                    <p>Microsoft Windows — это семейство операционных систем, разработанных корпорацией Microsoft. Windows является одной из самых популярных операционных систем в мире, особенно в корпоративной среде и среди домашних пользователей.</p>
-                    
-                    <h3>Краткая история Windows</h3>
-                    <ul>
-                        <li><strong>1985</strong> — Windows 1.0, первая графическая оболочка для MS-DOS</li>
-                        <li><strong>1995</strong> — Windows 95, революционная система с графическим интерфейсом</li>
-                        <li><strong>2001</strong> — Windows XP, одна из самых стабильных версий</li>
-                        <li><strong>2009</strong> — Windows 7, улучшенная производительность и интерфейс</li>
-                        <li><strong>2015</strong> — Windows 10, универсальная платформа</li>
-                        <li><strong>2021</strong> — Windows 11, современный дизайн и новые возможности</li>
-                    </ul>
+                    <p>Windows — операционная система: она включает компьютер, запускает программы, хранит файлы и помнит настройки пользователей. Дома это Windows 10 или 11, в компании часто ещё и Windows Server.</p>
 
-                    <h3>Архитектура Windows</h3>
-                    <div class="info">
-                        <strong>Ядро системы:</strong> Windows использует гибридное ядро (Hybrid Kernel), которое сочетает в себе преимущества монолитного и микроядерного подходов. Это обеспечивает высокую производительность и стабильность системы.
+                    <p>Кратко по годам: 1985 — Windows 1.0, 1995 — Windows 95, 2001 — Windows XP, 2009 — Windows 7, июль 2015 — Windows 10, октябрь 2021 — Windows 11.</p>
+
+                    <p>Внутри системы есть ядро, диспетчер процессов, диспетчер памяти и реестр настроек. Для начала достаточно увидеть, какая Windows стоит на компьютере и сколько у неё памяти.</p>
+
+                    <h3>Команда</h3>
+                    <p>Команда <code>systeminfo</code> работает и в командной строке, и в PowerShell. Это программа из папки Windows, а не командлет.</p>
+                    <div class="code-example">
+                        <pre><code class="dos">systeminfo</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> строку названия ОС (OS Name), версию ОС (OS Version), тип системы (System Type, x64 или x86) и полный объём физической памяти. На русской Windows те же строки называются «Название ОС», «Версия ОС», «Тип системы» и «Полный объем физической памяти».</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>ERROR: Access denied</code> или <code>ОШИБКА: Отказано в доступе</code>. Служба WMI не отдала данные. Запустите консоль от имени администратора. Если написали <code>system info</code> с пробелом, будет другая ошибка: <code>'system' is not recognized as an internal or external command</code>.
                     </div>
 
-                    <h3>Основные компоненты</h3>
-                    <ul>
-                        <li><strong>Ядро (Kernel)</strong> — управляет ресурсами системы и процессами</li>
-                        <li><strong>Подсистема ввода-вывода</strong> — обрабатывает файловые операции и работу с устройствами</li>
-                        <li><strong>Менеджер процессов</strong> — управляет запущенными программами</li>
-                        <li><strong>Диспетчер памяти</strong> — контролирует использование оперативной памяти</li>
-                        <li><strong>Реестр Windows</strong> — централизованная база данных настроек</li>
-                    </ul>
-
-                    <div class="note">
-                        <strong>Важно понимать:</strong> Windows построена на принципах многоуровневой архитектуры, где каждый компонент выполняет свою функцию, но при этом тесно интегрирован с остальными частями системы.
-                    </div>
-
-                    <h3>Сферы применения</h3>
-                    <div class="tip">
-                        <h4>Корпоративная среда</h4>
-                        <ul>
-                            <li>Серверы Windows Server</li>
-                            <li>Active Directory для управления пользователями</li>
-                            <li>Exchange Server для почты</li>
-                            <li>SQL Server для баз данных</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="tip">
-                        <h4>Домашнее использование</h4>
-                        <ul>
-                            <li>Персональные компьютеры и ноутбуки</li>
-                            <li>Игровые платформы</li>
-                            <li>Мультимедийные центры</li>
-                            <li>Образовательные программы</li>
-                        </ul>
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>systeminfo</code>. Запишите название ОС и объём памяти.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Берите строки «Название ОС» и «Полный объем физической памяти». Например: Microsoft Windows 11 Pro и 16384 МБ. Тип x64-based PC значит 64-разрядную систему.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -333,40 +308,32 @@
             <section id="versions" class="topic-section">
                 <h2>1.2 Версии Windows</h2>
                 <div class="lesson-content">
-                    <p>За годы развития Microsoft выпустила множество версий Windows. Каждая версия привносила новые возможности и улучшения.</p>
-                    
-                    <h3>Современные версии Windows</h3>
-                    
-                    <div class="visual-guide">
-                        <h4>Windows 10 (2015-2021)</h4>
-                        <ul>
-                            <li>Универсальная платформа для всех устройств</li>
-                            <li>Встроенная поддержка виртуализации</li>
-                            <li>Microsoft Edge браузер</li>
-                            <li>Cortana - голосовой помощник</li>
-                            <li>Windows Hello - биометрическая аутентификация</li>
-                        </ul>
-                    </div>
-                    
-                    <div class="visual-guide">
-                        <h4>Windows 11 (2021-настоящее время)</h4>
-                        <ul>
-                            <li>Обновленный дизайн интерфейса</li>
-                            <li>Улучшенная производительность</li>
-                            <li>Встроенная поддержка Android приложений</li>
-                            <li>Microsoft Teams интеграция</li>
-                            <li>Улучшенная безопасность</li>
-                        </ul>
-                    </div>
+                    <p>Номер версии говорит, какие функции есть в системе и получает ли она обновления безопасности.</p>
 
-                    <h3>Серверные версии</h3>
-                    <div class="info">
-                        <strong>Windows Server 2019/2022:</strong> Предназначены для корпоративного использования, включают Active Directory, Hyper-V, PowerShell, и множество других серверных технологий.
-                    </div>
+                    <ul>
+                        <li><strong>Windows 10</strong> — релиз июль 2015, поддержка до 14 октября 2025.</li>
+                        <li><strong>Windows 11</strong> — релиз 5 октября 2021, текущая система для домашних и рабочих компьютеров.</li>
+                        <li><strong>Windows Server 2019 и 2022</strong> — серверные системы: Active Directory, Hyper-V, файловые службы.</li>
+                    </ul>
 
-                    <h3>Выбор версии Windows</h3>
+                    <h3>Команда</h3>
+                    <p>Эту команду запускайте в PowerShell. Поле <code>DisplayVersion</code> показывает выпуск вроде 22H2 или 24H2. Поле <code>ReleaseId</code> для этого не подходит: у новых систем оно застыло на 2009.</p>
+                    <div class="code-example">
+                        <pre><code class="powershell">Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, DisplayVersion, CurrentBuild</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>ProductName</code> (Windows 10 или Windows 11), <code>DisplayVersion</code> и <code>CurrentBuild</code> (номер сборки).</p>
+
                     <div class="warn">
-                        <strong>Рекомендации:</strong> Для домашнего использования рекомендуется Windows 11, для корпоративной среды - Windows Server 2022. При выборе учитывайте требования к оборудованию и совместимость с необходимым программным обеспечением.
+                        <strong>Ошибка:</strong> <code>'Get-ItemProperty' is not recognized as an internal or external command</code>. Команда введена в cmd.exe. Откройте PowerShell и выполните её там.
+                    </div>
+
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду выше. Запишите <code>ProductName</code> и <code>DisplayVersion</code>.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>В выводе три столбца. Например: ProductName — Windows 10 Pro, DisplayVersion — 22H2, CurrentBuild — 19045. Если DisplayVersion пустой, смотрите CurrentBuild: у Windows 10 это ветка 19045, у Windows 11 — 22000 и выше.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -375,52 +342,41 @@
             <section id="interface" class="topic-section">
                 <h2>1.3 Интерфейс Windows</h2>
                 <div class="lesson-content">
-                    <p>Интерфейс Windows эволюционировал на протяжении многих лет, но основные элементы остаются узнаваемыми и интуитивными.</p>
-                    
-                    <h3>Основные элементы интерфейса</h3>
-                    
-                    <h4>Рабочий стол (Desktop)</h4>
-                    <ul>
-                        <li><strong>Обои рабочего стола</strong> — фоновое изображение</li>
-                        <li><strong>Значки</strong> — ярлыки к программам и файлам</li>
-                        <li><strong>Панель задач</strong> — внизу экрана с кнопками запущенных программ</li>
-                        <li><strong>Кнопка "Пуск"</strong> — главное меню системы</li>
-                    </ul>
+                    <p>На экране четыре постоянные части: рабочий стол, значки, панель задач и кнопка «Пуск». Панель задач показывает открытые окна и область уведомлений. «Пуск» открывает программы, поиск и выключение.</p>
 
-                    <h4>Панель задач (Taskbar)</h4>
+                    <p>Окно можно свернуть, развернуть, перетащить за заголовок или потянуть за край, чтобы изменить размер.</p>
+
+                    <h3>Клавиши</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Основные элементы панели задач:
-                        # - Кнопка "Пуск" (левая сторона)
-                        # - Панель быстрого запуска
-                        # - Кнопки открытых окон
-                        # - Область уведомлений (системный трей)
-                        # - Кнопка "Показать рабочий стол"
+                        <pre><code class="text">Win + D          показать рабочий стол
+Win + E          открыть проводник
+Win + R          открыть «Выполнить»
+Win + L          заблокировать компьютер
+Win + X          меню администратора
+Alt + Tab        переключить окно
+Ctrl + Shift + Esc    диспетчер задач
+Ctrl + Alt + Del      экран безопасности</code></pre>
+                    </div>
+                    <p><strong>Ctrl+Shift+Esc</strong> сразу открывает диспетчер задач. <strong>Ctrl+Alt+Del</strong> открывает экран безопасности: блокировка, смена пользователя, выход, смена пароля и уже оттуда пункт «Диспетчер задач».</p>
+
+                    <h3>Команда</h3>
+                    <p>То же окно диспетчера задач открывает команда. Её можно ввести в «Выполнить» (Win+R) или в PowerShell.</p>
+                    <div class="code-example">
+                        <pre><code class="dos">taskmgr</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> у <code>taskmgr</code> нет текстового вывода, открывается окно. На вкладке «Процессы» смотрите столбцы «ЦП» и «Память»: кто грузит компьютер.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> «Диспетчер задач отключен администратором» (Task Manager has been disabled by your administrator). Политика запретила <code>taskmgr</code>. Ctrl+Alt+Del при этом всё равно показывает экран безопасности, но пункт диспетчера может отсутствовать.
                     </div>
 
-                    <h4>Меню "Пуск"</h4>
-                    <div class="info">
-                        <strong>Функции меню "Пуск":</strong> Доступ к программам, настройкам системы, поиску файлов и приложений, управлению питанием и выходу из системы.
-                    </div>
-
-                    <h3>Управление окнами</h3>
-                    <ul>
-                        <li><strong>Свернуть</strong> — скрыть окно в панель задач</li>
-                        <li><strong>Развернуть/Восстановить</strong> — полноэкранный режим</li>
-                        <li><strong>Закрыть</strong> — завершить работу программы</li>
-                        <li><strong>Перетаскивание</strong> — перемещение окон мышью</li>
-                        <li><strong>Изменение размера</strong> — растягивание за края окна</li>
-                    </ul>
-
-                    <h3>Горячие клавиши Windows</h3>
-                    <div class="code-example">
-                        <pre><code class="text"># Основные горячие клавиши:
-Win + D          # Показать рабочий стол
-Win + E          # Открыть проводник
-Win + R          # Открыть "Выполнить"
-Win + L          # Заблокировать компьютер
-Alt + Tab        # Переключение между окнами
-Ctrl + Alt + Del # Диспетчер задач
-Win + X          # Меню быстрого доступа</code></pre>
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Откройте диспетчер задач сочетанием Ctrl+Shift+Esc. Запишите имя процесса, который занимает больше всего памяти.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Вкладка «Процессы», щелчок по заголовку «Память». Верхняя строка — нужный процесс. Часто это браузер или «Проводник», если открыто много окон.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -429,52 +385,30 @@ Win + X          # Меню быстрого доступа</code></pre>
             <section id="file-explorer" class="topic-section">
                 <h2>1.4 Проводник Windows</h2>
                 <div class="lesson-content">
-                    <p>Проводник Windows (File Explorer) — это основное приложение для работы с файлами и папками в Windows.</p>
-                    
-                    <h3>Запуск проводника</h3>
+                    <p>Проводник показывает папки и файлы. Его открывают клавишами Win+E. Слева — дерево папок, сверху — адресная строка с путём, в центре — содержимое.</p>
+
+                    <p>Частые пути: <code>C:\Users\имя</code> — папка пользователя, <code>C:\Program Files</code> — 64-разрядные программы, <code>C:\Program Files (x86)</code> — 32-разрядные, <code>C:\Windows</code> — система, <code>C:\Users\Public</code> — общие файлы.</p>
+
+                    <p>Копирование: Ctrl+C, затем Ctrl+V. Вырезать: Ctrl+X. Переименовать: F2. Delete кладёт в корзину, Shift+Delete удаляет сразу.</p>
+
+                    <h3>Команда</h3>
+                    <p><code>$env:USERPROFILE</code> — путь к вашей папке пользователя. Команда ниже — в PowerShell.</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Способы запуска проводника:
-                        # 1. Win + E
-                        # 2. Щелчок по значку папки в панели задач
-                        # 3. Правый клик на кнопке "Пуск" → "Проводник"
-                        # 4. Поиск "Проводник" в меню "Пуск"
+                        <pre><code class="powershell">Get-ChildItem $env:USERPROFILE</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> столбец <code>Mode</code>. У папки он начинается с <code>d</code> (<code>d-----</code>), у файла с дефиса (<code>-a----</code>). Дальше идут <code>LastWriteTime</code>, <code>Length</code> (размер файла в байтах, у папки пусто) и <code>Name</code>.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Cannot find path 'C:\нет\такой' because it does not exist.</code> Путь написан с ошибкой или папки нет. Проверьте строку в адресе проводника и кавычки, если в пути есть пробелы.
                     </div>
 
-                    <h3>Интерфейс проводника</h3>
-                    <ul>
-                        <li><strong>Панель навигации</strong> — быстрый доступ к папкам</li>
-                        <li><strong>Адресная строка</strong> — показывает текущий путь</li>
-                        <li><strong>Панель поиска</strong> — поиск файлов в текущей папке</li>
-                        <li><strong>Область содержимого</strong> — отображение файлов и папок</li>
-                        <li><strong>Панель предварительного просмотра</strong> — предварительный просмотр файлов</li>
-                    </ul>
-
-                    <h3>Навигация по файловой системе</h3>
-                    <div class="code-example">
-                        <pre><code class="text"># Основные папки Windows:
-C:\Users\[Имя_пользователя]\     # Домашняя папка пользователя
-C:\Program Files\                # Установленные программы (64-bit)
-C:\Program Files (x86)\          # Установленные программы (32-bit)
-C:\Windows\                      # Системные файлы Windows
-C:\ProgramData\                  # Данные программ (скрытая)
-C:\Users\Public\                 # Общие файлы пользователей</code></pre>
-                    </div>
-
-                    <h3>Операции с файлами и папками</h3>
-                    <div class="tip">
-                        <strong>Основные операции:</strong>
-                        <ul>
-                            <li><strong>Создание</strong> — правый клик → "Создать" → "Папка" или "Текстовый документ"</li>
-                            <li><strong>Переименование</strong> — F2 или правый клик → "Переименовать"</li>
-                            <li><strong>Копирование</strong> — Ctrl+C, затем Ctrl+V</li>
-                            <li><strong>Перемещение</strong> — Ctrl+X, затем Ctrl+V</li>
-                            <li><strong>Удаление</strong> — Delete (в корзину) или Shift+Delete (навсегда)</li>
-                        </ul>
-                    </div>
-
-                    <h3>Настройка отображения</h3>
-                    <div class="info">
-                        <strong>Виды отображения:</strong> Проводник поддерживает различные виды отображения файлов: крупные значки, список, таблица, плитка. Выбор вида зависит от типа файлов и предпочтений пользователя.
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>Get-ChildItem $env:USERPROFILE</code>. Запишите имена трёх объектов, у которых <code>Mode</code> начинается с <code>d</code>.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Это папки. Обычно среди них есть Desktop, Documents, Downloads. На русской Windows имена в проводнике могут быть «Рабочий стол» и «Документы», а в команде останутся английские Desktop и Documents: это одни и те же папки.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -483,83 +417,33 @@ C:\Users\Public\                 # Общие файлы пользовател�
             <section id="settings" class="topic-section">
                 <h2>1.5 Настройки системы</h2>
                 <div class="lesson-content">
-                    <p>Windows предоставляет множество инструментов для настройки системы под ваши потребности.</p>
-                    
-                    <h3>Приложение "Параметры"</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Способы открытия "Параметры":
-                        # 1. Win + I
-                        # 2. Меню "Пуск" → "Параметры"
-                        # 3. Правый клик на кнопке "Пуск" → "Параметры"
-                    </div>
+                    <p>Приложение «Параметры» (Win+I) — экран, звук, сеть, питание. Старая «Панель управления» всё ещё открывается командой <code>control</code>. Сведения об оборудовании показывает <code>msinfo32</code>. Драйверы и сломанные устройства — диспетчер устройств, команда <code>devmgmt.msc</code> или пункт в меню Win+X.</p>
 
-                    <h3>Основные разделы настроек</h3>
-                    
+                    <h3>Команда</h3>
+                    <p>В PowerShell можно сразу вывести устройства, которые Windows не смогла запустить.</p>
                     <div class="code-example">
-                        <h4>Система</h4>
-                        <ul>
-                            <li>Экран и разрешение</li>
-                            <li>Звук и аудиоустройства</li>
-                            <li>Уведомления и действия</li>
-                            <li>Питание и спящий режим</li>
-                            <li>Хранилище</li>
-                        </ul>
+                        <pre><code class="powershell">Get-PnpDevice | Where-Object Status -eq 'Error' | Select-Object Status, Class, FriendlyName</code></pre>
                     </div>
+                    <p><strong>Что смотреть в выводе:</strong> пустой результат значит, что устройств с ошибкой нет. Если строки есть, смотрите <code>FriendlyName</code> и <code>Class</code>. В диспетчере устройств у такого устройства жёлтый знак. Код 28 значит «драйвер не установлен», код 10 — «не удаётся запустить это устройство».</p>
 
-                    <div class="code-example">
-                        <h4>Устройства</h4>
-                        <ul>
-                            <li>Bluetooth и другие устройства</li>
-                            <li>Принтеры и сканеры</li>
-                            <li>Мышь и сенсорная панель</li>
-                            <li>Клавиатура</li>
-                        </ul>
-                    </div>
-
-                    <div class="code-example">
-                        <h4>Сеть и Интернет</h4>
-                        <ul>
-                            <li>Wi-Fi настройки</li>
-                            <li>Ethernet подключение</li>
-                            <li>VPN</li>
-                            <li>Мобильный хот-спот</li>
-                        </ul>
-                    </div>
-
-                    <h3>Панель управления (Control Panel)</h3>
                     <div class="warn">
-                        <strong>Важно:</strong> Панель управления содержит классические настройки Windows. В Windows 10/11 многие функции перенесены в приложение "Параметры", но панель управления все еще доступна для продвинутых настроек.
+                        <strong>Ошибка:</strong> <code>Get-PnpDevice : The term 'Get-PnpDevice' is not recognized</code>. Команда выполнена не в PowerShell или в очень старой версии. Откройте Windows PowerShell и повторите. Отключение устройства без прав даёт <code>Access is denied</code>.
                     </div>
 
-                    <div class="code-example">
-                        <pre><code class="bash"># Способы открытия панели управления:
-                        # 1. Win + R → control
-                        # 2. Поиск "Панель управления" в меню "Пуск"
-                        # 3. Правый клик на кнопке "Пуск" → "Панель управления"
-                    </div>
-
-                    <h3>Системная информация</h3>
-                    <div class="info">
-                        <strong>Просмотр информации о системе:</strong> Win + R → msinfo32 — откроется окно с подробной информацией о системе, включая аппаратное обеспечение, драйверы и настройки.
-                    </div>
-
-                    <h3>Диспетчер устройств</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Способы открытия диспетчера устройств:
-                        # 1. Win + X → "Диспетчер устройств"
-                        # 2. Win + R → devmgmt.msc
-                        # 3. Правый клик на "Этот компьютер" → "Свойства" → "Диспетчер устройств"
-                    </div>
-
-                    <div class="note">
-                        <strong>Диспетчер устройств:</strong> Позволяет просматривать и управлять всеми подключенными устройствами, обновлять драйверы, отключать и включать устройства, а также диагностировать проблемы с оборудованием.
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду выше. Если список пуст, так и запишите. Если есть строки, запишите <code>FriendlyName</code> одного устройства.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Пустой вывод — ошибок PnP нет, диспетчер устройств без жёлтых знаков. Строка со Status Error — устройство из столбца FriendlyName. Его же имя будет в <code>devmgmt.msc</code>.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

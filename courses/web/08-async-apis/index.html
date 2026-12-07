@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <meta name="author" content="SKL Academy">
     <title>Веб‑разработка — Модуль 8: Async & API | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/08-async-apis/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -349,6 +349,12 @@ promise
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <p>Состояние нужно, чтобы не читать результат дважды и не глотать ошибку молча. <code>pending</code> ещё ждёт, <code>fulfilled</code> отдаёт значение в <code>then</code>, <code>rejected</code> попадает в <code>catch</code>.</p>
+                <div class="code-example">
+<pre><code class="language-javascript">fetch("/api/user")       // сразу pending
+  .then((res) => res.json()) // fulfilled → данные
+  .catch((err) => console.error(err)); // rejected → сеть или ответ не разобрать</code></pre>
                 </div>
 
                 <h3>Цепочки Promise (Chaining)</h3>
@@ -1274,7 +1280,7 @@ observer.observe(document.querySelector('.load-trigger'));</code></pre>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>
 

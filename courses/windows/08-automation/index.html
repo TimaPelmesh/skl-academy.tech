@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Автоматизация Windows — Скрипты и планировщик задач | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/08-automation/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -186,51 +186,33 @@
             <section id="batch-files" class="topic-section">
                 <h2>8.1 Пакетные файлы (.bat)</h2>
                 <div class="lesson-content">
-                    <p>Пакетные файлы (.bat) — это простой способ автоматизации задач в Windows через командную строку.</p>
-                    
-                    <h3>Создание пакетного файла</h3>
+                    <p>Файл <code>.bat</code> — список команд cmd.exe. Двойной щелчок запускает их сверху вниз. <code>@echo off</code> прячет сами команды, <code>echo</code> печатает текст, <code>pause</code> ждёт клавишу, <code>REM</code> — комментарий. <code>set ИМЯ=значение</code> задаёт переменную, читается она как <code>%ИМЯ%</code>. Аргументы запуска — <code>%1</code>, <code>%2</code>.</p>
+
+                    <h3>Команда</h3>
+                    <p>Сохраните текст в <code>C:\Temp\hello.bat</code> и запустите его.</p>
                     <div class="code-example">
-                        <h4>Пример простого .bat файла</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-@echo off
-echo Привет, мир!
-pause
-                        </div>
+                        <pre><code class="dos">@echo off
+echo Привет
+echo Компьютер: %COMPUTERNAME%
+pause</code></pre>
+                    </div>
+                    <p>Запуск:</p>
+                    <div class="code-example">
+                        <pre><code class="dos">C:\Temp\hello.bat</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> строку «Привет», строку «Компьютер:» с именем ПК и фразу «Press any key to continue» («Для продолжения нажмите любую клавишу»). Самих команд echo на экране быть не должно: их скрыл <code>@echo off</code>.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>'echoo' is not recognized as an internal or external command, operable program or batch file.</code> В файле опечатка в имени команды. cmd выполняет файл дальше, если ошибка не последняя строка.
                     </div>
 
-                    <h3>Основные команды</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Комментарии
-                        REM Это комментарий
-                        
-                        # Вывод текста
-                        echo Текст для вывода
-                        
-                        # Пауза
-                        pause
-                        
-                        # Переход в папку
-                        cd C:\Users
-                        
-                        # Запуск программы
-                        start notepad.exe
-                    </div>
-
-                    <h3>Переменные и параметры</h3>
-                    <div class="code-example">
-                        <h4>Использование переменных</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-@echo off
-set MY_VAR=Привет
-echo %MY_VAR%
-
-REM Параметры командной строки
-echo Первый параметр: %1
-echo Второй параметр: %2
-pause
-                        </div>
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Сделайте <code>hello.bat</code> с тремя строками из блока выше. Запустите и запишите имя компьютера из вывода.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Имя после «Компьютер:» совпадает с <code>%COMPUTERNAME%</code>. Окно не закрывается само из-за <code>pause</code>. Если видите строки <code>echo Привет</code>, в файле нет <code>@echo off</code> в первой строке.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -239,59 +221,30 @@ pause
             <section id="powershell-scripts" class="topic-section">
                 <h2>8.2 PowerShell скрипты</h2>
                 <div class="lesson-content">
-                    <p>PowerShell скрипты (.ps1) предоставляют мощные возможности для автоматизации задач в Windows.</p>
-                    
-                    <h3>Создание скрипта</h3>
+                    <p>Скрипт <code>.ps1</code> — текстовый файл с командами PowerShell. Из папки его запускают так: <code>.\MyScript.ps1</code>. Параметры объявляют через <code>param()</code> и передают снаружи: <code>.\MyScript.ps1 -BackupPath D:\Backup</code>.</p>
+                    <p>Политика выполнения решает, можно ли запускать скрипты. <code>Restricted</code> запрещает всё. <code>RemoteSigned</code> пускает локальные скрипты, а скачанные из интернета требует с подписью. Для своей учёбы достаточно области CurrentUser, политику всей машины трогать не нужно:</p>
                     <div class="code-example">
-                        <h4>Пример PowerShell скрипта</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-# Скрипт для создания резервной копии
-param(
-    [string]$SourcePath = "C:\Users\Иван\Documents",
-    [string]$BackupPath = "C:\Backup"
-)
+                        <pre><code class="powershell">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></pre>
+                    </div>
+                    <p>Разовый запуск в обход политики: <code>powershell -ExecutionPolicy Bypass -File .\MyScript.ps1</code>.</p>
 
-# Создание папки для бэкапа
-if (!(Test-Path $BackupPath)) {
-    New-Item -ItemType Directory -Path $BackupPath -Force
-}
+                    <h3>Команда</h3>
+                    <div class="code-example">
+                        <pre><code class="powershell">Get-ExecutionPolicy -List</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> строки <code>CurrentUser</code> и <code>LocalMachine</code>. Побеждает более узкая определённая политика. Если у CurrentUser стоит Undefined, смотрите LocalMachine. <code>Restricted</code> и <code>AllSigned</code> не дадут запустить обычный неподписанный файл. <code>RemoteSigned</code>, <code>Unrestricted</code> и <code>Bypass</code> дадут.</p>
 
-# Копирование файлов
-Copy-Item -Path $SourcePath -Destination $BackupPath -Recurse -Force
-
-Write-Host "Резервная копия создана в: $BackupPath"
-                        </div>
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>File C:\Temp\MyScript.ps1 cannot be loaded because running scripts is disabled on this system.</code> Это PSSecurityException. Политика Restricted. Смените CurrentUser на RemoteSigned командой выше и снова запустите через <code>.\</code>.
                     </div>
 
-                    <h3>Выполнение скриптов</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Выполнение скрипта
-                        .\MyScript.ps1
-                        
-                        # Выполнение с параметрами
-                        .\MyScript.ps1 -SourcePath "C:\Data" -BackupPath "D:\Backup"
-                        
-                        # Выполнение с обходом политики выполнения
-                        PowerShell -ExecutionPolicy Bypass -File ".\MyScript.ps1"
-                    </div>
-
-                    <h3>Функции и модули</h3>
-                    <div class="code-example">
-                        <h4>Создание функции</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-function Get-SystemInfo {
-    param([string]$ComputerName = "localhost")
-    
-    $info = Get-ComputerInfo -Property TotalPhysicalMemory, WindowsProductName, WindowsVersion
-    return $info
-}
-
-# Использование функции
-$systemInfo = Get-SystemInfo
-Write-Host "Память: $($systemInfo.TotalPhysicalMemory / 1GB) GB"
-                        </div>
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>Get-ExecutionPolicy -List</code>. Запишите значение CurrentUser и ответьте, запустится ли локальный неподписанный <code>.ps1</code>.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>RemoteSigned, Unrestricted или Bypass — запустится. Restricted или AllSigned — нет, будет текст cannot be loaded because running scripts is disabled либо просьба подписи. Undefined у CurrentUser значит «смотри LocalMachine».</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -300,36 +253,27 @@ Write-Host "Память: $($systemInfo.TotalPhysicalMemory / 1GB) GB"
             <section id="task-scheduler" class="topic-section">
                 <h2>8.3 Планировщик задач</h2>
                 <div class="lesson-content">
-                    <p>Планировщик задач Windows позволяет автоматически запускать программы и скрипты по расписанию.</p>
-                    
-                    <h3>Создание задачи через PowerShell</h3>
+                    <p>Планировщик запускает программу по времени или по событию, даже если вы не сидите за компьютером. Окно открывает <code>taskschd.msc</code>.</p>
+                    <p>В PowerShell задача собирается из действия и триггера. Действие — <code>New-ScheduledTaskAction -Execute</code>. Время — <code>New-ScheduledTaskTrigger</code>. Запись в систему — <code>Register-ScheduledTask</code>. Уже созданное запускают <code>Start-ScheduledTask</code>, останавливают <code>Stop-ScheduledTask</code>, удаляют <code>Unregister-ScheduledTask -Confirm:$false</code>.</p>
+
+                    <h3>Команда</h3>
+                    <p>Список всех задач длинный. Для просмотра достаточно первых строк.</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Создание простой задачи
-                        $action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-File C:\Scripts\MyScript.ps1"
-                        $trigger = New-ScheduledTaskTrigger -Daily -At "09:00"
-                        $settings = New-ScheduledTaskSettingsSet
-                        
-                        Register-ScheduledTask -Action $action -Trigger $trigger -TaskName "МояЗадача" -Settings $settings
+                        <pre><code class="powershell">Get-ScheduledTask | Select-Object -First 5 TaskName, State</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>TaskName</code> и <code>State</code>. Ready — задача ждёт своего времени. Running — выполняется сейчас. Disabled — выключена и сама не стартует.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Register-ScheduledTask : Access is denied</code>. Не хватает прав на папку задачи или консоль не от администратора. Время в прошлом для триггера <code>-Once</code> даёт <code>The task XML contains a value which is incorrectly formatted or out of range</code>.
                     </div>
 
-                    <h3>Управление задачами</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр всех задач
-Get-ScheduledTask
-                        
-                        # Запуск задачи
-                        Start-ScheduledTask -TaskName "МояЗадача"
-                        
-                        # Остановка задачи
-                        Stop-ScheduledTask -TaskName "МояЗадача"
-                        
-                        # Удаление задачи
-                        Unregister-ScheduledTask -TaskName "МояЗадача" -Confirm:$false
-                    </div>
-
-                    <h3>Создание задачи через GUI</h3>
-                    <div class="info">
-                        <strong>Планировщик задач:</strong> Откройте "Планировщик задач" через меню "Пуск" или выполните команду taskschd.msc для графического интерфейса.
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду. Запишите TaskName одной задачи со State Disabled. Если в первых пяти такой нет, выполните <code>Get-ScheduledTask | Where-Object State -eq 'Disabled' | Select-Object -First 1 TaskName</code>.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>В столбце State будет Disabled, рядом имя. Такую задачу не удаляйте: чужие системные задачи лучше не трогать. Ready значит, что задача на месте и включена.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -338,48 +282,34 @@ Get-ScheduledTask
             <section id="advanced-automation" class="topic-section">
                 <h2>8.4 Продвинутая автоматизация</h2>
                 <div class="lesson-content">
-                    <p>Продвинутые техники автоматизации включают работу с WMI, COM-объектами и удаленным выполнением.</p>
-                    
-                    <h3>Работа с WMI</h3>
+                    <p>Три разных способа говорить с системой. CIM (раньше его звали WMI) читает объекты Windows: ОС, процессы, службы. Командлет — <code>Get-CimInstance</code>. Старое имя <code>Get-WmiObject</code> есть в Windows PowerShell 5.1 и отсутствует в PowerShell 7.</p>
+                    <p>COM вызывает установленную программу, например Excel: <code>New-Object -ComObject Excel.Application</code>. Без установленного Excel вызова не будет.</p>
+                    <p>Чужой компьютер: <code>Invoke-Command -ComputerName имя -ScriptBlock { Get-Service }</code>. Несколько команд подряд удобнее держать в сеансе <code>New-PSSession</code> и в конце закрыть <code>Remove-PSSession</code>. На той стороне нужна служба WinRM из урока 6.3.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Получение информации о системе
-Get-WmiObject -Class Win32_ComputerSystem
-                        
-                        # Мониторинг процессов
-Get-WmiObject -Class Win32_Process | Where-Object {$_.Name -like "*notepad*"}
-                        
-                        # Управление службами через WMI
-                        $service = Get-WmiObject -Class Win32_Service -Filter "Name='Spooler'"
-                        $service.StartService()
+                        <pre><code class="powershell">Get-CimInstance Win32_OperatingSystem | Select-Object Caption, LastBootUpTime</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>Caption</code> — название Windows, <code>LastBootUpTime</code> — дата и время последней загрузки.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-WmiObject : The term 'Get-WmiObject' is not recognized</code> в PowerShell 7. Замените на <code>Get-CimInstance</code>. Для Excel без установленного Office: <code>Retrieving the COM class factory for component with CLSID {00024500-0000-0000-C000-000000000046} failed ... 80040154 Class not registered</code>. Для чужого ПК без WinRM: <code>The RPC server is unavailable</code> или ошибка WinRM из урока 6.3.
                     </div>
 
-                    <h3>COM-объекты</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Работа с Excel через COM
-                        $excel = New-Object -ComObject Excel.Application
-                        $excel.Visible = $true
-                        $workbook = $excel.Workbooks.Add()
-                        $worksheet = $workbook.Worksheets.Item(1)
-                        $worksheet.Cells.Item(1,1) = "Привет, Excel!"
-                        $excel.Quit()
-                    </div>
-
-                    <h3>Удаленное выполнение</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Выполнение команды на удаленном компьютере
-                        Invoke-Command -ComputerName "RemotePC" -ScriptBlock {Get-Process}
-                        
-                        # Создание постоянного сеанса
-                        $session = New-PSSession -ComputerName "RemotePC"
-                        Invoke-Command -Session $session -ScriptBlock {Get-Service}
-                        Remove-PSSession $session
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду и запишите LastBootUpTime.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Это дата последней загрузки, не дата установки. Caption повторяет название из <code>systeminfo</code>. Если вместо этого запускали Get-WmiObject в PowerShell 7, исправьте имя командлета на Get-CimInstance.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

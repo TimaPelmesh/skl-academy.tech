@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <meta name="description" content="Модуль 10: Практикум — библиотеки Python, Scikit-learn, PyTorch/TensorFlow, MLOps">
     <title>10. Практикум и MLOps | Введение в AI | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/ai/10-practice-mlops/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
 <body data-course="ai">
@@ -147,6 +147,31 @@
                 <div class="lesson-content">
                     <p><strong>Scikit-learn</strong> — главная библиотека для классических алгоритмов ML в Python. Все модели и препроцессоры следуют единому интерфейсу: <strong>fit</strong> — обучить на данных (или подогнать преобразование, например нормализацию), <strong>predict</strong> — предсказать по новым данным, <strong>transform</strong> — применить преобразование (для нормализаторов, кодировщиков, PCA). Это позволяет собирать цепочки «нормализация → кодирование категорий → модель» в один объект <strong>Pipeline</strong>, который обучается и применяется как единое целое и исключает утечку информации между train и test при кросс-валидации.</p>
                     <p>В Scikit-learn реализованы линейная и логистическая регрессия, KNN, решающие деревья, случайный лес, градиентный бустинг (GradientBoostingClassifier/Regressor), кластеризация (K-means, DBSCAN), снижение размерности (PCA, t-SNE), метрики и разбиения для кросс-валидации. Подбор гиперпараметров через <strong>GridSearchCV</strong> или <strong>RandomizedSearchCV</strong> автоматизирует перебор комбинаций и выбор лучшей модели по выбранной метрике. Для табличных данных и быстрого прототипирования Scikit-learn остаётся стандартом выбора; для глубокого обучения подключают PyTorch или TensorFlow.</p>
+                    <h3>Короткий рабочий пример</h3>
+                    <p>Шесть точек лежат на прямой y = 2x + 1. Скрипт делит их на обучение и проверку, обучает линейную регрессию и предсказывает ответы на отложенных строках. Нужен установленный пакет scikit-learn.</p>
+<pre><code class="language-python">from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+X = [[1], [2], [3], [4], [5], [6]]
+y = [3, 5, 7, 9, 11, 13]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.33, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+
+print(X_test)
+print(pred)
+print(model.coef_, model.intercept_)
+</code></pre>
+                    <p><code>train_test_split</code> перемешивает строки и отделяет долю <code>test_size</code>. <code>fit</code> подбирает коэффициент и сдвиг только по обучающей части. <code>predict</code> считает ответы для <code>X_test</code>. Точки лежат на одной прямой, поэтому коэффициент близок к 2, сдвиг близок к 1, а каждое предсказание совпадает с 2x + 1 для соответствующего x из теста. Из-за двоичной дроби в печати может появиться 2.000000000000001 вместо 2.</p>
+                    <div class="practice-tips">
+                        <h4>Задание</h4>
+                        <p>Запустите пример, выпишите x из <code>X_test</code> и проверьте, что предсказания равны 2x + 1. Затем смените <code>random_state</code> на 7 и убедитесь, что набор тестовых x другой, а прямая та же: коэффициент около 2 и сдвиг около 1.</p>
+                    </div>
                     <div class="note">
                         <p><strong>Практика:</strong> типичный сценарий — загрузить данные в Pandas, разбить на признаки и целевую переменную, разделить на train/test, собрать Pipeline с StandardScaler и моделью, обучить через fit, оценить через predict и метрики. При необходимости — обернуть в GridSearchCV по кросс-валидации.</p>
                     </div>
@@ -164,7 +189,8 @@
                 <h2>10.4 MLOps: от эксперимента к продакшену</h2>
                 <div class="lesson-content">
                     <p>MLOps — практики разработки и эксплуатации ML-систем: как переходить от обученной модели к стабильному сервису, как версионировать данные и модели, как следить за качеством в бою. Это «DevOps для ML» плюс специфика данных и воспроизводимости экспериментов.</p>
-                    <p><strong>Обучение</strong> больших моделей часто ведут на кластерах с GPU (один узел или распределённо); код и конфигурации хранят в репозитории, эксперименты логируют (метрики, гиперпараметры, артефакты). <strong>Версионирование</strong> моделей и датасетов позволяет воспроизводить результаты и откатываться к предыдущей версии при регрессии. Инструменты вроде <strong>MLflow</strong> (логирование запусков, артефакты, регистр моделей) и <strong>DVC</strong> (версионирование больших файлов и датасетов) решают эти задачи.</p>
+                    <p><strong>Обучение</strong> больших моделей часто ведут на кластерах с GPU (один узел или распределённо); код и конфигурации хранят в репозитории, эксперименты логируют (метрики, гиперпараметры, артефакты). <strong>Версионирование</strong> моделей и датасетов позволяет воспроизводить результаты и откатываться к предыдущей версии при регрессии. Рядом с MLflow для больших файлов и датасетов часто ставят <strong>DVC</strong>.</p>
+                    <p><strong>MLflow</strong> — это журнал экспериментов и полка для моделей. Один запуск обучения записывают как отдельный эксперимент: какие параметры выбрали, какие метрики получились и какой файл модели сохранился. Потом запуски сравнивают между собой, а удачную модель кладут в реестр, чтобы было видно, какая версия сейчас в работе. Конкретные вызовы смотрят в актуальной документации MLflow: набор функций со временем меняется, и выдумывать его в уроке незачем.</p>
                     <p><strong>Инференс</strong> — сервирование модели: обёртка в REST API или батч-обработка по расписанию. Для ускорения используют конвертацию в форматы вроде <strong>ONNX</strong> и движки <strong>TensorRT</strong>, <strong>Triton</strong> и др. <strong>Мониторинг</strong> в продакшене включает отслеживание дрейфа данных (распределение входов изменилось), падения метрик качества (например, точности на отложенной выборке или A/B тесте), задержек и сбоев сервиса. CI/CD для ML расширяет классический пайплайн: помимо сборки и тестов кода добавляются переобучение модели при изменении данных или кода, валидация качества и деплой новой версии модели. Всё вместе даёт цикл: данные → обучение → версионирование → деплой → мониторинг → обратная связь и итерация.</p>
                     <div class="practice-tips">
                         <h4>Итог курса</h4>
@@ -175,6 +201,6 @@
         </main>
     </div>
     <div class="mobile-settings-menu" id="mobileSettingsMenu"><div class="mobile-settings-content"><div class="mobile-settings-header"><h3>Настройки</h3><button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z" clip-rule="evenodd"/></svg></button></div><div class="mobile-settings-section"><h4>Тема</h4><button class="mobile-theme-toggle-btn" id="mobileThemeToggle"><span class="theme-label">Светлая</span><svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75z"/></svg><svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></svg></button></div></div></div>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>

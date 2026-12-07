@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow">
     <title>Службы Windows — Управление системными процессами | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/windows/05-services/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -186,36 +186,27 @@
             <section id="what-are-services" class="topic-section">
                 <h2>5.1 Что такое службы Windows</h2>
                 <div class="lesson-content">
-                    <p>Службы Windows — это приложения, которые работают в фоновом режиме и выполняют системные функции без взаимодействия с пользователем.</p>
-                    
-                    <h3>Основные характеристики служб</h3>
-                    <ul>
-                        <li><strong>Автоматический запуск</strong> — могут запускаться при загрузке системы</li>
-                        <li><strong>Фоновый режим</strong> — работают без пользовательского интерфейса</li>
-                        <li><strong>Системные привилегии</strong> — могут иметь повышенные права доступа</li>
-                        <li><strong>Управляемость</strong> — можно запускать, останавливать и настраивать</li>
-                    </ul>
+                    <p>Служба — программа без окна. Её запускает диспетчер служб, часто ещё до входа пользователя. Печать делает служба Spooler (на экране «Диспетчер печати»), сеть — Dhcp и Dnscache, защита — WinDefend.</p>
+                    <p>Тип запуска бывает Automatic (сама при загрузке), Manual (когда её попросят) и Disabled (не запустится). В окне <code>services.msc</code> видны те же данные.</p>
 
-                    <h3>Типы служб</h3>
+                    <h3>Команда</h3>
+                    <p>Имя службы и подпись на экране — разные вещи. В команде нужно имя, например Spooler, а не «Диспетчер печати». <code>Get-CimInstance</code> показывает тип запуска и в Windows PowerShell 5.1, и в PowerShell 7.</p>
                     <div class="code-example">
-                        <h4>По типу запуска:</h4>
-                        <ul>
-                            <li><strong>Автоматический</strong> — запускаются при загрузке системы</li>
-                            <li><strong>Вручную</strong> — запускаются по требованию</li>
-                            <li><strong>Отключено</strong> — не запускаются</li>
-                        </ul>
+                        <pre><code class="powershell">Get-CimInstance Win32_Service -Filter "Name='Spooler'" | Select-Object Name, State, StartMode</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> <code>State</code> — Running или Stopped. <code>StartMode</code> — Auto, Manual или Disabled.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-Service : Cannot find any service with service name 'Диспетчер печати'.</code> В <code>-Name</code> попала подпись. Имя этой службы — <code>Spooler</code>.
                     </div>
 
-                    <h3>Просмотр служб в PowerShell</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр всех служб
-Get-Service
-                        
-                        # Просмотр запущенных служб
-Get-Service | Where-Object {$_.Status -eq "Running"}
-                        
-                        # Просмотр остановленных служб
-Get-Service | Where-Object {$_.Status -eq "Stopped"}
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните команду выше. Запишите <code>State</code> и <code>StartMode</code> службы Spooler.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>На обычном компьютере State — Running, StartMode — Auto. Stopped значит, что печать сейчас не работает. Disabled значит, что Windows сама её не поднимет.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -224,44 +215,27 @@ Get-Service | Where-Object {$_.Status -eq "Stopped"}
             <section id="management" class="topic-section">
                 <h2>5.2 Управление службами</h2>
                 <div class="lesson-content">
-                    <p>PowerShell предоставляет полный набор команд для управления службами Windows.</p>
-                    
-                    <h3>Запуск и остановка служб</h3>
+                    <p>Запуск, остановка и тип запуска меняются отдельными командами. Нужны права администратора. Для учебной проверки удобна служба печати: после перезапуска принтер должен снова печатать.</p>
+                    <p><code>Set-Service -StartupType</code> принимает Automatic, Manual или Disabled. Остановка службы, от которой зависят другие, без подготовки не проходит. <code>Suspend-Service</code> работает только у служб с поддержкой паузы, у Spooler её обычно нет.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Запуск службы
-                        Start-Service -Name "Spooler"
-                        
-                        # Остановка службы
-                        Stop-Service -Name "Spooler"
-                        
-                        # Перезапуск службы
-                        Restart-Service -Name "Spooler"
-                        
-                        # Приостановка службы
-                        Suspend-Service -Name "Spooler"
+                        <pre><code class="powershell">Restart-Service -Name Spooler
+Get-Service -Name Spooler | Select-Object Name, Status</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> после перезапуска <code>Status</code> должен быть Running. Если консоль ничего не пишет на первой строке, это нормально: <code>Restart-Service</code> молчит при успехе.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Cannot stop service 'Диспетчер печати (Spooler)' because it has dependent services. It can only be stopped if the Force flag is set.</code> Сначала остановите зависимые службы или не останавливайте Spooler в рабочей смене. Без прав администратора будет <code>Cannot open Spooler service on computer '.'</code>.
                     </div>
 
-                    <h3>Настройка служб</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Изменение типа запуска службы
-Set-Service -Name "Spooler" -StartupType Automatic
-Set-Service -Name "Spooler" -StartupType Manual
-Set-Service -Name "Spooler" -StartupType Disabled
-                        
-                        # Просмотр настроек службы
-Get-Service -Name "Spooler" | Select-Object Name, Status, StartType
-                    </div>
-
-                    <h3>Фильтрация служб</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Поиск служб по имени
-Get-Service -Name "*spool*"
-                        
-                        # Фильтрация по статусу
-Get-Service | Where-Object {$_.Status -eq "Running" -and $_.StartType -eq "Automatic"}
-                        
-                        # Сортировка служб
-Get-Service | Sort-Object Status, Name
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Откройте PowerShell от имени администратора, выполните две команды выше и запишите Status.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>Status — Running. Имя в выводе — Spooler. Если появилась ошибка про dependent services, службу не трогайте флагом <code>-Force</code>: посмотрите зависимости командой из следующего раздела.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -270,33 +244,31 @@ Get-Service | Sort-Object Status, Name
             <section id="troubleshooting" class="topic-section">
                 <h2>5.3 Диагностика служб</h2>
                 <div class="lesson-content">
-                    <p>Диагностика проблем со службами включает анализ журналов событий, проверку зависимостей и мониторинг производительности.</p>
-                    
-                    <h3>Анализ зависимостей</h3>
+                    <p>Служба не стартует по двум частым причинам: не запущена служба, от которой она зависит, или процесс сам упал. Зависимости показывает <code>-RequiredServices</code>. Падение без спроса Windows пишет в журнал System событием 7034.</p>
+                    <p><code>-DependentServices</code> — это наоборот: кто зависит от данной службы. Их надо остановить раньше, если вы останавливаете родителя.</p>
+
+                    <h3>Команда</h3>
                     <div class="code-example">
-                        <pre><code class="bash"># Просмотр зависимостей службы
-Get-Service -Name "Spooler" -DependentServices
-                        
-                        # Просмотр служб, от которых зависит данная служба
-Get-Service -Name "Spooler" -RequiredServices
+                        <pre><code class="powershell">Get-Service -Name Spooler -RequiredServices | Select-Object Name, Status</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> у каждой строки <code>Status</code>. Для печати служба RPCSS должна быть Running. Если нужная служба Stopped, Spooler не поднимется.</p>
+                    <p>События внезапной остановки, если они были:</p>
+                    <div class="code-example">
+                        <pre><code class="powershell">Get-WinEvent -FilterHashtable @{LogName='System'; Id=7034} -MaxEvents 5 | Select-Object TimeCreated, Id, Message</code></pre>
+                    </div>
+                    <p>В <code>Message</code> ищите имя службы. <code>TimeCreated</code> — когда это случилось.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Get-WinEvent : No events were found that match the specified selection criteria.</code> Событий 7034 нет. Это не поломка команды: службы в последнее время не падали. Если при старте видите <code>Cannot start service Spooler on computer '.'</code>, сначала проверьте Status у RequiredServices.
                     </div>
 
-                    <h3>Просмотр журналов событий</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр событий службы
-Get-WinEvent -FilterHashtable @{LogName='System'; ID=7034} | Where-Object {$_.Message -like "*Spooler*"}
-                        
-                        # Просмотр ошибок служб
-Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} | Where-Object {$_.Message -like "*service*"}
-                    </div>
-
-                    <h3>Мониторинг производительности</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр процессов службы
-Get-Process | Where-Object {$_.ProcessName -like "*spool*"}
-                        
-                        # Мониторинг использования ресурсов
-Get-Counter "\Process(spoolsv)\% Processor Time"
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выведите RequiredServices для Spooler. Запишите имя любой службы из списка и её Status.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>В списке есть RPCSS со Status Running. Если какая-то строка Stopped, Spooler может не запуститься, пока не запущена она. Пустой ответ <code>Get-WinEvent</code> по Id 7034 значит, что внезапных остановок в журнале нет.</p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -305,48 +277,38 @@ Get-Counter "\Process(spoolsv)\% Processor Time"
             <section id="custom-services" class="topic-section">
                 <h2>5.4 Создание пользовательских служб</h2>
                 <div class="lesson-content">
-                    <p>Создание собственных служб позволяет автоматизировать выполнение задач в фоновом режиме.</p>
-                    
-                    <h3>Создание службы через sc.exe</h3>
+                    <p>Служба — это exe-файл, который умеет отвечать диспетчеру служб: старт, стоп, опрос состояния. Обычный скрипт <code>.ps1</code> так не умеет. Его можно повесить на планировщик (урок 8), а в список служб кладут готовую программу службы.</p>
+                    <p>В PowerShell слово <code>sc</code> — это псевдоним <code>Set-Content</code>, а не программа служб. Пишите <code>sc.exe</code>. После знака <code>=</code> у <code>sc.exe</code> обязателен пробел: <code>binPath= "C:\путь\файл.exe"</code>.</p>
+
+                    <h3>Команда</h3>
+                    <p>Сначала посмотрите уже существующую службу. Создание ниже — образец, его запускают только когда файл службы реально лежит по пути.</p>
                     <div class="code-example">
-                        <pre><code class="bash"># Создание службы
-                        sc create "MyService" binPath= "C:\MyApp\MyService.exe" start= auto
-                        
-                        # Удаление службы
-                        sc delete "MyService"
-                        
-                        # Просмотр службы
-                        sc query "MyService"
+                        <pre><code class="dos">sc.exe query Spooler</code></pre>
+                    </div>
+                    <p><strong>Что смотреть в выводе:</strong> строку <code>STATE</code>. Число 4 и слово RUNNING значит, что служба работает. <code>START_TYPE</code> — AUTO_START, DEMAND_START или DISABLED.</p>
+                    <div class="code-example">
+                        <pre><code class="powershell">New-Service -Name MyService -BinaryPathName 'C:\Tools\MyService.exe' -StartupType Manual -DisplayName 'My Service'</code></pre>
+                    </div>
+                    <p>Удаление остановленной службы: <code>sc.exe delete MyService</code>. Командлет <code>Remove-Service</code> есть в PowerShell 6 и новее, в Windows PowerShell 5.1 его нет.</p>
+
+                    <div class="warn">
+                        <strong>Ошибка:</strong> <code>Set-Content : A positional parameter cannot be found that accepts argument 'query'.</code> Вы написали <code>sc query</code> в PowerShell, и сработал псевдоним Set-Content. Повторите как <code>sc.exe query Spooler</code>. Если в службу прописали <code>powershell.exe -File script.ps1</code>, при старте будет ошибка 1053: <code>The service did not respond to the start or control request in a timely fashion</code>.
                     </div>
 
-                    <h3>Создание службы через PowerShell</h3>
-                    <div class="code-example">
-                        <h4>Пример создания службы</h4>
-                        <div class="code-example">
-                        <pre><code class="bash">
-# Создание службы
-New-Service -Name "MyPowerShellService" -BinaryPathName "powershell.exe -File C:\Scripts\MyService.ps1" -StartupType Automatic -DisplayName "My PowerShell Service"
-
-# Удаление службы
-Remove-Service -Name "MyPowerShellService"
-                        </div>
-                    </div>
-
-                    <h3>Управление службами через WMI</h3>
-                    <div class="code-example">
-                        <pre><code class="bash"># Просмотр служб через WMI
-Get-WmiObject -Class Win32_Service | Where-Object {$_.Name -like "*spool*"}
-                        
-                        # Запуск службы через WMI
-                        $service = Get-WmiObject -Class Win32_Service -Filter "Name='Spooler'"
-                        $service.StartService()
+                    <div class="exercise">
+                        <h4>Задание</h4>
+                        <p>Выполните <code>sc.exe query Spooler</code>. Запишите STATE. Затем в той же консоли PowerShell выполните <code>sc query Spooler</code> без <code>.exe</code> и запишите первую строку ошибки.</p>
+                        <details>
+                            <summary>Ответ</summary>
+                            <p>STATE — 4 RUNNING, если печать запущена. Вторая команда падает как Set-Content и сообщает, что не найден позиционный параметр для аргумента query. Службу при этом вы не создавали и не удаляли.</p>
+                        </details>
                     </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>
         // Инициализация подсветки синтаксиса

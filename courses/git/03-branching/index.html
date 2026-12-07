@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -14,7 +14,7 @@
     <meta property="og:site_name" content="SKL Academy">
     <title>Курс Git — Модуль 3: Ветвление | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/git/03-branching/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -314,19 +314,95 @@ git switch main</code></pre>
             </section>
             <section id="upstream" class="topic-section">
                 <h2>3.7 Upstream и tracking</h2>
-                <p>Ветка может отслеживать <em>upstream</em> (обычно удалённую ветку). Это включает краткие команды (<code>git pull</code>, <code>git push</code>) и влияет на стратегии слияния/ребейза по умолчанию.</p>
+                <p>Upstream — это «парная» ветка, с которой ваша локальная сравнивает себя. Обычно это удалённая ветка того же смысла: локальная <code>feature/login</code> следит за <code>origin/feature/login</code>. Пока связь не задана, <code>git push</code> и <code>git pull</code> без аргументов не знают, куда ходить, и Git просит указать remote и имя.</p>
+                <p>Связь появляется при первом <code>git push -u origin feature/login</code> (флаг <code>-u</code> как раз записывает upstream) или при <code>git switch</code> на ветку, которая уже есть на сервере. После этого короткий <code>git status</code> пишет, на сколько коммитов вы впереди или позади.</p>
+                <div class="code-example">
+<pre><code class="bash">git status -sb
+# ## feature/login...origin/feature/login [ahead 1]
+
+git push -u origin feature/login
+# branch 'feature/login' set up to track 'origin/feature/login'.
+
+git rev-parse --abbrev-ref --symbolic-full-name @{u}
+# origin/feature/login
+</code></pre>
+                </div>
+                <p><code>[ahead 1]</code> значит: один ваш коммит ещё не отправлен. Это не ошибка, а напоминание сделать <code>git push</code>. Стратегия <code>pull</code> (merge или rebase) применяется именно к этой паре веток.</p>
+                <div class="exercise">
+                    <h4>Задание: увидеть upstream</h4>
+                    <ol>
+                        <li>В репозитории с remote создайте ветку и отправьте её с <code>-u</code>.</li>
+                        <li>Выполните <code>git status -sb</code> и <code>git rev-parse --abbrev-ref --symbolic-full-name @{u}</code>.</li>
+                        <li>Убедитесь, что вторая команда печатает <code>origin/</code> и имя вашей ветки, а статус не просит указать, куда пушить.</li>
+                    </ol>
+                </div>
             </section>
             <section id="remote-tracking" class="topic-section">
                 <h2>3.8 Remote‑tracking ветки</h2>
-                <p>Это локальные ссылки вида <code>origin/main</code>, отражающие состояние удалённых веток. Они обновляются при <code>git fetch</code>, но не меняют вашу рабочую директорию.</p>
+                <p><code>origin/main</code> — не папка на сервере и не ваша рабочая копия. Это локальная закладка: «какой коммит мы видели на <code>origin</code> в ветке <code>main</code> во время последнего <code>git fetch</code>». Закладка лежит у вас в <code>.git</code> и обновляется только fetch или pull. Редактор и <code>git status</code> про файлы её не двигают.</p>
+                <p>Пока вы не переключитесь или не сольёте, ваши файлы остаются как были. Поэтому безопасно сначала скачать, потом смотреть чужие коммиты.</p>
+                <div class="code-example">
+<pre><code class="bash">git fetch origin
+# From github.com:user/repo
+#    a1b2c3d..e4f5a6b  main       -&gt; origin/main
+
+git log --oneline main..origin/main
+# e4f5a6b fix: поправить заголовок
+</code></pre>
+                </div>
+                <p>Диапазон <code>main..origin/main</code> — коммиты, которые есть на закладке, но ещё нет в вашей <code>main</code>. Пустой вывод значит, что вы не отстаёте. Переключение на саму <code>origin/main</code> даёт detached HEAD: это указатель на чужой снимок, а не ваша ветка. Для работы создайте локальную ветку от него.</p>
+                <div class="exercise">
+                    <h4>Задание: закладка не трогает файлы</h4>
+                    <ol>
+                        <li>Запомните первую строку <code>README</code> и выполните <code>git fetch</code>.</li>
+                        <li>Сравните <code>git log --oneline -1 main</code> и <code>git log --oneline -1 origin/main</code>.</li>
+                        <li>Откройте файл ещё раз: если вы не делали merge и switch, текст тот же, даже когда закладка уехала вперёд.</li>
+                    </ol>
+                </div>
             </section>
             <section id="refs-symrefs" class="topic-section">
                 <h2>3.9 Refs и символьные ссылки</h2>
-                <p>Ветки/теги — имена ссылок (refs) в <code>.git/refs</code>. <code>HEAD</code> — <em>symref</em>, указывающий на текущую ветку. Понимание структуры refs помогает лучше разбираться во внутренних механизмах Git.</p>
+                <p>Ref — имя, за которым записан хеш коммита. Ветки лежат в <code>refs/heads/</code>, теги — в <code>refs/tags/</code>, закладки сервера — в <code>refs/remotes/origin/</code>. Имя <code>main</code> в командах — короткая форма <code>refs/heads/main</code>.</p>
+                <p><code>HEAD</code> обычно не хранит хеш напрямую. Это символическая ссылка (symref): текстовая строка «я смотрю на такую-то ветку». Пока HEAD — symref, новый коммит двигает ветку, а HEAD продолжает на неё указывать. В detached HEAD там лежит сам хеш, поэтому новый коммит не двигает ни одну ветку и его легко потерять.</p>
+                <div class="code-example">
+<pre><code class="bash">git symbolic-ref HEAD
+# refs/heads/main
+
+git show-ref --heads
+# f7caf65583bc251fb2ae809d1fea73af34dbaecd refs/heads/main
+</code></pre>
+                </div>
+                <p>После <code>git switch feature/login</code> первая команда печатает <code>refs/heads/feature/login</code>. Хеш во второй команде совпадает с тем, что показывает <code>git log -1</code> для этой ветки.</p>
+                <div class="exercise">
+                    <h4>Задание: куда смотрит HEAD</h4>
+                    <ol>
+                        <li>На обычной ветке выполните <code>git symbolic-ref HEAD</code>.</li>
+                        <li>Переключитесь на другую локальную ветку и повторите команду.</li>
+                        <li>Сверьте: текст после <code>refs/heads/</code> — имя ветки из <code>git status</code>, а не хеш.</li>
+                    </ol>
+                </div>
             </section>
             <section id="naming" class="topic-section">
                 <h2>3.10 Именование веток и политика</h2>
-                <p>Используйте префиксы (<code>feature/</code>, <code>fix/</code>, <code>docs/</code>) и осмысленные имена. Избегайте двусмысленных названий. Учитывайте требования CI и защиту веток в вашем проекте.</p>
+                <p>Имя ветки — единственное, что коллега видит в списке, пока не откроет коммиты. Префикс говорит о намерениях: <code>feature/</code> — новая возможность, <code>fix/</code> — исправление, <code>docs/</code> — только документация, <code>hotfix/</code> — срочная правка поверх выпущенной версии. Дальше коротко, о чём ветка: <code>feature/login-form</code>, а не <code>test2</code> и не <code>anna</code>.</p>
+                <p>Пробелы и кириллица в имени ломают часть скриптов и ссылок. Слеш Git понимает как часть имени, отдельных папок на диске он не создаёт. В защищённых проектах <code>main</code> не принимают прямым push: CI ждёт ветку с префиксом и pull request. Имя, которое не подходит под правило, просто не сольют, даже если код хороший.</p>
+                <div class="code-example">
+<pre><code class="bash">git switch -c feature/login-form
+# Switched to a new branch 'feature/login-form'
+
+git branch
+#   main
+# * feature/login-form
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: имя с префиксом</h4>
+                    <ol>
+                        <li>Создайте ветку <code>feature/</code> и тема из двух-трёх слов через дефис.</li>
+                        <li>Выполните <code>git branch</code> и найдите звёздочку напротив нового имени.</li>
+                        <li>Вернитесь на <code>main</code> командой <code>git switch main</code> и убедитесь, что звёздочка переехала, а новая ветка в списке осталась.</li>
+                    </ol>
+                </div>
             </section>
         </main>
     </div>
@@ -376,6 +452,6 @@ git switch main</code></pre>
         </div>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Модуль 3: JavaScript — интерактивность и логика.">
     <title>Веб‑разработка — Модуль 3: JavaScript — Интерактивность | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/03-javascript-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -599,6 +599,17 @@ const count = ref(0);
                     <li><strong>Тесты:</strong> пирамида тестирования: unit &gt; integration &gt; e2e, покрытия критических путей.</li>
                     <li><strong>Мониторинг:</strong> логирование ошибок (Sentry), метрики Web Vitals, профилирование.</li>
                 </ul>
+                <p>Пункт про улучшение без скрипта легко остаётся лозунгом. Ссылка с обычным <code>href</code> открывает страницу и при выключенном JavaScript. Скрипт только перехватывает клик, если он вообще загрузился.</p>
+                <div class="code-example">
+<pre><code class="language-xml">&lt;a id="more" href="/projects"&gt;Проекты&lt;/a&gt;
+&lt;script&gt;
+  document.getElementById("more").addEventListener("click", (event) => {
+    if (!window.matchMedia("(min-width: 800px)").matches) return;
+    event.preventDefault();
+    document.getElementById("preview").hidden = false;
+  });
+&lt;/script&gt;</code></pre>
+                </div>
             </section>
 
             <!-- Итоговый проект -->
@@ -659,6 +670,6 @@ const count = ref(0);
         </div>
     </div>
     
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

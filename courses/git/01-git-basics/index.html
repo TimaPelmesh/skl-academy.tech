@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
     <meta name="twitter:description" content="Первые шаги в Git: init, status, diff, add, commit, log.">
     <title>Курс Git — Модуль 1: Философия и основы Git | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/git/01-git-basics/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 
@@ -371,106 +371,251 @@
             <!-- 1.4 -->
             <section id="file-states" class="topic-section">
                 <h2>1.4 Три состояния файла</h2>
+                <p>Один и тот же файл Git держит в трёх местах, и путаница почти всегда из того, что вы смотрите не туда.</p>
                 <ul>
-                    <li><strong>modified</strong> — изменён в рабочей директории</li>
-                    <li><strong>staged</strong> — добавлен в индекс (staging)</li>
-                    <li><strong>committed</strong> — сохранён в истории (в базе Git)</li>
+                    <li><strong>modified</strong> — файл в рабочей папке отличается от последнего снимка. Редактор уже сохранил текст, Git историю ещё не трогал.</li>
+                    <li><strong>staged</strong> — выбранная версия лежит в индексе. Именно она войдёт в следующий коммит, даже если вы продолжите печатать в файле.</li>
+                    <li><strong>committed</strong> — снимок записан в <code>.git</code>. <code>git status</code> про этот файл молчит, пока вы снова его не измените.</li>
                 </ul>
-                <div class="practice-tips">
-                    <h4>Советы</h4>
-                    <ul>
-                        <li>Используйте <code>git add -p</code>, чтобы собирать «чистые» коммиты по смыслу</li>
-                        <li>Хорошие сообщения повышают качество ревью и ускоряют поиск ошибок</li>
-                    </ul>
-                </div>
-                <p>Индекс — это сознательный отбор изменений в будущий коммит. Разделяйте независимые правки по разным коммитам: история станет понятнее, а откаты — безопаснее.</p>
+                <p>Пример. В <code>README.md</code> было слово <code>Hello</code>, вы дописали <code>World</code> и сохранили файл. Это <em>modified</em>. После <code>git add README.md</code> та же правка становится <em>staged</em>. После <code>git commit</code> она <em>committed</em>, а рабочая папка снова «чистая».</p>
+                <p>Пока нет ни одного коммита, добавляйте файл целиком: <code>git add README.md</code> или <code>git add .</code>. Выбор кусков файла (<code>git add -p</code>) — приём из следующего модуля, когда история уже есть и нужно отделить одну мысль от другой. На пустом репозитории он только мешает.</p>
+                <p>Сообщение коммита пишите так, чтобы через месяц было ясно, зачем снимок сделан. Diff и так покажет, какие строки изменились.</p>
             </section>
 
             <!-- 1.5 -->
             <section id="git-architecture" class="topic-section">
                 <h2>1.5 Базовая архитектура Git</h2>
-                <p>Поток данных: <strong>Working Directory</strong> → <strong>Index (Staging)</strong> → <strong>Git Database (.git)</strong>.</p>
+                <p>Поток данных: <strong>рабочая папка</strong> → <strong>индекс</strong> → <strong>база <code>.git</code></strong>. Команды не «сохраняют проект» целиком: каждая двигает данные только между этими тремя местами.</p>
                 <ul>
-                    <li><strong>Working Directory</strong> — редактируете файлы</li>
-                    <li><strong>Index</strong> — собираете будущий коммит</li>
-                    <li><strong>.git</strong> — база объектов истории (коммиты, деревья, блобы)</li>
+                    <li><strong>Рабочая папка</strong> — обычные файлы, которые открывает редактор. <code>git diff</code> сравнивает их с индексом.</li>
+                    <li><strong>Индекс</strong> — черновик следующего коммита. <code>git add</code> копирует туда текущее содержимое файла. <code>git diff --cached</code> показывает, что уже отобрано.</li>
+                    <li><strong><code>.git</code></strong> — база объектов и указатель текущей ветки. <code>git commit</code> превращает индекс в снимок и сдвигает ветку на него.</li>
                 </ul>
-                <p>Эти три «слоя» образуют основу всех операций. Команды Git, по сути, двигают данные между рабочей директорией, индексом и базой объектов, меняя лишь то, что вы явно указали.</p>
+                <p>Пример. Вы поправили <code>README.md</code>, но сделали <code>git add</code> до второй правки. В индексе останется первая версия, в папке — вторая. Коммит заберёт первую. Поэтому перед <code>git commit</code> смотрите <code>git status</code> и <code>git diff --cached</code>, а не только файл в редакторе.</p>
             </section>
 
             <!-- 1.6 -->
             <section id="first-steps" class="topic-section">
-                <h2>1.6 Практика: первые шаги</h2>
+                <h2>1.6 Лаборатория: что печатает каждая команда</h2>
+                <p>Ниже один прогон на пустой папке. Хеш, дата и путь у вас будут другими. Смысл строк — тот же. Команды <code>git config</code> и <code>git add</code> при успехе <strong>ничего не печатают</strong>: молчание здесь значит «записано».</p>
+                <p>На Windows удобнее Git Bash из установщика: перенаправление <code>&gt;</code> в PowerShell может записать файл в UTF-16, и diff станет нечитаемым. В Git Bash пример ниже совпадает с выводом.</p>
+
+                <h3>Установка</h3>
+                <p>Скачайте установщик с <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">git-scm.com/download/win</a>. На macOS — <code>brew install git</code>, в Debian и Ubuntu — <code>sudo apt install git</code>. Проверка:</p>
                 <div class="code-example">
-<pre><code class="bash"># Установка и конфигурация
-# Windows: https://git-scm.com/download/win, macOS: brew install git, Linux: apt/yum/pacman
-
-git --version
-
-git config --global user.name "Ваше Имя"
-git config --global user.email "you@example.com"
-# Опционально задайте ветку по умолчанию
-git config --global init.defaultBranch main
-
-# Создание репозитория и базовые команды
-mkdir my-project && cd my-project
-git init
-
-echo "Hello" &gt; README.md
-
-git status           # состояние
-
-git diff             # изменения в рабочих файлах (до add)
-
-git add README.md    # добавить файл в staging
-# или добавить все изменения:
-# git add .
-
-git commit -m "feat: add README"
-
-git log --oneline --graph --decorate
+<pre><code class="bash">git --version
+# git version 2.56.0.windows.4
 </code></pre>
                 </div>
+                <p>Номер версии будет вашим. Если оболочка пишет <code>command not found</code> или «не является внутренней командой», установщик не попал в <code>PATH</code>: откройте новое окно терминала или переустановите Git с флажком добавления в PATH.</p>
+
+                <h3>Имя и почта</h3>
+                <p><code>user.name</code> и <code>user.email</code> попадают в каждый коммит как автор. Это подпись в истории, не логин от GitHub. <code>--global</code> пишет настройку в <code>~/.gitconfig</code> для всех ваших репозиториев.</p>
+                <div class="code-example">
+<pre><code class="bash">git config --global user.name "Анна Смирнова"
+git config --global user.email "anna@example.com"
+git config --global init.defaultBranch main
+
+git config --global --get user.name
+# Анна Смирнова
+
+git config --global --get user.email
+# anna@example.com
+
+git config --global --get init.defaultBranch
+# main
+</code></pre>
+                </div>
+                <p>Без <code>init.defaultBranch</code> Git 2.x создаёт ветку <code>master</code> и на <code>git init</code> печатает длинную подсказку, что в Git 3.0 ветка по умолчанию станет <code>main</code>. После настройки подсказка исчезает, первая ветка сразу называется <code>main</code>.</p>
+
+                <h3>git init</h3>
+                <div class="code-example">
+<pre><code class="bash">mkdir my-project
+cd my-project
+git init
+# Initialized empty Git repository in C:/Users/anna/my-project/.git/
+</code></pre>
+                </div>
+                <p>Появилась скрытая папка <code>.git</code>. Рабочих файлов ещё нет, коммитов тоже.</p>
+
+                <h3>git status на пустом репозитории</h3>
+                <div class="code-example">
+<pre><code class="bash">git status
+# On branch main
+#
+# No commits yet
+#
+# nothing to commit (create/copy files and use "git add" to track)
+</code></pre>
+                </div>
+
+                <h3>Первый файл, status и diff до add</h3>
+                <div class="code-example">
+<pre><code class="bash">echo Hello &gt; README.md
+
+git status
+# On branch main
+#
+# No commits yet
+#
+# Untracked files:
+#   (use "git add &lt;file&gt;..." to include in what will be committed)
+#         README.md
+#
+# nothing added to commit but untracked files present (use "git add" to track)
+
+git diff
+</code></pre>
+                </div>
+                <p><code>git diff</code> в этот момент <strong>печатает пустоту</strong>. Неотслеживаемый файл он не сравнивает: сравнивать не с чем, файла ещё нет в индексе. Это не ошибка.</p>
+
+                <h3>git add и что после него показывают status и diff</h3>
+                <div class="code-example">
+<pre><code class="bash">git add README.md
+# команда молчит
+
+git status
+# On branch main
+#
+# No commits yet
+#
+# Changes to be committed:
+#   (use "git rm --cached &lt;file&gt;..." to unstage)
+#         new file:   README.md
+
+git diff
+# снова пусто: правка уже в индексе, а diff без флагов смотрит рабочую папку против индекса
+
+git diff --cached
+# diff --git a/README.md b/README.md
+# new file mode 100644
+# index 0000000..e965047
+# --- /dev/null
+# +++ b/README.md
+# @@ -0,0 +1 @@
+# +Hello
+</code></pre>
+                </div>
+                <p>Строка <code>+Hello</code> — то, что попадёт в коммит. <code>/dev/null</code> значит «файла в прошлом снимке не было».</p>
+
+                <h3>git commit</h3>
+                <div class="code-example">
+<pre><code class="bash">git commit -m "feat: add README"
+# [main (root-commit) f7caf65] feat: add README
+#  1 file changed, 1 insertion(+)
+#  create mode 100644 README.md
+</code></pre>
+                </div>
+                <p><code>root-commit</code> — у снимка нет родителя, это первый коммит. Короткий хеш <code>f7caf65</code> — адрес объекта. У вас будут другие семь символов.</p>
+
+                <h3>git status после коммита и git log</h3>
+                <div class="code-example">
+<pre><code class="bash">git status
+# On branch main
+# nothing to commit, working tree clean
+
+git log
+# commit f7caf65583bc251fb2ae809d1fea73af34dbaecd
+# Author: Анна Смирнова &lt;anna@example.com&gt;
+# Date:   Mon Dec 7 14:30:29 2026 +0300
+#
+#     feat: add README
+
+git log --oneline --graph --decorate
+# * f7caf65 (HEAD -&gt; main) feat: add README
+</code></pre>
+                </div>
+                <p><code>HEAD -&gt; main</code> значит: вы стоите на ветке <code>main</code>, а она указывает на этот коммит. Автор берётся из <code>user.name</code> и <code>user.email</code>. Если вместо вашего имени чужое — конфиг записан не в ту учётную запись или команда <code>git config</code> шла без <code>--global</code> в другом репозитории.</p>
+
+                <h3>git diff, когда файл уже в истории</h3>
+                <p>Допишите в <code>README.md</code> вторую строку <code>World</code> и не делайте <code>add</code>.</p>
+                <div class="code-example">
+<pre><code class="bash">git diff
+# diff --git a/README.md b/README.md
+# index e965047..f9264f7 100644
+# --- a/README.md
+# +++ b/README.md
+# @@ -1 +1,2 @@
+#  Hello
+# +World
+
+git status
+# On branch main
+# Changes not staged for commit:
+#   (use "git add &lt;file&gt;..." to update what will be committed)
+#         modified:   README.md
+#
+# no changes added to commit
+</code></pre>
+                </div>
+                <p>Пробел перед <code>Hello</code> в diff — строка без изменения. Плюс перед <code>World</code> — добавленная строка. Пока нет <code>git add</code>, <code>git diff --cached</code> пустой, а <code>git commit</code> откажется: индексу нечего записывать.</p>
+
+                <div class="exercise">
+                    <h4>Задание: репозиторий и сверка git log</h4>
+                    <ol>
+                        <li>В пустой папке выполните <code>git init</code> после <code>user.name</code>, <code>user.email</code> и <code>init.defaultBranch main</code>.</li>
+                        <li>Создайте <code>README.md</code> с одной строкой, посмотрите пустой <code>git diff</code>, затем <code>git add</code> и <code>git diff --cached</code>.</li>
+                        <li>Сделайте коммит <code>feat: add README</code>.</li>
+                        <li>Сверьте <code>git log</code> с примером выше: одна запись, ваше имя и почта, сообщение коммита, пометка <code>(root-commit)</code>.</li>
+                        <li>Сверьте <code>git log --oneline --graph --decorate</code>: одна звезда, <code>HEAD -&gt; main</code> и тот же короткий хеш, что в первой строке полного лога.</li>
+                    </ol>
+                </div>
+
                 <div class="resources-section">
                     <h4>Полезные настройки</h4>
                     <ul>
-                        <li><code>git config --global core.autocrlf true</code> (Windows) — управление переводами строк</li>
-                        <li><code>git config --global pull.rebase false|true</code> — стратегия pull</li>
-                        <li><code>git config --global init.defaultBranch main</code> — название основной ветки</li>
+                        <li><code>git config --global core.autocrlf true</code> на Windows — Git хранит переводы строк как LF, а в рабочей папке отдаёт CRLF.</li>
+                        <li><code>git config --global pull.rebase false</code> — <code>git pull</code> сливает, а не перебазирует. Пока вы не дошли до rebase, так спокойнее.</li>
                     </ul>
                 </div>
-                <p>На старте уделите время настройке: имя/почта, стратегия <code>pull</code>, правила перевода строк. Это избавит от множества мелких проблем и приведёт к предсказуемому поведению на всех машинах.</p>
             </section>
             <!-- 1.7 -->
             <section id="object-model" class="topic-section">
                 <h2>1.7 Объектная модель Git: blob, tree, commit, tag</h2>
-                <p>Git хранит данные как <strong>контент‑адресуемые объекты</strong> в каталоге <code>.git/objects</code>. Базовые типы: <em>blob</em> (содержимое файла), <em>tree</em> (каталог: имена, режимы, ссылки на объекты), <em>commit</em> (метаданные + ссылка на корневое дерево и родителей), <em>tag</em> (подписанная ссылка на объект).</p>
-                <p>Коммит указывает на дерево и на родителя(ей), формируя <strong>DAG</strong> (ориентированный ациклический граф) истории. Идентификаторы — хеши от содержимого и заголовка объекта.</p>
-                <p>Контент‑адресуемость означает, что объект определяется своим содержимым. Если содержимое совпадает — хеш совпадает, а значит, объекты переиспользуются. Это делает Git экономным и надёжным.</p>
+                <p>История — не папка с копиями проекта «на каждый день». Git кладёт в <code>.git/objects</code> четыре вида объектов. Адрес объекта — хеш его содержимого: одно и то же содержимое всегда даёт один и тот же адрес, поэтому одинаковые файлы не хранятся дважды.</p>
+                <ul>
+                    <li><strong>Blob</strong> — байты одного файла, без имени. Имя живёт уровнем выше. <code>README.md</code> со строкой <code>Hello</code> — это один blob.</li>
+                    <li><strong>Tree</strong> — снимок каталога: имя, режим (<code>100644</code> для обычного файла) и адрес blob или другого tree. Папка <code>src</code> — отдельное дерево внутри корневого.</li>
+                    <li><strong>Commit</strong> — кто, когда, сообщение, адрес корневого tree и адрес родителя. Первый коммит родителя не имеет. Слияние указывает на двух родителей. Так получается граф без циклов: каждый снимок смотрит только назад.</li>
+                    <li><strong>Tag</strong> — отдельный объект с именем вроде <code>v1.0</code> и адресом коммита, иногда с подписью. Лёгкая метка — просто имя в <code>.git/refs/tags</code>, без такого объекта. Теги разбираются в модуле про командную работу.</li>
+                </ul>
+                <p>Пример одного коммита из лаборатории, если читать его «как карточку», а не как набор команд внутреннего устройства:</p>
+                <div class="code-example">
+<pre><code class="bash"># tree   &lt;адрес корневого каталога, внутри — blob README.md&gt;
+# author Анна Смирнова &lt;anna@example.com&gt;
+# сообщение: feat: add README
+# родителя нет — это root-commit
+</code></pre>
+                </div>
+                <p>Ветка <code>main</code> — не копия файлов, а имя, которое хранит адрес последнего коммита. Новый коммит создаёт новый объект и передвигает имя. Старые коммиты остаются на месте, пока на них можно дойти по цепочке родителей.</p>
             </section>
             <!-- 1.8 -->
             <section id="hashing" class="topic-section">
                 <h2>1.8 Хеширование: от SHA‑1 к SHA‑256</h2>
-                <p>Изначально Git использует SHA‑1 для адресации объектов. Из‑за уязвимостей введён режим <strong>SHA‑256</strong>. Переход требует согласованности на уровне репозитория и инструментов. Основная идея неизменна: хеш = адрес объекта, что гарантирует целостность.</p>
-                <p>Для большинства повседневных сценариев выбор алгоритма прозрачен. Важно понимать сам принцип: неизменяемое содержимое → стабильный идентификатор → проверяемая целостность по всей истории.</p>
+                <p>Адрес, который вы видите в <code>git log</code>, — это хеш объекта коммита. В обычном репозитории алгоритм SHA‑1: полная запись — 40 шестнадцатеричных знаков, в <code>--oneline</code> Git показывает короткий префикс, пока он один отличает коммит от остальных.</p>
+                <p>Хеш считается от содержимого, а не от имени файла. Поменяли байт в <code>README.md</code> — у blob другой адрес, у tree другой, у нового коммита другой. Старый коммит по-прежнему указывает на старый blob. Поэтому «переписать прошлый файл незаметно» нельзя: адрес перестанет сходиться с содержимым.</p>
+                <p>SHA‑1 со временем признали криптографически слабым, и Git умеет заводить репозиторий на SHA‑256 (<code>git init --object-format=sha256</code>). Это свойство всего репозитория, его не переключают одной настройкой в середине истории: хеши в логе, тегах и у коллег должны совпадать. Для учёбы и почти для всей сегодняшней работы вы остаётесь на SHA‑1 и видите те же 40 знаков. Меняется длина адреса, не идея: содержимое само является своим именем.</p>
             </section>
             <!-- 1.9 -->
             <section id="porcelain-vs-plumbing" class="topic-section">
                 <h2>1.9 Porcelain vs Plumbing</h2>
-                <p><em>Porcelain</em> — «пользовательские» команды (<code>git switch</code>, <code>git commit</code>). <em>Plumbing</em> — низкоуровневые команды (<code>git hash-object</code>, <code>git cat-file</code>), раскрывающие внутренности. Понимание plumbing помогает глубже разбираться в поведении Git.</p>
-                <p>Иногда, столкнувшись с нетривиальной ситуацией, полезно «нырнуть» на уровень plumbing, чтобы увидеть, какие объекты и ссылки действительно создаются и куда они указывают.</p>
+                <p><em>Porcelain</em> — команды, которыми пользуются люди: <code>git status</code>, <code>git add</code>, <code>git commit</code>, <code>git switch</code>, <code>git log</code>. Они сами решают, какой файл индекса открыть, куда сдвинуть ветку, и печатают текст вроде <code>nothing to commit, working tree clean</code>.</p>
+                <p><em>Plumbing</em> — команды, из которых собран этот фарфор: записать объект, прочитать объект по хешу, сдвинуть ссылку. Ими пользуются скрипты и редкая отладка. В этом модуле они не нужны. Достаточно знать, что «красивый» вывод <code>git status</code> — надстройка над теми же blob, tree и commit.</p>
+                <p>Если когда-нибудь статус и лог расходятся с тем, что вы ожидаете, полезный фарфор такой: <code>git status</code>, <code>git diff</code>, <code>git diff --cached</code>, <code>git log --oneline --graph --decorate</code>. Этого хватает, чтобы увидеть рабочую папку, индекс и граф, не разбирая каталог <code>.git/objects</code> руками.</p>
             </section>
             <!-- 1.10 -->
             <section id="index-deep-dive" class="topic-section">
                 <h2>1.10 Индекс (staging) в деталях</h2>
-                <p>Индекс — это «макет» следующего коммита. Он хранит тройки (путь, режим, хеш объекта). Частичные добавления (<code>add -p</code>) формируют осмысленные коммиты. Конфликты представляются несколькими записями на один путь (stage 1/2/3).</p>
-                <p>Мыслите индексом как «списком намерений»: вы явно решаете, что войдёт в снимок. Это дисциплинирует и помогает строить линейную, понятную историю.</p>
+                <p>Индекс — бинарный черновик следующего коммита, файл <code>.git/index</code>. Для каждого пути он помнит тройку: имя, режим, хеш blob. <code>git add README.md</code> считает blob по текущим байтам файла и записывает тройку. <code>git commit</code> собирает из этих троек tree и больше в индекс не заглядывает в редактор.</p>
+                <p>Поэтому статус делит правки на два списка. <code>Changes to be committed</code> — то, что уже в тройках индекса. <code>Changes not staged</code> — рабочий файл уехал от хеша, записанного в индексе. В лаборатории после <code>git add</code> новый файл был только в первом списке, а <code>git diff</code> молчал: рабочая копия совпала с индексом. Картинку добавленной строки показал <code>git diff --cached</code>.</p>
+                <p>Когда в одном файле две независимые правки, индекс умеет взять только часть. Это <code>git add -p</code>, и ему место после того, как вы уже умеете коммитить файл целиком: на первом коммите делить нечего. При конфликте слияния на один путь в индексе лежат несколько стадии (общая база и обе стороны). Как их разбирать — в модуле про конфликты. До той практики достаточно правила: коммит берёт индекс, а не «всё, что сейчас в папке».</p>
             </section>
             <!-- 1.11 -->
             <section id="snapshots-vs-diffs" class="topic-section">
                 <h2>1.11 Снимки против диффов</h2>
-                <p>Git мыслит <strong>снимками состояний</strong>, а не патчами. Диффы вычисляются на лету при сравнении снимков. Такой подход ускоряет операции, упрощает ветвление и повышает надёжность хранения.</p>
-                <p>Это — фундаментальное отличие от многих старых VCS. Снимки упрощают ветвление, слияние и повторное использование данных, что и делает Git практичным стандартом индустрии.</p>
+                <p>Старые системы часто хранили цепочку патчей: «версия 2 — это версия 1 плюс вот этот diff». Git хранит снимки. Коммит <code>feat: add README</code> указывает на дерево, в котором есть полный blob <code>Hello</code>, а не на инструкцию «создай файл». Следующий коммит, если вы добавите <code>World</code>, укажет на новый blob с обеими строками. Предыдущий blob никуда не девается.</p>
+                <p>Diff, который вы видели в лаборатории, Git собирает в момент запроса. <code>git diff</code> сравнивает blob из индекса с байтами в рабочей папке и печатает только отличия: контекст <code>Hello</code> и строку <code>+World</code>. В базе этой «заплатки» нет. Поэтому любой коммит можно сравнить с любым другим, даже если они на разных ветках: есть два снимка, патч считается заново.</p>
+                <p>Отсюда дешевизна веток. Новая ветка — второе имя на тот же коммит, а не копия всех патчей. Одинаковые файлы в двух снимках — один и тот же blob. Патч остаётся удобным способом <em>показать</em> изменение человеку, но единицей хранения остаётся снимок.</p>
             </section>
         </main>
     </div>
@@ -521,6 +666,6 @@ git log --oneline --graph --decorate
     </div>
     
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

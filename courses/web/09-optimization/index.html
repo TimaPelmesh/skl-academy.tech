@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <meta name="author" content="SKL Academy">
     <title>Веб‑разработка — Модуль 9: Оптимизация | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/web/09-optimization/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -238,7 +238,7 @@
                 <h2>LCP (Largest Contentful Paint)</h2>
 
                 <h3>Что измеряет?</h3>
-                <p>Время отрисовки самого большого видимого элемента (обычно hero-изображение или заголовок).</p>
+                <p>Время отрисовки самого большого видимого элемента (обычно hero-изображение или заголовок). Пока он не появился, страница для человека ещё пустая — поэтому этот файл грузят первым, а не вместе с иконками подвала.</p>
 
                 <h3>Как оптимизировать</h3>
                 
@@ -299,7 +299,7 @@ Cache-Control: public, max-age=31536000, immutable</code></pre>
                 <h2>CLS (Cumulative Layout Shift)</h2>
 
                 <h3>Что измеряет?</h3>
-                <p>Визуальную стабильность — насколько элементы "прыгают" во время загрузки.</p>
+                <p>Визуальную стабильность — насколько элементы сдвигаются во время загрузки. Сдвиг сбивает клик: палец попадает не в ту кнопку, если картинка над ней вдруг заняла высоту.</p>
 
                 <h3>Причины CLS</h3>
                 <ul>
@@ -364,7 +364,7 @@ Cache-Control: public, max-age=31536000, immutable</code></pre>
                 <h2>INP (Interaction to Next Paint)</h2>
 
                 <h3>Что измеряет?</h3>
-                <p>Отзывчивость — время от взаимодействия пользователя до визуального отклика.</p>
+                <p>Отзывчивость — время от действия пользователя до следующего кадра. Долгий обработчик клика оставляет кнопку без отклика, и человек нажимает ещё раз.</p>
 
                 <h3>Как оптимизировать</h3>
                 
@@ -882,6 +882,14 @@ element.innerHTML = DOMPurify.sanitize(userInput);</code></pre>
                 <h2>Инструменты</h2>
 
                 <h3>Анализ производительности</h3>
+                <p>Названия инструментов не говорят, какую цифру смотреть. Lighthouse в DevTools считает LCP, INP и CLS на вашем компьютере. PageSpeed Insights добавляет полевые данные реальных визитов — лабораторный «хорошо» может расходиться с телефонами пользователей.</p>
+                <div class="code-example">
+<pre><code class="language-javascript">new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    console.log("LCP", entry.startTime, entry.element);
+  }
+}).observe({ type: "largest-contentful-paint", buffered: true });</code></pre>
+                </div>
                 <ul>
                     <li><strong>Lighthouse</strong> — встроен в DevTools</li>
                     <li><strong>PageSpeed Insights</strong> — реальные данные</li>
@@ -929,7 +937,7 @@ element.innerHTML = DOMPurify.sanitize(userInput);</code></pre>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/xml.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/languages/css.min.js"></script>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>
 

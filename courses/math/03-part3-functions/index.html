@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -16,7 +16,7 @@
     <meta name="twitter:description" content="Координаты, линейная и квадратичная функции. Подготовка к ОГЭ и ЕГЭ.">
     <title>Часть III. Функции и графики | Математика | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/math/03-part3-functions/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
 <body data-course="math">
@@ -71,6 +71,14 @@
                             <text x="145" y="55" font-size="11" fill="currentColor">(x; y)</text>
                         </svg>
                     </div>
+                    <h4>Разбор. Расстояние и середина отрезка</h4>
+                    <p><strong>Условие.</strong> Даны точки A(1; 2) и B(5; 5). Найдите длину AB и координаты середины отрезка.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>AB = √((5 − 1)² + (5 − 2)²) = √(16 + 9) = √25 = 5.</li>
+                        <li>Середина: (<span class="math-frac"><span class="frac-num">1 + 5</span><span class="frac-line"></span><span class="frac-den">2</span></span>; <span class="math-frac"><span class="frac-num">2 + 5</span><span class="frac-line"></span><span class="frac-den">2</span></span>) = (3; <span class="math-frac"><span class="frac-num">7</span><span class="frac-line"></span><span class="frac-den">2</span></span>).</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> AB = 5; середина (3; <span class="math-frac"><span class="frac-num">7</span><span class="frac-line"></span><span class="frac-den">2</span></span>).</div>
                 </div>
             </section>
             <section id="function-def" class="topic-section">
@@ -78,6 +86,15 @@
                 <div class="lesson-content">
                     <p><strong>Функция</strong> — правило, по которому каждому допустимому x соответствует ровно одно значение y. Запись: y = f(x). <strong>Область определения</strong> D(f) — все x, при которых выражение имеет смысл (знаменатель ≠ 0, подкоренное выражение ≥ 0 и т.д.). <strong>Множество значений</strong> E(f) — все значения, которые принимает f(x).</p>
                     <p><strong>График функции</strong> — множество точек плоскости с координатами (x; f(x)). По графику можно определять: значение f в точке x (ордината точки графика с этой абсциссой); <strong>нули</strong> — абсциссы точек пересечения с осью Ox (f(x) = 0); знак функции на промежутках (выше или ниже Ox); промежутки <strong>возрастания</strong> и <strong>убывания</strong>; <strong>наибольшее</strong> и <strong>наименьшее</strong> значение на отрезке (самая высокая и самая низкая точки графика на этом отрезке).</p>
+                    <h4>Разбор. Область определения</h4>
+                    <p><strong>Условие.</strong> Найдите область определения функции y = <span class="math-frac"><span class="frac-num">√(x − 2)</span><span class="frac-line"></span><span class="frac-den">x − 5</span></span>.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>Под корнем стоит неотрицательное выражение: x − 2 ≥ 0, то есть x ≥ 2.</li>
+                        <li>Знаменатель не обращается в нуль: x − 5 ≠ 0, то есть x ≠ 5.</li>
+                        <li>Оба условия действуют сразу: x ≥ 2 и при этом x ≠ 5.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> [2; 5) ∪ (5; +∞).</div>
                 </div>
             </section>
             <section id="linear-func" class="topic-section">
@@ -86,6 +103,15 @@
                     <p><strong>Линейная функция</strong> y = kx + b. График — прямая линия. Коэффициент <strong>k</strong> (угловой коэффициент) равен тангенсу угла наклона прямой к положительному направлению оси Ox. При k &gt; 0 прямая идёт вверх (функция возрастает), при k &lt; 0 — вниз (убывает), при k = 0 — горизонтальная прямая y = b.</p>
                     <p>Свободный член <strong>b</strong> — ордината точки пересечения графика с осью Oy (точка (0; b)). Для построения прямой достаточно двух точек; удобно брать (0; b) и, например, (1; k + b).</p>
                     <p>Две прямые y = k₁x + b₁ и y = k₂x + b₂ <strong>параллельны</strong>, если k₁ = k₂; <strong>перпендикулярны</strong>, если k₁·k₂ = −1. Угловой коэффициент прямой, проходящей через точки (x₁; y₁) и (x₂; y₂): k = <span class="math-frac"><span class="frac-num">y₂ − y₁</span><span class="frac-line"></span><span class="frac-den">x₂ − x₁</span></span> (при x₁ ≠ x₂).</p>
+                    <h4>Разбор. Прямая по двум точкам</h4>
+                    <p><strong>Условие.</strong> Составьте уравнение прямой, проходящей через A(1; 1) и B(4; 7).</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>k = <span class="math-frac"><span class="frac-num">7 − 1</span><span class="frac-line"></span><span class="frac-den">4 − 1</span></span> = <span class="math-frac"><span class="frac-num">6</span><span class="frac-line"></span><span class="frac-den">3</span></span> = 2. Функция возрастает, прямая идёт вверх.</li>
+                        <li>Подставим A в y = 2x + b: 1 = 2·1 + b, значит b = −1. Получаем y = 2x − 1.</li>
+                        <li>Проверка по B: 2·4 − 1 = 7. Прямая y = 2x + 5 параллельна найденной: угловые коэффициенты совпадают.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> y = 2x − 1.</div>
                 </div>
             </section>
             <section id="quadratic-func" class="topic-section">
@@ -98,6 +124,16 @@
                         <div class="formula-title">Вершина параболы</div>
                         <p>x₀ = <span class="math-frac"><span class="frac-num">−b</span><span class="frac-line"></span><span class="frac-den">2a</span></span>; &nbsp; y₀ = <span class="math-frac"><span class="frac-num">−D</span><span class="frac-line"></span><span class="frac-den">4a</span></span>, где D = b² − 4ac</p>
                     </div>
+                    <h4>Разбор. Вершина и нули параболы</h4>
+                    <p><strong>Условие.</strong> Для y = x² − 2x − 3 найдите вершину и точки пересечения графика с осью Ox.</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>Здесь a = 1, b = −2, c = −3. Ветви направлены вверх, вершина — точка минимума.</li>
+                        <li>D = (−2)² − 4·1·(−3) = 4 + 12 = 16. D &gt; 0, поэтому с осью Ox две точки пересечения.</li>
+                        <li>x₀ = <span class="math-frac"><span class="frac-num">−(−2)</span><span class="frac-line"></span><span class="frac-den">2·1</span></span> = 1, y₀ = <span class="math-frac"><span class="frac-num">−16</span><span class="frac-line"></span><span class="frac-den">4</span></span> = −4. Проверка: f(1) = 1 − 2 − 3 = −4.</li>
+                        <li>Корни: x = <span class="math-frac"><span class="frac-num">2 ± 4</span><span class="frac-line"></span><span class="frac-den">2</span></span>, то есть x = 3 и x = −1. Разложение: (x − 3)(x + 1) = x² − 2x − 3.</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> вершина (1; −4); нули x = −1 и x = 3.</div>
                 </div>
             </section>
             <section id="inverse-proportion" class="topic-section">
@@ -105,6 +141,15 @@
                 <div class="lesson-content">
                     <p><strong>Обратная пропорциональность</strong> y = k/x, k ≠ 0. ОДЗ: x ≠ 0; множество значений: y ≠ 0. График — <strong>гипербола</strong>: две гладкие ветви. При k &gt; 0 ветви лежат в I и III координатных четвертях; при k &lt; 0 — во II и IV.</p>
                     <p>Гипербола не пересекает оси Ox и Oy. При приближении x к нулю |y| неограниченно растёт (ветви «уходят в бесконечность»); при больших по модулю x значение y близко к нулю (ветви приближаются к осям). Функция нечётная: f(−x) = −f(x), график симметричен относительно начала координат.</p>
+                    <h4>Разбор. Точки гиперболы</h4>
+                    <p><strong>Условие.</strong> Для y = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">x</span></span> найдите значения при x = 3, x = −2 и x = 6. В каких четвертях лежат ветви?</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>y(3) = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">3</span></span> = 4, точка (3; 4) в I четверти.</li>
+                        <li>y(−2) = <span class="math-frac"><span class="frac-num">12</span><span class="frac-line"></span><span class="frac-den">−2</span></span> = −6, точка (−2; −6) в III четверти.</li>
+                        <li>y(6) = 2. Коэффициент k = 12 &gt; 0, ветви лежат в I и III четвертях. Нечётность: y(−3) = −4 = −y(3).</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> 4; −6; 2. Ветви в I и III четвертях.</div>
                 </div>
             </section>
             <section id="graphs-modulus" class="topic-section">
@@ -114,12 +159,22 @@
                     <p><strong>y = √x.</strong> Область определения x ≥ 0, множество значений y ≥ 0. График — верхняя ветвь параболы x = y² (полупарабола в первой четверти). Функция возрастает на всей области определения.</p>
                     <p><strong>y = xⁿ.</strong> При чётном n график похож на параболу y = x²: симметрия относительно Oy, ветви вверх. При нечётном n — кубическая парабола y = x³: симметрия относительно начала координат, возрастает на всей оси.</p>
                     <p><strong>Сдвиги и растяжения.</strong> График y = f(x − m) + n получается из графика y = f(x) сдвигом на m вправо по Ox и на n вверх по Oy. График y = a·f(x) — растяжение по вертикали в |a| раз (при a &lt; 0 ещё отражение относительно Ox).</p>
+                    <h4>Разбор. Модуль, корень и сдвиг</h4>
+                    <p><strong>Условие.</strong> Для y = |x − 2| найдите значения при x = 0, x = 2 и x = 5. Для y = √x найдите значение при x = 9 и область определения. Куда сдвинута парабола y = (x − 1)² + 2 относительно y = x²?</p>
+                    <p><strong>Решение.</strong></p>
+                    <ol>
+                        <li>Выражение под модулем равно нулю при x = 2, это вершина: y = 0.</li>
+                        <li>При x ≥ 2 модуль равен x − 2, поэтому y(5) = 3. При x &lt; 2 модуль равен 2 − x, поэтому y(0) = 2.</li>
+                        <li>√9 = 3. Корень имеет смысл при x ≥ 0, и сам корень неотрицателен.</li>
+                        <li>y = (x − 1)² + 2 — это y = x², сдвинутая на 1 вправо и на 2 вверх. Вершина (1; 2).</li>
+                    </ol>
+                    <div class="math-key"><strong>Ответ:</strong> модуль даёт 2, 0 и 3; √9 = 3 при x ≥ 0; вершина сдвинутой параболы (1; 2).</div>
                     <p>График функции — множество точек плоскости. Планиметрия изучает другие фигуры на плоскости: углы, отрезки, треугольники, окружности, многоугольники — и их свойства: равенство углов, длины сторон, площади. Эти свойства выводятся из аксиом и признаков равенства фигур и используются в задачах на доказательство и вычисление.</p>
                 </div>
             </section>
         </main>
     </div>
     <div class="mobile-settings-menu" id="mobileSettingsMenu"><div class="mobile-settings-content"><div class="mobile-settings-header"><h3>Настройки</h3><button class="mobile-settings-close" id="mobileSettingsClose" aria-label="Закрыть">×</button></div><div class="mobile-settings-section"><button class="mobile-theme-toggle-btn" id="mobileThemeToggle">Тема</button></div></div></div>
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,7 @@
     <meta property="og:description" content="Повышаем эффективность: GUI, SSH, хуки Git, CI/CD, современные команды switch/restore.">
     <title>Курс Git — Модуль 9: Инструменты и интеграции | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/git/09-tools-and-integrations/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -104,10 +104,23 @@
 
             <section id="gui" class="topic-section">
                 <h2>9.1 GUI‑клиенты</h2>
-                <ul>
-                    <li>Sourcetree, GitKraken, Fork — визуальные клиенты для Git</li>
-                    <li>Встроенные инструменты IDE (VS Code, JetBrains)</li>
-                </ul>
+                <p>Графический клиент показывает тот же репозиторий, что и терминал: ветки, индекс и рабочую папку. Окно вроде VS Code Source Control, GitKraken, Fork или Sourcetree рисует граф из <code>git log --graph</code> и список файлов из <code>git status</code>. Кнопка «Stage» вызывает <code>git add</code> для выбранного пути, кнопка коммита — <code>git commit</code>. История от этого не становится другой.</p>
+                <p>Клиент полезен, когда нужно глазами выбрать строки diff. Он вреден, если прячет, куда уйдёт push: смотрите имя ветки и upstream так же, как в <code>git status -sb</code>. Если кнопки и терминал расходятся, верит терминал — GUI иногда держит старый кэш, пока вы не обновите окно.</p>
+                <div class="code-example">
+<pre><code class="bash">git status -sb
+# ## main...origin/main
+#  M README.md
+</code></pre>
+                </div>
+                <p>В коротком статусе две колонки. Пробел и затем <code>M</code> (<code> M</code>) — правка только в рабочей папке. <code>M</code> и затем пробел (<code>M </code>) — правка уже в индексе. В Source Control тот же файл лежит в Changes, пока колонка индекса пустая.</p>
+                <div class="exercise">
+                    <h4>Задание: один статус в двух окнах</h4>
+                    <ol>
+                        <li>Измените файл и выполните <code>git status -sb</code>. Ожидайте пробел и <code>M</code>.</li>
+                        <li>Откройте тот же каталог в редакторе и найдите файл в панели Git среди неиндексированных.</li>
+                        <li>Сделайте stage в интерфейсе и снова <code>git status -sb</code>: <code>M</code> стоит в левой колонке, справа пробел. В обычном <code>git status</code> файл в списке «Changes to be committed».</li>
+                    </ol>
+                </div>
             </section>
 
             <section id="ssh" class="topic-section">
@@ -172,50 +185,243 @@ jobs:
 
             <section id="modern" class="topic-section">
                 <h2>9.5 Современные команды: switch/restore</h2>
-                <ul>
-                    <li><code>git switch -c feature/x</code> вместо <code>git checkout -b feature/x</code></li>
-                    <li><code>git restore path</code> вместо <code>git checkout -- path</code></li>
-                </ul>
+                <p><code>git checkout</code> исторически делал две разные вещи: переключал ветку и затирал файл в рабочей папке. Ошибиться в аргументах было легко. С Git 2.23 те же действия разведены. <code>git switch</code> двигает только <code>HEAD</code> и ветку. <code>git restore</code> копирует файл из индекса или из коммита в рабочую папку и ветку не меняет.</p>
+                <p><code>switch -c</code> создаёт ветку и сразу встаёт на неё — замена <code>checkout -b</code>. <code>git restore README.md</code> забирает из индекса последнюю проиндексированную версию и выбрасывает несохранённые в индексе правки этого файла. Коммиты при этом не удаляются. Чтобы выбросить и индекс тоже, нужен <code>git restore --source=HEAD --staged --worktree README.md</code>. Старый <code>checkout</code> ещё работает, но в новых командах видно намерение.</p>
+                <div class="code-example">
+<pre><code class="bash">git switch -c feature/readme
+# Switched to a new branch 'feature/readme'
+
+git restore README.md
+# команда молчит, если файл вернулся к индексу
+
+git status -sb
+# ## feature/readme
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: switch не затирает историю</h4>
+                    <ol>
+                        <li>Запомните хеш <code>git log -1 --oneline</code>.</li>
+                        <li>Создайте ветку через <code>git switch -c feature/readme</code> и вернитесь: <code>git switch main</code> (или имя вашей основной ветки).</li>
+                        <li>Повторите <code>git log -1 --oneline</code>. Хеш тот же: switch переставил указатель, коммит не переписал.</li>
+                    </ol>
+                </div>
             </section>
             <section id="worktree" class="topic-section">
                 <h2>9.6 Несколько рабочих деревьев: git worktree</h2>
-                <p><code>worktree</code> позволяет иметь несколько каталогов, привязанных к одному репозиторию, для параллельной работы с разными ветками без повторного клонирования. Удобно для «длинных» задач и релизной поддержки.</p>
+                <p>Один репозиторий обычно занимает одну папку: переключили ветку — файлы в ней сменились. Если сборка долгая, а нужно срочно открыть другую ветку, клонировать проект второй раз дорого. <code>git worktree add</code> делает ещё один каталог на ту же базу <code>.git</code>. В каждой папке своя ветка и свои файлы, объекты общие.</p>
+                <p>Две папки не могут стоять на одной ветке одновременно: Git бережёт указатель. Временное дерево убирают <code>git worktree remove</code>, когда ветка больше не нужна в отдельной папке. Список живых деревьев — <code>git worktree list</code>.</p>
+                <div class="code-example">
+<pre><code class="bash">git worktree add -b hotfix/urgent ../repo-hotfix HEAD
+# Preparing worktree (new branch 'hotfix/urgent')
+# HEAD is now at f7caf65 feat: add README
+
+git worktree list
+# C:/src/repo         f7caf65 [main]
+# C:/src/repo-hotfix  f7caf65 [hotfix/urgent]
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: вторая папка, та же история</h4>
+                    <ol>
+                        <li>Из корня репозитория выполните <code>git worktree add -b docs/notes ../repo-docs HEAD</code>.</li>
+                        <li>В новой папке выполните <code>git log -1 --oneline</code> и сравните с исходной папкой.</li>
+                        <li>Хеш совпадает, <code>git status</code> в новой папке показывает ветку <code>docs/notes</code>. Удалите дерево командой <code>git worktree remove ../repo-docs</code>, когда посмотрите.</li>
+                    </ol>
+                </div>
             </section>
             <section id="submodule" class="topic-section">
                 <h2>9.7 Подмодули: git submodule</h2>
-                <p>Подмодуль — это ссылка на внешний репозиторий (фиксированный коммит) внутри проекта. Плюсы: независимые истории; минусы: сложнее онбординг, синхронизация версий и CI.</p>
+                <p>Подмодуль — чужой репозиторий, приколотый к вашему конкретному коммитом. В дереве проекта лежит путь, а Git запоминает не ветку «всегда последняя», а хеш. Так библиотека не уезжает вперёд без вашего коммита. Клон по умолчанию оставляет папку пустой, пока не скажут <code>git submodule update --init</code>.</p>
+                <p>Цена — вторая история. Коллега, который забыл init, видит пустой каталог и красные тесты. Обновление библиотеки — отдельный коммит в подмодуле и второй коммит у вас, который двигает записанный хеш. Для простой копии исходников часто проще subtree. Подмодуль оправдан, когда чужой проект живёт своей жизнью и его репозиторий должен остаться отдельным.</p>
+                <div class="code-example">
+<pre><code class="bash">git submodule status
+#  a91c0e2abc vendor/lib (v1.2.0)
+</code></pre>
+                </div>
+                <p>Пробел перед хешем значит «записанный коммит уже на месте». Плюс — в папке другой коммит, чем записан у вас. Минус — подмодуль ещё не инициализирован.</p>
+                <div class="exercise">
+                    <h4>Задание: прочитать статус подмодуля</h4>
+                    <ol>
+                        <li>Если в проекте есть <code>.gitmodules</code>, выполните <code>git submodule status</code>.</li>
+                        <li>Сверьте префикс: пробел, <code>+</code> или <code>-</code>.</li>
+                        <li>Откройте <code>.gitmodules</code> и найдите <code>url</code> и <code>path</code>. Коммитить чужой секрет или токен в этот файл не нужно — там только адрес репозитория.</li>
+                    </ol>
+                </div>
             </section>
             <section id="subtree" class="topic-section">
                 <h2>9.8 Встраивание историй: git subtree</h2>
-                <p><code>subtree</code> копирует историю зависимого проекта внутрь монорепо, упрощая работу без отдельного репозитория на продакшене. Проще, чем submodule, но история разрастается.</p>
+                <p><code>git subtree</code> копирует коммиты другого проекта в папку вашего репозитория. После этого коллеге не нужна вторая команда init: файлы уже в дереве, клон обычный. История вашего репозитория становится длиннее, потому что чужие коммиты вливаются в неё.</p>
+                <p>Обновление — снова subtree pull, который приносит новые коммиты библиотеки. В отличие от подмодуля, в <code>git log</code> видны и ваши сообщения, и сообщения библиотеки, если вы не сплющили их. Для вендорной копии без отдельного деплоя это проще. Для независимого выпуска библиотеки удобнее submodule: там остаётся свой тег и свой remote.</p>
+                <div class="code-example">
+<pre><code class="bash">git subtree add --prefix=vendor/lib https://github.com/user/lib.git v1.2.0 --squash
+# Added dir 'vendor/lib'
+</code></pre>
+                </div>
+                <p><code>--squash</code> складывает принесённую историю в один коммит, чтобы лог основного проекта не утонул в чужих сообщениях. Без флага в граф попадут все коммиты библиотеки.</p>
+                <div class="exercise">
+                    <h4>Задание: увидеть префикс</h4>
+                    <ol>
+                        <li>В учебном репозитории добавьте маленький публичный проект в <code>vendor/lib</code> командой subtree с <code>--squash</code>.</li>
+                        <li>Выполните <code>git log --oneline -1</code> и <code>git ls-files vendor/lib</code>.</li>
+                        <li>Файлы лежат в вашем дереве, а последний коммит — про добавление каталога, не про пустую ссылку подмодуля.</li>
+                    </ol>
+                </div>
             </section>
             <section id="lfs" class="topic-section">
                 <h2>9.9 Большие файлы: Git LFS</h2>
-                <p>Git LFS хранит бинарники как «указатели», сами файлы лежат во внешнем хранилище. Снижает размер репозитория, но требует серверной поддержки и квот. Подходит для медиа/датасетов.</p>
+                <p>Обычный Git хранит каждый blob целиком (потом сжимает в pack). Видео, psd и модели на сотни мегабайт раздувают клон навсегда: файл остаётся в истории, даже если вы его удалили следующим коммитом. Git LFS подменяет такое содержимое коротким текстовым указателем, а сами байты кладёт в отдельное хранилище рядом с remote.</p>
+                <p>В репозитории и в diff вы видите указатель, не картинку. Рабочая папка после checkout получает настоящий файл: LFS-фильтр скачивает его по указателю. Сервер (GitHub, GitLab) должен поддерживать LFS, и на хранилище есть квота. Без установки <code>git lfs</code> у коллеги в папке окажется текст указателя, и программа не откроет его как медиа.</p>
+                <div class="code-example">
+<pre><code class="bash">git lfs track "*.png"
+# Tracking "*.png"
+
+git lfs ls-files
+# a91c0e2abc * assets/logo.png
+</code></pre>
+                </div>
+                <p>Команда <code>track</code> дописывает правило в <code>.gitattributes</code>. Этот файл нужно коммитить, иначе у других LFS не включится на тех же масках.</p>
+                <div class="exercise">
+                    <h4>Задание: указатель, не секрет</h4>
+                    <ol>
+                        <li>В учебном репозитории выполните <code>git lfs install</code> и <code>git lfs track "*.png"</code>.</li>
+                        <li>Откройте <code>.gitattributes</code>: там строка про <code>filter=lfs</code>.</li>
+                        <li>Закоммитьте атрибуты вместе с маленькой png. <code>git show HEAD:assets/logo.png</code> покажет текст со строкой <code>oid sha256:</code>, а не байты картинки. В рабочую папку checkout кладёт уже файл изображения.</li>
+                    </ol>
+                </div>
             </section>
             <section id="sparse" class="topic-section">
                 <h2>9.10 Частичная выборка: sparse-checkout</h2>
-                <p>Механизм выборочной materialization файлов/каталогов. В «cone mode» проще конфигурировать каталоги верхнего уровня. Полезно в монорепозиториях.</p>
+                <p>Монорепозиторий может содержать десятки проектов, а вам нужен один каталог. Sparse-checkout оставляет в рабочей папке только выбранные пути. Остальные файлы в коммитах есть, их просто не выписывают на диск. В cone mode вы называете каталоги верхнего уровня, и Git забирает их целиком — так меньше шансов получить дырявое дерево из отдельных файлов.</p>
+                <p>Это не другая история и не фильтр секретов: <code>git log</code> по-прежнему видит всё. Экономится место рабочей копии и время редактора на индексацию. CI, которому нужен весь репозиторий, sparse не включает.</p>
+                <div class="code-example">
+<pre><code class="bash">git sparse-checkout init --cone
+git sparse-checkout set courses/git
+# команда молчит, в папке остаётся courses/git и файлы корня, без которых checkout не собирается
+
+git sparse-checkout list
+# courses/git
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: один каталог на диске</h4>
+                    <ol>
+                        <li>Склонируйте репозиторий с несколькими верхними папками.</li>
+                        <li>Включите cone mode и <code>git sparse-checkout set</code> на одну из них.</li>
+                        <li><code>git sparse-checkout list</code> печатает выбранный путь, а <code>git status</code> не показывает удалёнными остальные каталоги: их нет в рабочей папке, но коммит на месте (<code>git log -1</code> тот же).</li>
+                    </ol>
+                </div>
             </section>
             <section id="bisect" class="topic-section">
                 <h2>9.11 Поиск регрессий: git bisect</h2>
-                <p>Двоичный поиск по истории определяет коммит, в котором возникла проблема. Теоретически снижает число проверок с O(N) до O(log N) по количеству коммитов.</p>
+                <p>Регрессия — поведение, которое раньше было верным и сломалось неизвестно в каком коммите. Идти по <code>git log</code> подряд долго. Bisect каждый раз ставит вас на середину ещё не проверенного диапазона. Вы говорите <code>good</code> или <code>bad</code>, диапазон схлопывается вдвое. На сотне коммитов хватает около семи проверок.</p>
+                <p>Нужна честная проверка: тест, который падает на плохом снимке и проходит на хорошем. На время поиска рабочая папка прыгает по старым коммитам (detached HEAD). <code>git bisect reset</code> возвращает ту ветку, с которой вы начали. Не оставляйте в папке незакоммиченные правки: checkout их затрёт или откажется переключаться.</p>
+                <div class="code-example">
+<pre><code class="bash">git bisect start
+git bisect bad
+git bisect good v1.0.0
+# Bisecting: 12 revisions left to test after this (roughly 4 steps)
+# [a91c0e2] feat: промежуточный коммит
+
+git bisect reset
+# Previous HEAD position was a91c0e2 ...
+# Switched to branch 'main'
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: сузить диапазон и вернуться</h4>
+                    <ol>
+                        <li>Выберите старый коммит, который точно «хороший», и текущий <code>HEAD</code> как «плохой».</li>
+                        <li>Запустите <code>git bisect start</code>, <code>git bisect bad</code>, <code>git bisect good &lt;старый-хеш&gt;</code>.</li>
+                        <li>Прочитайте строку <code>Bisecting</code> и сразу выполните <code>git bisect reset</code>. <code>git status</code> снова показывает вашу ветку, не detached HEAD.</li>
+                    </ol>
+                </div>
             </section>
             <section id="blame" class="topic-section">
                 <h2>9.12 Аннотация строк: git blame</h2>
-                <p>Показывает, какой коммит последний изменил каждую строку. Учитывайте переименования/перемещения (опции обнаружения копий), чтобы не делать ложных выводов.</p>
+                <p><code>git blame</code> для каждой строки файла печатает последний коммит, который её поставил в текущем виде, автора и кусок текста. Это не «кто виноват в баге», а «кто последним сохранил эту строку». Строка могла приехать из переноса файла или из правки пробела.</p>
+                <p>Флаг <code>-w</code> не считает изменением одну только смену пробелов. <code>-C</code> ищет строки, скопированные из другого файла в том же коммите, и показывает исходный коммит, а не коммит копирования. Без этих флагов легко назначить автором того, кто только переименовал каталог.</p>
+                <div class="code-example">
+<pre><code class="bash">git blame -w README.md
+# f7caf655 (Анна Смирнова 2026-12-07 14:30:29 +0300 1) Hello
+</code></pre>
+                </div>
+                <p>Слева короткий хеш. Его можно открыть через <code>git show f7caf655</code> и прочитать сообщение коммита целиком. Номер в конце перед текстом — номер строки.</p>
+                <div class="exercise">
+                    <h4>Задание: от строки к сообщению</h4>
+                    <ol>
+                        <li>Выполните <code>git blame -w</code> для небольшого текстового файла в репозитории.</li>
+                        <li>Возьмите хеш одной строки и выполните <code>git show &lt;хеш&gt; --stat</code>.</li>
+                        <li>Сообщение коммита объясняет правку, а <code>--stat</code> показывает, не был ли это массовый перенос файлов. Если весь каталог переехал одним коммитом, автор строки — не обязательно автор смысла.</li>
+                    </ol>
+                </div>
             </section>
             <section id="attributes" class="topic-section">
                 <h2>9.13 .gitattributes и драйверы диффов</h2>
-                <p>Атрибуты управляют нормализацией перевода строк, бинарностью, стратегиями диффа/слияния и фильтрами. Примеры: <code>text eol=lf</code>, кастомные <em>diff</em>/<em>merge</em>‑драйверы.</p>
+                <p><code>.gitattributes</code> в корне репозитория задаёт правила по маске пути, и эти правила коммитятся вместе с проектом. Так все получают одни и те же переводы строк и одно и то же отношение к бинарным файлам. Типичная строка <code>*.md text eol=lf</code> хранит Markdown с LF, даже если на Windows редактор хочет CRLF. <code>*.png binary</code> запрещает текстовый diff: в патче будет «Bin», а не ломаная «простыня» из байтов.</p>
+                <p>Отдельный diff-драйвер подключают, когда обычное сравнение строк бесполезно. Для документов и картинок драйвер может вызвать внешнюю программу и напечатать короткий текст. Пока драйвер не установлен у коллеги, Git просто покажет файл как бинарный — репозиторий из-за этого не ломается.</p>
+                <div class="code-example">
+<pre><code class="bash"># фрагмент .gitattributes
+# *.md  text eol=lf
+# *.png binary
+
+git check-attr -a README.md
+# README.md: text: set
+# README.md: eol: lf
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: атрибут виден check-attr</h4>
+                    <ol>
+                        <li>Добавьте в учебный <code>.gitattributes</code> строку <code>*.md text eol=lf</code> и закоммитьте её.</li>
+                        <li>Выполните <code>git check-attr eol -- README.md</code> (или другой md-файл).</li>
+                        <li>В выводе должно быть <code>eol: lf</code>. Файл в рабочей папке при этом не обязан измениться, если в нём уже были одни LF.</li>
+                    </ol>
+                </div>
             </section>
             <section id="filters" class="topic-section">
                 <h2>9.14 Фильтры clean/smudge</h2>
-                <p>Позволяют преобразовывать содержимое при записи/чтении (например, шифрование или форматирование). Нуждаются в аккуратной настройке и согласовании в CI.</p>
+                <p>Фильтр — программа, через которую Git прогоняет байты файла. <em>Clean</em> срабатывает на пути в репозиторий: из рабочей папки в blob. <em>Smudge</em> — на пути обратно, когда файл выписывается в папку. Так LFS прячет бинарник, а некоторые команды раскрывают шаблонные плейсхолдеры. В объекте лежит уже «очищенный» текст, человек в редакторе видит «размазанный».</p>
+                <p>Фильтр объявляют в конфиге машины (<code>filter.&lt;имя&gt;.clean</code> и <code>.smudge</code>), а в <code>.gitattributes</code> только имя. Если на CI программы нет, checkout либо падает, либо кладёт в папку сырой blob. Поэтому фильтр в общем проекте — договорённость: пакет ставится явно, а не «у меня на ноутбуке заработало». Секреты через smudge не прячут: в истории останется то, что пропустил clean, и это уже поздно вычищать одним коммитом.</p>
+                <div class="code-example">
+<pre><code class="bash">git config --get filter.lfs.clean
+# git-lfs clean -- %f
+
+git config --get filter.lfs.smudge
+# git-lfs smudge -- %f
+</code></pre>
+                </div>
+                <p>Пустой вывод значит, что этот фильтр на машине не зарегистрирован. Для LFS его прописывает <code>git lfs install</code>.</p>
+                <div class="exercise">
+                    <h4>Задание: есть ли фильтр</h4>
+                    <ol>
+                        <li>Выполните <code>git config --get-regexp '^filter\.'</code>.</li>
+                        <li>Если строк нет, фильтры не настроены — для обычного текстового репозитория так и должно быть.</li>
+                        <li>Если видите <code>filter.lfs</code>, откройте <code>.gitattributes</code> и найдите маски с <code>filter=lfs</code>. Маска без установленного LFS как раз оставит коллеге текстовый указатель вместо файла.</li>
+                    </ol>
+                </div>
             </section>
             <section id="config-scopes" class="topic-section">
                 <h2>9.15 Скоупы конфигурации Git</h2>
-                <p>Конфигурация бывает системной, глобальной и локальной; доступны включения <code>includeIf</code> и «условные» настройки для разных директорий/проектов.</p>
+                <p>Одна и та же настройка читается из трёх мест, и побеждает более узкое. Системный файл действует на всех пользователей машины. Глобальный <code>~/.gitconfig</code> — на ваши репозитории (<code>--global</code>, туда попадают <code>user.name</code> и <code>user.email</code>). Локальный <code>.git/config</code> — только на этот проект (<code>--local</code>, туда clone записывает remote). Локальное значение затирает глобальное, глобальное — системное.</p>
+                <p><code>includeIf</code> подключает дополнительный файл, если путь репозитория подходит под условие. Так рабочая почта подставляется только в каталоге работодателя, а учебные репозитории остаются на другой. <code>git config --show-origin --get user.email</code> печатает и файл, и значение: сразу видно, какой слой победил.</p>
+                <div class="code-example">
+<pre><code class="bash">git config --show-origin --get user.email
+# file:C:/Users/anna/.gitconfig    anna@example.com
+
+git config --local --list
+# core.repositoryformatversion=0
+# remote.origin.url=https://github.com/user/repo.git
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: кто задал почту</h4>
+                    <ol>
+                        <li>Выполните <code>git config --show-origin --get user.email</code>.</li>
+                        <li>Прочитайте путь файла слева. <code>.gitconfig</code> в домашнем каталоге — глобальный слой. Путь внутри <code>.git/config</code> — локальный, он и попадёт в коммиты этого репозитория.</li>
+                        <li>Сверьте адрес с <code>git log -1 --format='%ae'</code> у своего последнего коммита. Если адреса разные, коммит сделан до смены настройки или почта тогда была локальной.</li>
+                    </ol>
+                </div>
             </section>
             <section id="sign-commits" class="topic-section">
                 <h2>9.16 Подписанные коммиты (GPG/SSH): теория и настройка</h2>
@@ -302,6 +508,6 @@ git commit -S -m "feat: подписанный коммит"
         </div>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 

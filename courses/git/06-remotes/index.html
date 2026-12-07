@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,7 @@
     <meta property="og:description" content="Работаем с GitHub/GitLab: clone, remotes, fetch/pull/push, upstream‑связь, протоколы SSH/HTTPS.">
     <title>Курс Git — Модуль 6: Удалённые репозитории | SKL Academy</title>
     <link rel="canonical" href="https://skl-academy.tech/courses/git/06-remotes/">
-    <link rel="stylesheet" href="../../courses.css?v=20260602-sidebar">
+    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
 </head>
@@ -314,27 +314,133 @@ git remote set-url origin git@github.com:user/repo.git</code></pre>
             </section>
             <section id="tracking" class="topic-section">
                 <h2>6.6 Tracking‑ветки</h2>
-                <p>Локальная ветка может «отслеживать» удалённую (upstream). Это включает краткие push/pull и подсказки статуса (на сколько коммитов вы опережаете/отстаёте).</p>
+                <p>Tracking — та же связь upstream, которую вы задаёте при первом push. Локальная ветка запоминает полную remote-ветку, и <code>git status</code> начинает считать разницу в коммитах. <code>ahead</code> — ваши снимки ещё не на сервере. <code>behind</code> — на сервере есть коммиты, которых нет у вас. Оба числа сразу бывают после того, как и вы, и коллега коммитили независимо.</p>
+                <p>Список веток с колонкой связи смотрят так. В квадратных скобках — upstream, дальше короткий хеш последнего коммита и его сообщение.</p>
+                <div class="code-example">
+<pre><code class="bash">git branch -vv
+# * main          f7caf65 [origin/main] feat: add README
+#   feature/login a91c0e2 [origin/feature/login: ahead 1] feat: форма входа
+
+git status -sb
+# ## main...origin/main
+# ## feature/login...origin/feature/login [ahead 1]
+</code></pre>
+                </div>
+                <p>Пустые скобки без <code>ahead</code> и <code>behind</code> значат, что локальная ветка и закладка указывают на один коммит. Ветка без квадратных скобок upstream не имеет: <code>git pull</code> без аргументов на ней остановится и спросит, откуда забирать.</p>
+                <div class="exercise">
+                    <h4>Задание: колонка -vv</h4>
+                    <ol>
+                        <li>Выполните <code>git branch -vv</code> в клонированном репозитории.</li>
+                        <li>Найдите строку со звёздочкой и прочитайте имя в квадратных скобках.</li>
+                        <li>Сделайте локальный коммит и повторите команду: у текущей ветки должно появиться <code>ahead 1</code>, пока вы не сделали push.</li>
+                    </ol>
+                </div>
             </section>
             <section id="refspec" class="topic-section">
                 <h2>6.7 Refspec: правила сопоставления ссылок</h2>
-                <p><em>Refspec</em> определяет, какие refs переносятся при fetch/push (например, <code>+refs/heads/*:refs/remotes/origin/*</code>). Знание refspec важно для зеркалирования и тонкой настройки синхронизации.</p>
+                <p>Refspec — правило «какое имя на той стороне записать в какое имя у нас». Его Git записывает при <code>git clone</code> и при <code>git remote add</code>. Обычное правило fetch читается так: все ветки сервера (<code>refs/heads/*</code>) класть в локальные закладки <code>refs/remotes/origin/*</code>. Плюс в начале разрешает закладке сдвигаться, даже если сервер переписал ветку.</p>
+                <p>Звёздочка — одна и та же подстановка с обеих сторон. <code>main</code> на сервере становится <code>origin/main</code> у вас, <code>feature/login</code> становится <code>origin/feature/login</code>. Рабочие файлы это правило не обновляет: оно только про имена. Push по умолчанию не рассылает все ветки подряд, а отправляет текущую — за это отвечает уже <code>push.default</code>, не этот шаблон.</p>
+                <div class="code-example">
+<pre><code class="bash">git config --get-regexp remote.origin.fetch
+# remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: прочитать refspec</h4>
+                    <ol>
+                        <li>В клоне выполните <code>git config --get-regexp remote.origin.fetch</code>.</li>
+                        <li>Найдите слева <code>refs/heads/*</code>, справа <code>refs/remotes/origin/*</code>.</li>
+                        <li>Сверьте со списком <code>git branch -r</code>: имена после <code>origin/</code> — это как раз правая сторона правила.</li>
+                    </ol>
+                </div>
             </section>
             <section id="push-default" class="topic-section">
                 <h2>6.8 Политика push: push.default</h2>
-                <p>Настройка управляет поведением <code>git push</code> без аргументов (<code>simple</code>, <code>current</code>, <code>upstream</code>, <code>matching</code>). Рекомендуется <code>simple</code> для безопасности.</p>
+                <p><code>git push</code> без аргументов должен сам выбрать, какую ветку и куда отправлять. С Git 2.0 значение по умолчанию — <code>simple</code>: пушится только текущая ветка, и только если у неё есть upstream с тем же именем. Так вы не отправите случайно все локальные эксперименты и не попадёте в чужую ветку с похожим названием.</p>
+                <p>Другие режимы встречаются в старых инструкциях. <code>current</code> шлёт текущую ветку в одноимённую на remote, даже если upstream смотрит в другое место. <code>upstream</code> шлёт туда, куда записан upstream, даже если имена различаются. <code>matching</code> — старое поведение: отправить все локальные ветки, у которых на сервере есть тёзка. Для учёбы и командной работы оставляйте <code>simple</code>.</p>
+                <div class="code-example">
+<pre><code class="bash">git config --global --get push.default
+# simple
+</code></pre>
+                </div>
+                <p>Пустой вывод значит, что явная настройка не записана и действует встроенный <code>simple</code>. Печатать <code>matching</code> на современной машине — повод проверить, не подхватился ли древний <code>~/.gitconfig</code>.</p>
+                <div class="exercise">
+                    <h4>Задание: какая политика push</h4>
+                    <ol>
+                        <li>Выполните <code>git config --show-origin --get push.default</code>.</li>
+                        <li>Если строка есть, прочитайте значение после имени файла. Если строки нет, политика — встроенный <code>simple</code>.</li>
+                        <li>Не меняйте значение на <code>matching</code>: следующий <code>git push</code> без аргументов отправил бы каждую одноимённую ветку.</li>
+                    </ol>
+                </div>
             </section>
             <section id="prune" class="topic-section">
                 <h2>6.9 Prune и обслуживание ссылок</h2>
-                <p><code>git fetch --prune</code> удаляет локальные ссылки на удалённые ветки, которые были удалены на сервере. Полезно для гигиены репозитория.</p>
+                <p>Когда на сервере удалили ветку, ваша закладка <code>origin/feature/old</code> сама не исчезает. <code>git fetch</code> по умолчанию только добавляет и двигает закладки, но не вычищает те, которых на сервере больше нет. Список <code>git branch -r</code> начинает врать: кажется, что чужая работа ещё жива.</p>
+                <p><code>--prune</code> при fetch сравнивает закладки со списком веток сервера и удаляет лишние имена. Файлы и ваши локальные ветки он не трогает. Отдельная команда <code>git remote prune origin</code> делает только уборку, без скачивания новых коммитов.</p>
+                <div class="code-example">
+<pre><code class="bash">git fetch --prune origin
+# From github.com:user/repo
+#  - [deleted]         (none)     -&gt; origin/feature/old
+
+git branch -r
+#   origin/HEAD -&gt; origin/main
+#   origin/main
+</code></pre>
+                </div>
+                <p>Строка <code>[deleted]</code> относится к закладке <code>origin/...</code>. Локальная <code>feature/old</code>, если вы её создавали у себя, останется, пока вы сами не выполните <code>git branch -d</code>.</p>
+                <div class="exercise">
+                    <h4>Задание: убрать чужое имя</h4>
+                    <ol>
+                        <li>Посмотрите <code>git branch -r</code> и запомните список.</li>
+                        <li>Выполните <code>git fetch --prune</code>.</li>
+                        <li>Повторите <code>git branch -r</code>. Исчезнуть могут только строки <code>origin/...</code>, которых уже нет на сервере. Ваша текущая ветка и файлы на месте — это подтвердит <code>git status</code>.</li>
+                    </ol>
+                </div>
             </section>
             <section id="shallow-partial" class="topic-section">
                 <h2>6.10 Shallow и Partial clone</h2>
-                <p><strong>Shallow clone</strong> (параметры глубины) ограничивает историю для экономии времени/трафика. <strong>Partial clone</strong> и фильтры (promisor) позволяют отложенную загрузку больших файлов.</p>
+                <p>Полный клон тащит каждый снимок. На большом репозитории это долго и тяжело для диска. Shallow clone обрывает историю: <code>--depth 1</code> оставляет один последний коммит на выбранных ветках. В логе не будет родителей, <code>git log</code> покажет одну запись, а часть команд, которым нужна глубокая история (например, blame через старые переименования), ответит неполно. Позже историю можно дорастить: <code>git fetch --deepen=50</code> или <code>git fetch --unshallow</code>.</p>
+                <p>Partial clone режет не глубину, а состав объектов. <code>--filter=blob:none</code> скачивает коммиты и деревья сразу, а байты файлов — когда они правда нужны в рабочей папке. Сервер должен уметь такой фильтр (GitHub умеет). Экономия видна на репозиториях с крупными бинарниками: первый клон маленький, первый <code>git checkout</code> редкого файла идёт в сеть.</p>
+                <div class="code-example">
+<pre><code class="bash">git clone --depth 1 https://github.com/user/repo.git repo-shallow
+cd repo-shallow
+git rev-list --count HEAD
+# 1
+
+git log --oneline
+# f7caf65 (HEAD -&gt; main, origin/main) feat: add README
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: один коммит в логе</h4>
+                    <ol>
+                        <li>Склонируйте любой публичный учебный репозиторий с <code>--depth 1</code> в отдельную папку.</li>
+                        <li>Выполните <code>git rev-list --count HEAD</code>.</li>
+                        <li>Ответ <code>1</code> и одна строка в <code>git log --oneline</code> — признак shallow-клона, а не пустого проекта. Рядом <code>git status</code> по-прежнему показывает ветку и чистую рабочую папку.</li>
+                    </ol>
+                </div>
             </section>
             <section id="credentials" class="topic-section">
                 <h2>6.11 URL‑схемы и credential helpers</h2>
-                <p>Форматы URL (SSH/HTTPS), хранение и кэширование учётных данных через <em>credential helpers</em> (Windows/MacOS keychain, менеджеры). Безопасность секретов — ключевой аспект работы с удалёнными.</p>
+                <p>Адрес remote бывает двух видов. SSH выглядит как <code>git@github.com:user/repo.git</code>: пароль каждый раз не спрашивают, если в агенте лежит ключ из модуля про SSH. HTTPS выглядит как <code>https://github.com/user/repo.git</code>: сервер просит логин и personal access token. Пароль от сайта GitHub в это поле больше не принимают.</p>
+                <p>Повторять token на каждый push не нужно. Credential helper — программа, которой Git отдаёт секрет на хранение и потом спрашивает его снова. На Windows с Git for Windows это обычно Git Credential Manager (<code>manager</code>): он кладёт token в системное хранилище, не в текст репозитория. В URL пароль писать нельзя: он попадёт в <code>.git/config</code> и в историю оболочки.</p>
+                <div class="code-example">
+<pre><code class="bash">git remote -v
+# origin  https://github.com/user/repo.git (fetch)
+# origin  https://github.com/user/repo.git (push)
+
+git config --global --get credential.helper
+# manager
+</code></pre>
+                </div>
+                <div class="exercise">
+                    <h4>Задание: схема и helper, без секретов</h4>
+                    <ol>
+                        <li>Выполните <code>git remote -v</code> и определите, SSH это или HTTPS.</li>
+                        <li>Выполните <code>git config --show-origin --get credential.helper</code>.</li>
+                        <li>В вывод не копируйте token. Достаточно имени helper (<code>manager</code>, <code>osxkeychain</code>, <code>store</code> или <code>cache</code>) и того, что в URL после <code>https://</code> нет двоеточия с паролем.</li>
+                    </ol>
+                </div>
             </section>
         </main>
     </div>
@@ -384,6 +490,6 @@ git remote set-url origin git@github.com:user/repo.git</code></pre>
         </div>
     </div>
 
-    <script src="../../courses.js?v=20260602-sidebar"></script>
+    <script src="../../courses.js?v=20261207-theme"></script>
 </body>
 </html> 
