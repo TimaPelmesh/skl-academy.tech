@@ -1,3 +1,5 @@
+@import url('page-flow.css?v=20261229-flow');
+
 body {
   font-family: 'Montserrat', sans-serif;
   background-color: #f8fafc;
@@ -2739,8 +2741,8 @@ body.mobile-search-open {
   background: #ffffff;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-bottom: 1px solid #e6e6ea;
-  box-shadow: none;
+  border-bottom: 0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
 }
 
 @media (min-width: 768px) {

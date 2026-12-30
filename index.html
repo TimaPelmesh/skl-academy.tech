@@ -150,7 +150,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Critical site styles first to reduce FOUC -->
-    <link rel="stylesheet" href="styles.css?v=20261207-nav2">
+    <link rel="stylesheet" href="styles.css?v=20261229-flow">
 
   <!-- Preconnect for fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -279,7 +279,6 @@
   <section class="home-hero" aria-labelledby="home-hero-title">
     <div class="home-hero__inner">
       <div class="home-hero__copy">
-        <p class="home-hero__kicker">Бесплатно · без регистрации</p>
         <h1 id="home-hero-title" class="home-hero__title">Освой ключевые IT-навыки с нуля</h1>
         <p class="home-hero__lead">Уроки с примерами кода: сети, Python, Linux, веб и администрирование. Открыл тему — читаешь и сразу видишь команды.</p>
         <div class="home-hero__actions">
@@ -623,7 +622,6 @@
         </div>
       </div>
 
-      <!-- Тренажер Bash и PowerShell переехал в desk -->
       <div class="course-card h-full">
         <div class="p-6">
           <div class="flex items-center">
@@ -631,19 +629,45 @@
               <i class="fas fa-terminal text-green-600 text-xl"></i>
             </div>
             <div class="ml-4">
-              <h3 class="text-xl font-medium text-gray-900">Тренажер Bash и PowerShell</h3>
+              <h3 class="text-xl font-medium text-gray-900">Тренажёр Bash</h3>
             </div>
           </div>
           <div class="mt-4">
-            <p class="text-gray-600">Тренажер по bash и PowerShell переехал в новый концепт — рабочий стол с приложениями и терминалом. Удобнее и нагляднее.</p>
+            <p class="text-gray-600">Командная строка Linux для демонстрационного экзамена: имя хоста, адреса, маршруты, NAT, SSH и диагностика.</p>
           </div>
           <div class="mt-6 flex space-x-4 course-card-actions">
             <button type="button" class="course-button-secondary" data-modal-target="modal-linux-commands">
               Подробнее
               <i class="fas fa-info-circle ml-2"></i>
             </button>
-            <a href="desk/" class="course-button">
-              Попробовать
+            <a href="sandbox/linux-commands/" class="course-button">
+              Открыть
+              <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="course-card h-full">
+        <div class="p-6">
+          <div class="flex items-center">
+            <div class="course-icon-container flex-shrink-0 bg-gray-100 p-3 rounded-xl">
+              <i class="fas fa-network-wired text-indigo-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-xl font-medium text-gray-900">Тренажёр EcoRouter</h3>
+            </div>
+          </div>
+          <div class="mt-4">
+            <p class="text-gray-600">Консоль EcoRouter для демонстрационного экзамена: адреса, порты, GRE, OSPF, NAT, DHCP и часовой пояс на HQ-RTR и BR-RTR.</p>
+          </div>
+          <div class="mt-6 flex space-x-4 course-card-actions">
+            <button type="button" class="course-button-secondary" data-modal-target="modal-eco-router">
+              Подробнее
+              <i class="fas fa-info-circle ml-2"></i>
+            </button>
+            <a href="sandbox/eco-router/" class="course-button">
+              Открыть
               <i class="fas fa-arrow-right ml-2"></i>
             </a>
           </div>
@@ -1341,26 +1365,50 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Тренажер Bash и PowerShell переехал в desk -->
   <div class="modal" id="modal-linux-commands">
     <div class="modal-backdrop"></div>
     <div class="modal-content">
       <div class="modal-header">
-        <h3><i class="fas fa-terminal text-green-600 mr-3"></i>Тренажер Bash и PowerShell</h3>
+        <h3><i class="fas fa-terminal text-green-600 mr-3"></i>Тренажёр Bash</h3>
         <button class="modal-close"><i class="fas fa-times"></i></button>
       </div>
       <div class="modal-body">
         <div class="modal-section">
-          <p class="modal-lead">Тренажер по bash и PowerShell переехал в новый концепт — интерактивный рабочий стол (desk). Там есть терминал и приложения в одном интерфейсе, так что практиковать команды удобнее.</p>
+          <p class="modal-lead">Симулятор Bash по сценариям демонстрационного экзамена. PowerShell в этом тренажёре нет.</p>
         </div>
         <div class="modal-divider"></div>
         <div class="modal-section">
-          <p class="text-gray-600">Перейдите на рабочий стол и откройте терминал или нужное приложение из меню.</p>
+          <p class="text-gray-600">Задания идут по шагам: имя хоста, адрес и шлюз, DNS, NAT, учётная запись, SSH, часовой пояс и проверка. У каждого шага есть подсказка.</p>
         </div>
       </div>
       <div class="modal-footer">
-        <a href="desk/" class="course-button">
-          Перейти на рабочий стол
+        <a href="sandbox/linux-commands/" class="course-button">
+          Открыть тренажёр
+          <i class="fas fa-arrow-right ml-2"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-eco-router">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-network-wired text-indigo-600 mr-3"></i>Тренажёр EcoRouter</h3>
+        <button class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <p class="modal-lead">Симулятор консоли EcoRouter по сценариям HQ-RTR и BR-RTR.</p>
+        </div>
+        <div class="modal-divider"></div>
+        <div class="modal-section">
+          <p class="text-gray-600">Этапы идут слева: вход в настройку, адреса, порты, маршрут, GRE, OSPF, NAT, DHCP и часовой пояс. У каждого шага есть подсказка.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="sandbox/eco-router/" class="course-button">
+          Открыть тренажёр
           <i class="fas fa-arrow-right ml-2"></i>
         </a>
       </div>

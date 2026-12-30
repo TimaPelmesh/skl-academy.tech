@@ -6,6 +6,18 @@
 (function() {
     const COURSE_ID = (document.body && document.body.getAttribute('data-course')) || 'default';
 
+    (function polishCourseHeader() {
+        var header = document.querySelector('header');
+        var title = header && header.querySelector('.header-title');
+        if (!header || !title || header.querySelector('.header-brand')) return;
+        var icon = document.querySelector('link[rel="icon"]');
+        var brand = document.createElement('a');
+        brand.className = 'header-brand';
+        brand.href = '/';
+        brand.innerHTML = '<img src="' + (icon ? icon.getAttribute('href') : '/images/icon.ico') + '" alt=""><span>SKL Academy</span>';
+        header.insertBefore(brand, title);
+    })();
+
     // Переключение боковой панели (кнопка, свайп, затемнение)
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
@@ -251,10 +263,11 @@
                 e.stopPropagation();
                 this.classList.toggle('active');
                 if (subtopics && subtopics.classList.contains('subtopics')) {
-                    if (subtopics.style.maxHeight && subtopics.style.maxHeight !== '0px' && subtopics.style.maxHeight !== '') {
-                        subtopics.style.maxHeight = null;
+                    if (subtopics.style.maxHeight === '0px') {
+                        subtopics.style.maxHeight = 'none';
                     } else {
-                        subtopics.style.maxHeight = subtopics.scrollHeight + 'px';
+                        subtopics.style.maxHeight = '0px';
+                        subtopics.style.overflow = 'hidden';
                     }
                 }
             });
@@ -335,10 +348,11 @@
         setTimeout(function() {
             initSidebarInteractions();
             setActiveSection();
-            // В курсе «Веб» на каждой странице раскрыты все модули (подпункты видны), как удобная навигация
-            if (COURSE_ID === 'web' && sidebar) {
+            if (sidebar) {
                 sidebar.querySelectorAll('.subtopics').forEach(function(el) {
-                    el.style.maxHeight = '9999px';
+                    el.style.maxHeight = 'none';
+                    var btn = el.previousElementSibling;
+                    if (btn && btn.classList.contains('topic-btn')) btn.classList.add('active');
                 });
             }
         }, 100);
@@ -393,7 +407,7 @@
                 fab.className = 'contact-fab';
                 fab.title = 'Есть вопросы?';
                 fab.setAttribute('aria-label', 'Открыть контакты');
-                fab.textContent = 'i';
+                fab.innerHTML = '<span class="contact-fab-icon contact-fab-i" aria-hidden="true">i</span><span class="contact-fab-icon contact-fab-x" aria-hidden="true">×</span>';
                 frag.appendChild(fab);
             }
             if (!card) {
@@ -411,7 +425,9 @@
                 card.classList.toggle('active', willOpen);
                 fab.classList.toggle('is-open', willOpen);
                 card.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
-                fab.textContent = willOpen ? '×' : 'i';
+                if (!fab.querySelector('.contact-fab-icon')) {
+                    fab.innerHTML = '<span class="contact-fab-icon contact-fab-i" aria-hidden="true">i</span><span class="contact-fab-icon contact-fab-x" aria-hidden="true">×</span>';
+                }
                 fab.setAttribute('aria-label', willOpen ? 'Закрыть контакты' : 'Открыть контакты');
                 fab.setAttribute('title', willOpen ? 'Закрыть' : 'Есть вопросы?');
             }
@@ -447,16 +463,41 @@
     // Тема (светлая/тёмная). Цветовая схема — только фиолетовая (#4f46e5)
     var themeKey = 'skl-course-theme';
 
+    var themeAnimating = false;
+
     function toggleCourseTheme() {
         var body = document.body;
+        var root = document.documentElement;
+        if (themeAnimating) return;
         var willBeDark = !body.classList.contains('dark-theme');
 
         function apply() {
             body.classList.toggle('dark-theme', willBeDark);
+            root.classList.toggle('theme-dark-pending', willBeDark);
             localStorage.setItem(themeKey, willBeDark ? 'dark' : 'light');
         }
 
+        var reduceMotion = false;
+        try {
+            reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {}
+
+        if (!reduceMotion && typeof document.startViewTransition === 'function') {
+            themeAnimating = true;
+            root.classList.add('theme-animating');
+            var transition = document.startViewTransition(apply);
+            transition.finished.finally(function() {
+                root.classList.remove('theme-animating');
+                themeAnimating = false;
+            });
+            return;
+        }
+
+        body.classList.add('theme-switching');
         apply();
+        window.setTimeout(function() {
+            body.classList.remove('theme-switching');
+        }, 280);
     }
 
     (function themeAndColorSwitcher() {

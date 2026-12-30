@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр EcoRouter — демонстрационный экзамен | SKL Academy</title>
+  <meta name="description" content="Тренажёр EcoRouter: имя, адреса, порты, GRE, OSPF, NAT, DHCP и часовой пояс для демонстрационного экзамена.">
+  <link rel="canonical" href="https://skl-academy.tech/sandbox/eco-router/">
+  <link rel="icon" href="../../images/icon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      if (localStorage.getItem('skl-course-theme') === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../trainer.css?v=20261230-bash13">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../../index.html" aria-label="SKL Academy — на главную" title="На главную">
+      <img src="../../images/icon.ico" alt="">
+      <span>SKL Academy</span>
+    </a>
+    <div class="top-title">
+      <h1>Тренажёр EcoRouter</h1>
+      <p>Имя, адреса, туннель, OSPF и NAT.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16h1.5v3H12V2Zm0 17h1.5v3H12v-3ZM2 11h3v1.5H2V11Zm17 0h3v1.5h-3V11ZM4.2 4.2l2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1Zm13.5 13.5 2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1ZM4.2 19.8l1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Zm13.5-13.5 1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Z"/></svg>
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z"/></svg>
+      </button>
+      <div class="progress-box" aria-live="polite">
+        <span id="progress-label">0%</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <button type="button" class="ghost-btn" id="reset-progress">Сбросить прогресс</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side" aria-label="Уровни">
+      <div class="levels">
+        <p class="side-caption">Уровни</p>
+        <div class="road" id="road"></div>
+      </div>
+    </aside>
+
+    <main class="work">
+      <header class="lesson-head">
+        <p class="case-place"><span id="host-label">HQ-RTR</span> · <span id="case-skill">Вход</span></p>
+        <h2 id="task-title">Задание</h2>
+        <p id="task-goal"></p>
+      </header>
+      <div class="practice-row">
+        <section class="brief">
+          <div class="brief-head">
+            <p class="kicker">Практика</p>
+            <div class="brief-tools">
+              <p class="step-count" id="step-count">Шаг 1 из 1</p>
+              <button type="button" id="hint-btn">
+                <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.8c-.6.5-1 1.2-1.1 2.2h-4.8c-.1-1-.5-1.7-1.1-2.2A6 6 0 0 1 12 3Z"/></svg>
+                <span>Подсказка</span>
+              </button>
+            </div>
+          </div>
+          <ol class="step-list" id="step-list"></ol>
+          <p class="now" id="now-step"></p>
+          <p class="status" id="status" role="status"></p>
+          <div class="recap" id="recap" hidden>
+            <p class="brief-label">Что закрепили</p>
+            <ul id="recap-list"></ul>
+          </div>
+        </section>
+        <aside class="facts-panel" aria-label="Справка">
+          <p class="side-caption">Справка</p>
+          <div class="facts" id="case-facts"></div>
+          <button type="button" class="restart-btn" id="reset-task">Начать уровень заново</button>
+        </aside>
+      </div>
+
+      <section class="term-wrap">
+        <div class="term-bar">
+          <span>Консоль EcoRouter</span>
+          <span>Tab дополняет команду · ↑↓ история · help — список</span>
+        </div>
+        <div class="terminal" id="terminal" tabindex="0"></div>
+        <form class="prompt" id="prompt-form">
+          <label for="cmd" id="prompt-label">HQ-RTR&gt;</label>
+          <input id="cmd" name="cmd" autocomplete="off" spellcheck="false" aria-label="Команда EcoRouter">
+          <button type="submit">Выполнить</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div class="success-modal" id="success-modal" hidden>
+    <div class="success-card" role="dialog" aria-modal="true" aria-labelledby="success-title">
+      <h2 id="success-title">Уровень закрыт</h2>
+      <p id="success-text"></p>
+      <div class="success-actions">
+        <button type="button" id="success-close">Остаться</button>
+        <button type="button" class="primary" id="success-next">Следующий уровень</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="finish" id="finish" hidden>
+    <div class="finish-card">
+      <p class="brief-label">Итог</p>
+      <h2>Все уровни EcoRouter закрыты</h2>
+      <p>Ниже навыки и команды, которые нужно уметь повторить без тренажёра.</p>
+      <ol id="finish-topics"></ol>
+      <div class="cheat" id="finish-cheat"></div>
+      <div class="success-actions">
+        <button type="button" id="finish-close">Вернуться к практике</button>
+        <button type="button" class="primary" id="finish-again">Пройти ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261230-bash9"></script>
+  <script src="../trainer-ui.js?v=20261230-bash13"></script>
+</body>
+</html>

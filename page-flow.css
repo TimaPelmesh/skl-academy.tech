@@ -1,0 +1,77 @@
+@view-transition {
+  navigation: auto;
+}
+
+html {
+  background: #f8fafc;
+}
+
+html:has(body.dark-theme),
+html.theme-dark-pending {
+  background: #0a0a0a;
+}
+
+header,
+.site-nav {
+  view-transition-name: skl-header;
+}
+
+.sidebar,
+.road-panel {
+  view-transition-name: skl-side;
+}
+
+#content,
+main.work {
+  view-transition-name: skl-main;
+}
+
+::view-transition-group(skl-header),
+::view-transition-group(skl-side) {
+  animation: none;
+}
+
+html:not(:has(#content)):not(:has(.road-panel)) ::view-transition-old(root) {
+  animation: skl-main-out 0.18s ease both;
+}
+
+html:not(:has(#content)):not(:has(.road-panel)) ::view-transition-new(root) {
+  animation: skl-main-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:has(#content):not(.theme-animating) ::view-transition-old(root),
+html:has(#content):not(.theme-animating) ::view-transition-new(root),
+html:has(.road-panel):not(.theme-animating) ::view-transition-old(root),
+html:has(.road-panel):not(.theme-animating) ::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(skl-main) {
+  animation: skl-main-out 0.18s ease both;
+}
+
+::view-transition-new(skl-main) {
+  animation: skl-main-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes skl-main-out {
+  to { opacity: 0; }
+}
+
+@keyframes skl-main-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(skl-main),
+  ::view-transition-new(skl-main) {
+    animation-duration: 0.01ms !important;
+  }
+}

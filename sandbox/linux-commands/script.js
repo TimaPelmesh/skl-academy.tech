@@ -1,1079 +1,677 @@
-// Виртуальная файловая система
-class VirtualFileSystem {
-  constructor() {
-    this.root = {
-      type: 'directory',
-      name: '/',
-      children: {
-        home: {
-          type: 'directory',
-          name: 'home',
-          children: {
-            user: {
-              type: 'directory',
-              name: 'user',
-              children: {
-                documents: {
-                  type: 'directory',
-                  name: 'documents',
-                  children: {
-                    'readme.txt': { type: 'file', name: 'readme.txt', content: 'Добро пожаловать!' },
-                    'notes.txt': { type: 'file', name: 'notes.txt', content: 'Важные заметки' }
-                  }
-                },
-                downloads: {
-                  type: 'directory',
-                  name: 'downloads',
-                  children: {
-                    'file1.zip': { type: 'file', name: 'file1.zip' },
-                    'image.jpg': { type: 'file', name: 'image.jpg' }
-                  }
-                },
-                'test.txt': { type: 'file', name: 'test.txt', content: 'Тестовый файл' }
-              }
-            }
-          }
-        },
-        etc: {
-          type: 'directory',
-          name: 'etc',
-          children: {
-            'config.conf': { type: 'file', name: 'config.conf', content: 'config data' }
-          }
-        },
-        tmp: {
-          type: 'directory',
-          name: 'tmp',
-          children: {}
-        }
+(function () {
+  function fresh() {
+    return {
+      hostname: 'localhost',
+      cwd: '/root',
+      timezone: 'UTC',
+      address: '10.0.0.10/24',
+      sshPort: '22',
+      sshRestarted: false,
+      users: { root: { uid: 0, password: true } },
+      nodes: {
+        '/': 'dir',
+        '/root': 'dir',
+        '/etc': 'dir',
+        '/home': 'dir',
+        '/tmp': 'dir',
+        '/etc/hostname': 'localhost\n',
+        '/etc/sysconfig/network': 'HOSTNAME=localhost\n',
+        '/etc/openssh/sshd_config': 'Port 22\n',
+        '/etc/passwd': 'root:x:0:0:root:/root:/bin/bash\n'
+      },
+      modes: {
+        '/root': '755',
+        '/etc/hostname': '644',
+        '/etc/sysconfig/network': '644',
+        '/etc/openssh/sshd_config': '600'
+      },
+      owners: {
+        '/root': 'root',
+        '/etc/hostname': 'root',
+        '/etc/sysconfig/network': 'root',
+        '/etc/openssh/sshd_config': 'root'
       }
     };
-    this.currentPath = ['home', 'user'];
   }
 
-  getCurrentDir() {
-    let dir = this.root;
-    for (const part of this.currentPath) {
-      dir = dir.children[part];
-    }
-    return dir;
+  let state = fresh();
+
+  function step(text, hints, check) {
+    return { text: text, hints: hints, check: check };
   }
 
-  getPath() {
-    if (this.currentPath.length === 0) return '/';
-    return '/' + this.currentPath.join('/');
+  function normalize(cmd) {
+    return String(cmd || '').replace(/^\s*sudo\s+/, '').replace(/\s+/g, ' ').trim();
   }
 
-  navigate(path) {
-    if (path === '/' || path === '') {
-      this.currentPath = [];
-      return true;
-    }
-    if (path === '~' || path.startsWith('~/')) {
-      this.currentPath = ['home', 'user'];
-      if (path.startsWith('~/')) {
-        const parts = path.slice(2).split('/').filter(p => p);
-        return this.navigateRelative(parts);
-      }
-      return true;
-    }
-    if (path.startsWith('/')) {
-      this.currentPath = [];
-      const parts = path.slice(1).split('/').filter(p => p);
-      return this.navigateRelative(parts);
-    }
-    const parts = path.split('/').filter(p => p);
-    return this.navigateRelative(parts);
+  function unquote(s) {
+    return String(s || '').replace(/^["']|["']$/g, '');
   }
 
-  navigateRelative(parts) {
-    let dir = this.getCurrentDir();
-    for (const part of parts) {
-      if (part === '..') {
-        if (this.currentPath.length > 0) {
-          this.currentPath.pop();
-        }
-        dir = this.getCurrentDir();
-      } else if (part === '.') {
-        continue;
-      } else {
-        if (dir.children && dir.children[part]) {
-          if (dir.children[part].type === 'directory') {
-            this.currentPath.push(part);
-            dir = dir.children[part];
-          } else {
-            return false;
-          }
+  function resolve(path) {
+    if (!path) return state.cwd;
+    let raw = path.charAt(0) === '/' ? path : state.cwd + '/' + path;
+    const parts = [];
+    raw.split('/').forEach(function (part) {
+      if (!part || part === '.') return;
+      if (part === '..') parts.pop();
+      else parts.push(part);
+    });
+    return '/' + parts.join('/');
+  }
+
+  function parent(path) {
+    if (path === '/') return '/';
+    return path.replace(/\/[^/]+$/, '') || '/';
+  }
+
+  function base(path) {
+    return path.split('/').filter(Boolean).pop() || '/';
+  }
+
+  function isDir(path) {
+    return state.nodes[path] === 'dir';
+  }
+
+  function exists(path) {
+    return Object.prototype.hasOwnProperty.call(state.nodes, path);
+  }
+
+  function listDir(path) {
+    const prefix = path === '/' ? '/' : path + '/';
+    return Object.keys(state.nodes).filter(function (key) {
+      return key !== path && key.indexOf(prefix) === 0 && key.slice(prefix.length).indexOf('/') === -1;
+    }).map(base).sort();
+  }
+
+  function ensureDir(path) {
+    if (!exists(path)) state.nodes[path] = 'dir';
+  }
+
+  const tasks = [
+    {
+      id: 'look',
+      title: 'Осмотритесь',
+      skill: 'Первые команды',
+      goal: 'Сначала просто посмотрите, где вы находитесь. Три короткие команды ничего не меняют: они показывают каталог, пользователя и имя машины.',
+      recap: ['pwd печатает текущий каталог.', 'whoami печатает имя пользователя.', 'hostname печатает имя машины.'],
+      steps: [
+        step('Узнайте текущий каталог командой pwd.', ['pwd'], function (s, cmd) { return cmd === 'pwd'; }),
+        step('Узнайте, под кем вы вошли: whoami.', ['whoami'], function (s, cmd) { return cmd === 'whoami'; }),
+        step('Посмотрите имя машины: hostname.', ['hostname'], function (s, cmd) { return cmd === 'hostname'; })
+      ]
+    },
+    {
+      id: 'name',
+      title: 'Имя машины',
+      skill: 'Переименовать',
+      goal: 'Машину можно переименовать. Сначала имя меняют командой, потом ту же строку записывают в файл, иначе после перезагрузки вернётся localhost.',
+      recap: ['hostnamectl set-hostname меняет имя сразу.', 'В /etc/sysconfig/network пишут HOSTNAME=linux-box.', 'Проверка — снова hostname.'],
+      steps: [
+        step('Смените имя на linux-box.', ['hostnamectl set-hostname linux-box'], function (s) { return s.hostname === 'linux-box'; }),
+        step('Запишите HOSTNAME=linux-box в /etc/sysconfig/network.', ['echo "HOSTNAME=linux-box" > /etc/sysconfig/network'], function (s) {
+          return /HOSTNAME=linux-box/.test(s.nodes['/etc/sysconfig/network'] || '');
+        }),
+        step('Проверьте имя командой hostname.', ['hostname'], function (s, cmd) { return cmd === 'hostname' && s.hostname === 'linux-box'; })
+      ]
+    },
+    {
+      id: 'dirs',
+      title: 'Каталоги',
+      skill: 'Ходить по папкам',
+      goal: 'Каталог — это папка. ls показывает содержимое, mkdir создаёт папку, cd переходит внутрь.',
+      recap: ['ls показывает файлы текущего каталога.', 'mkdir lesson создаёт папку lesson.', 'cd lesson переходит в эту папку.'],
+      steps: [
+        step('Посмотрите содержимое текущего каталога: ls.', ['ls'], function (s, cmd) { return cmd === 'ls' || cmd === 'ls -l'; }),
+        step('Создайте каталог lesson.', ['mkdir lesson'], function (s) { return isDir('/root/lesson'); }),
+        step('Перейдите в каталог lesson.', ['cd lesson'], function (s) { return s.cwd === '/root/lesson'; })
+      ]
+    },
+    {
+      id: 'files',
+      title: 'Файлы',
+      skill: 'Создать и прочитать',
+      goal: 'Файл можно создать текстом и сразу прочитать. echo пишет строку, cat показывает содержимое, cp делает копию.',
+      recap: ['echo "текст" > файл создаёт файл.', 'cat файл читает файл.', 'cp делает копию с новым именем.'],
+      steps: [
+        step('Создайте файл note.txt со строкой hello.', ['Сначала можно вернуться в /root командой cd /root.', 'echo "hello" > note.txt'], function (s) {
+          return /hello/.test(s.nodes[resolve('note.txt')] || s.nodes['/root/lesson/note.txt'] || s.nodes['/root/note.txt'] || '');
+        }),
+        step('Прочитайте файл note.txt.', ['cat note.txt'], function (s, cmd) { return /^cat\b/.test(cmd) && /note\.txt/.test(cmd); }),
+        step('Скопируйте note.txt в copy.txt.', ['cp note.txt copy.txt'], function (s) {
+          return exists(resolve('copy.txt')) || exists('/root/copy.txt') || exists('/root/lesson/copy.txt');
+        })
+      ]
+    },
+    {
+      id: 'move',
+      title: 'Перенос и удаление',
+      skill: 'Навести порядок',
+      goal: 'mv переименовывает или переносит файл. rm удаляет файл. После удаления файла уже нет.',
+      recap: ['mv старое новое переименовывает файл.', 'rm файл удаляет файл.', 'ls помогает проверить результат.'],
+      steps: [
+        step('Переименуйте copy.txt в old.txt.', ['mv copy.txt old.txt'], function (s) {
+          return (exists('/root/old.txt') || exists('/root/lesson/old.txt')) && !exists('/root/copy.txt') && !exists('/root/lesson/copy.txt');
+        }),
+        step('Удалите old.txt.', ['rm old.txt'], function (s) {
+          return !exists('/root/old.txt') && !exists('/root/lesson/old.txt');
+        }),
+        step('Проверьте список файлов командой ls.', ['ls'], function (s, cmd) { return cmd === 'ls' || cmd === 'ls -l'; })
+      ]
+    },
+    {
+      id: 'rights',
+      title: 'Права',
+      skill: 'Кто может читать',
+      goal: 'У каждого файла есть права. ls -l показывает их, chmod меняет. Число 644 значит: владелец читает и пишет, остальные только читают.',
+      recap: ['ls -l показывает права.', 'chmod 644 файл ставит обычные права текстового файла.', 'chmod 600 закрывает файл от остальных.'],
+      steps: [
+        step('Посмотрите права файлов: ls -l.', ['ls -l'], function (s, cmd) { return cmd === 'ls -l'; }),
+        step('Поставьте файлу note.txt права 644.', ['chmod 644 note.txt'], function (s) {
+          return s.modes['/root/note.txt'] === '644' || s.modes['/root/lesson/note.txt'] === '644';
+        }),
+        step('Закройте note.txt правами 600.', ['chmod 600 note.txt'], function (s) {
+          return s.modes['/root/note.txt'] === '600' || s.modes['/root/lesson/note.txt'] === '600';
+        })
+      ]
+    },
+    {
+      id: 'users',
+      title: 'Пользователь',
+      skill: 'Завести учётку',
+      goal: 'Нового пользователя создают командой useradd, пароль задают через passwd, сведения смотрят командой id.',
+      recap: ['useradd student создаёт пользователя.', 'passwd student задаёт пароль.', 'id student показывает номер и группы.'],
+      steps: [
+        step('Создайте пользователя student.', ['useradd student'], function (s) { return !!s.users.student; }),
+        step('Задайте пароль пользователю student.', ['passwd student'], function (s) { return s.users.student && s.users.student.password; }),
+        step('Посмотрите сведения о student.', ['id student'], function (s, cmd) { return cmd === 'id student' && !!s.users.student; })
+      ]
+    },
+    {
+      id: 'owner',
+      title: 'Владелец',
+      skill: 'Чей файл',
+      goal: 'У файла есть владелец. chown меняет владельца. Сначала пользователь уже должен существовать.',
+      recap: ['chown student файл делает владельцем student.', 'ls -l показывает владельца рядом с правами.'],
+      steps: [
+        step('Сделайте владельцем note.txt пользователя student.', ['chown student note.txt'], function (s) {
+          return s.owners['/root/note.txt'] === 'student' || s.owners['/root/lesson/note.txt'] === 'student';
+        }),
+        step('Проверьте владельца командой ls -l.', ['ls -l'], function (s, cmd) { return cmd === 'ls -l'; })
+      ]
+    },
+    {
+      id: 'proc',
+      title: 'Процессы и службы',
+      skill: 'Что запущено',
+      goal: 'ps показывает процессы. systemctl status показывает, запущена ли служба. Это первые команды диагностики.',
+      recap: ['ps aux показывает процессы.', 'systemctl status sshd показывает службу SSH.', 'Служба active значит, что она работает.'],
+      steps: [
+        step('Посмотрите процессы: ps aux.', ['ps aux'], function (s, cmd) { return cmd === 'ps' || cmd === 'ps aux'; }),
+        step('Посмотрите службу SSH: systemctl status sshd.', ['systemctl status sshd'], function (s, cmd) { return cmd.indexOf('systemctl status sshd') === 0; }),
+        step('Найдите процесс sshd через конвейер.', ['ps aux | grep sshd'], function (s, cmd) { return /ps\b/.test(cmd) && /\|/.test(cmd) && /grep\b/.test(cmd) && /sshd/.test(cmd); })
+      ]
+    },
+    {
+      id: 'redir',
+      title: 'Запись и поиск',
+      skill: 'Перенаправление',
+      goal: 'Один знак > перезаписывает файл, два знака >> дописывают строку. grep ищет текст внутри файла.',
+      recap: ['> создаёт файл заново.', '>> дописывает строку в конец.', 'grep слово файл ищет строку.'],
+      steps: [
+        step('Запишите в файл list.txt строку one.', ['echo "one" > list.txt'], function (s) {
+          return /one/.test(s.nodes['/root/list.txt'] || s.nodes['/root/lesson/list.txt'] || '');
+        }),
+        step('Допишите в list.txt строку two.', ['echo "two" >> list.txt'], function (s) {
+          const t = s.nodes['/root/list.txt'] || s.nodes['/root/lesson/list.txt'] || '';
+          return /one/.test(t) && /two/.test(t);
+        }),
+        step('Найдите строку two в list.txt.', ['grep two list.txt'], function (s, cmd) { return /^grep\b/.test(cmd) && /two/.test(cmd); }),
+        step('Отфильтруйте список файлов конвейером: ls | grep list.', ['ls | grep list'], function (s, cmd) { return /^ls\b/.test(cmd) && /\|/.test(cmd) && /grep\b/.test(cmd); })
+      ]
+    },
+    {
+      id: 'find',
+      title: 'Поиск файлов',
+      skill: 'Найти файл',
+      goal: 'find ищет файлы по имени. Это удобно, когда файл лежит не в текущей папке.',
+      recap: ['find /root -name note.txt ищет файл по имени.', 'Поиск можно запускать из любого каталога.'],
+      steps: [
+        step('Найдите файл note.txt внутри /root.', ['find /root -name note.txt'], function (s, cmd) { return /^find\b/.test(cmd) && /note\.txt/.test(cmd); }),
+        step('Найдите файл list.txt внутри /root.', ['find /root -name list.txt'], function (s, cmd) { return /^find\b/.test(cmd) && /list\.txt/.test(cmd); })
+      ]
+    },
+    {
+      id: 'net',
+      title: 'Сеть',
+      skill: 'Адрес и проверка',
+      goal: 'ip addr показывает адреса. ping проверяет, отвечает ли другой узел. Сначала смотрят адрес, потом проверяют связь.',
+      recap: ['ip addr показывает интерфейсы и адреса.', 'ping 10.0.0.1 проверяет доступность шлюза.'],
+      steps: [
+        step('Посмотрите адреса: ip addr.', ['ip addr'], function (s, cmd) { return /^ip\b/.test(cmd); }),
+        step('Проверьте шлюз: ping 10.0.0.1.', ['ping 10.0.0.1'], function (s, cmd) { return /^ping\b/.test(cmd) && /10\.0\.0\.1/.test(cmd); }),
+        step('Посмотрите открытые порты: ss -tuln.', ['ss -tuln'], function (s, cmd) { return /^ss\b/.test(cmd); })
+      ]
+    },
+    {
+      id: 'ssh',
+      title: 'Служба SSH',
+      skill: 'Порт и перезапуск',
+      goal: 'Настройки SSH лежат в файле. Сначала дописывают новый порт, потом перезапускают службу, иначе старый порт останется.',
+      recap: ['Порт пишут строкой Port 2222 в sshd_config.', 'После правки службу перезапускают.', 'status показывает, что служба снова работает.'],
+      steps: [
+        step('Допишите Port 2222 в /etc/openssh/sshd_config.', ['echo "Port 2222" >> /etc/openssh/sshd_config'], function (s) {
+          return /Port 2222/.test(s.nodes['/etc/openssh/sshd_config'] || '');
+        }),
+        step('Перезапустите службу SSH.', ['systemctl restart sshd'], function (s) { return s.sshRestarted && s.sshPort === '2222'; }),
+        step('Проверьте службу: systemctl status sshd.', ['systemctl status sshd'], function (s, cmd) { return cmd.indexOf('systemctl status sshd') === 0 && s.sshPort === '2222'; })
+      ]
+    },
+    {
+      id: 'time',
+      title: 'Время',
+      skill: 'Часовой пояс',
+      goal: 'Часовой пояс задают один раз и сразу проверяют. timedatectl без аргументов показывает текущие настройки.',
+      recap: ['timedatectl set-timezone Europe/Moscow ставит пояс.', 'timedatectl показывает текущий пояс.'],
+      steps: [
+        step('Поставьте часовой пояс Europe/Moscow.', ['timedatectl set-timezone Europe/Moscow'], function (s) { return s.timezone === 'Europe/Moscow'; }),
+        step('Проверьте пояс командой timedatectl.', ['timedatectl'], function (s, cmd) { return cmd === 'timedatectl' && s.timezone === 'Europe/Moscow'; })
+      ]
+    },
+    {
+      id: 'script',
+      title: 'Первый скрипт',
+      skill: 'Собрать команды',
+      goal: 'Скрипт — это файл с командами. Его делают исполняемым и запускают. Так несколько шагов собираются в один навык.',
+      recap: ['Скрипт начинается со строки #!/bin/bash.', 'chmod +x делает файл запускаемым.', './hello.sh запускает скрипт из текущего каталога.'],
+      steps: [
+        step('Создайте файл hello.sh со строкой echo hello.', ['echo "echo hello" > hello.sh'], function (s) {
+          return /echo hello/.test(s.nodes['/root/hello.sh'] || s.nodes['/root/lesson/hello.sh'] || '');
+        }),
+        step('Сделайте hello.sh исполняемым.', ['chmod +x hello.sh'], function (s) {
+          return s.modes['/root/hello.sh'] === '755' || s.modes['/root/lesson/hello.sh'] === '755';
+        }),
+        step('Запустите скрипт: ./hello.sh.', ['./hello.sh'], function (s, cmd) { return cmd === './hello.sh' || cmd === 'bash hello.sh'; })
+      ]
+    }
+  ];
+
+  const icons = {
+    look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>',
+    name: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10l6 5-6 5H4z"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/></svg>',
+    dirs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h7l2 2h9v10H3z"/></svg>',
+    files: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+    move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h12"/><path d="M12 8l4 4-4 4"/><path d="M20 6v12"/></svg>',
+    rights: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    owner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="3"/><path d="M4 19c1-3 3-4.5 5-4.5"/><path d="M14 8h6M17 5v6"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>',
+    proc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14h3l2-6 3 10 2-4h6"/></svg>',
+    redir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h10l4 5-4 5H5z"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5"/></svg>',
+    net: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    ssh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3"/><path d="M11 12h9v3M16 12v3"/></svg>',
+    time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>',
+    script: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/></svg>'
+  };
+
+  function promptText() {
+    const short = state.cwd === '/root' ? '~' : base(state.cwd);
+    return 'root@' + state.hostname + ':' + short + '#';
+  }
+
+  function run(raw) {
+    const cmd = normalize(raw);
+    if (!cmd) return '';
+    if (cmd.indexOf('|') !== -1) {
+      const parts = cmd.split('|').map(function (part) { return part.trim(); }).filter(Boolean);
+      if (parts.length < 2) return 'конвейер: нужна команда слева и справа';
+      let out = run(parts[0]);
+      for (let i = 1; i < parts.length; i++) {
+        const next = parts[i];
+        if (next.indexOf('grep ') === 0) {
+          const word = unquote(next.slice(5).split(' ')[0]);
+          out = String(out || '').split('\n').filter(function (line) { return line.indexOf(word) !== -1; }).join('\n');
         } else {
-            return false;
+          return next.split(' ')[0] + ': после | в тренажёре поддерживается grep';
         }
       }
+      return out;
     }
-    return true;
-  }
-
-  list(path = null) {
-    const targetDir = path ? this.resolvePath(path) : this.getCurrentDir();
-    if (!targetDir || !targetDir.children) return [];
-    return Object.values(targetDir.children);
-  }
-
-  resolvePath(path) {
-    if (!path) return this.getCurrentDir();
-    if (path === '/') return this.root;
-    if (path === '~' || path === '~/') {
-      return this.root.children.home?.children.user || null;
+    if (cmd === 'help') {
+      return 'pwd, ls, cd, mkdir, cat, echo, cp, mv, rm, chmod, chown, whoami, hostname, hostnamectl, useradd, passwd, id, ps, grep, find, ip, ping, ss, systemctl, timedatectl, clear';
     }
-    
-    const parts = path.startsWith('/') 
-      ? path.slice(1).split('/').filter(p => p)
-      : path.split('/').filter(p => p);
-    
-    let dir = path.startsWith('/') ? this.root : this.getCurrentDir();
-    for (const part of parts) {
-      if (part === '..') {
-        dir = this.getParent(dir);
-        if (!dir) return null;
-      } else if (part === '.') {
-        continue;
-      } else {
-        if (dir.children && dir.children[part]) {
-          dir = dir.children[part];
-        } else {
-          return null;
-        }
-      }
+    if (cmd === 'clear') return '';
+    if (cmd === 'pwd') return state.cwd;
+    if (cmd === 'whoami') return 'root';
+    if (cmd === 'hostname') return state.hostname;
+    if (cmd === 'hostnamectl' || cmd === 'hostnamectl status') return ' Static hostname: ' + state.hostname;
+    if (cmd.indexOf('hostnamectl set-hostname ') === 0) {
+      state.hostname = cmd.slice('hostnamectl set-hostname '.length);
+      state.nodes['/etc/hostname'] = state.hostname + '\n';
+      return '';
     }
-    return dir;
-  }
-
-  getParent(dir) {
-    // Упрощенная реализация
-    if (this.currentPath.length === 0) return this.root;
-    const parentPath = [...this.currentPath];
-    parentPath.pop();
-    let parent = this.root;
-    for (const part of parentPath) {
-      parent = parent.children[part];
+    if (cmd === 'ls' || cmd === 'ls -l') {
+      const names = listDir(state.cwd);
+      if (!names.length) return '';
+      if (cmd === 'ls') return names.join('  ');
+      return names.map(function (name) {
+        const path = resolve(name);
+        const mode = state.modes[path] || (isDir(path) ? '755' : '644');
+        const owner = state.owners[path] || 'root';
+        return (isDir(path) ? 'd' : '-') + mode + '  ' + owner + '  ' + name;
+      }).join('\n');
     }
-    return parent;
-  }
-
-  createFile(path, name) {
-    const dir = this.resolvePath(path);
-    if (dir && dir.type === 'directory') {
-      if (!dir.children) dir.children = {};
-      dir.children[name] = { type: 'file', name, content: '' };
-      return true;
+    if (cmd.indexOf('cd') === 0) {
+      const target = cmd === 'cd' ? '/root' : resolve(cmd.slice(3));
+      if (!isDir(target)) return 'cd: нет такого каталога';
+      state.cwd = target;
+      return '';
     }
-    return false;
-  }
-
-  createDirectory(path, name) {
-    const dir = this.resolvePath(path);
-    if (dir && dir.type === 'directory') {
-      if (!dir.children) dir.children = {};
-      dir.children[name] = { type: 'directory', name, children: {} };
-      return true;
+    if (cmd.indexOf('mkdir ') === 0) {
+      const path = resolve(cmd.slice(6));
+      if (!isDir(parent(path))) return 'mkdir: нет родительского каталога';
+      state.nodes[path] = 'dir';
+      state.modes[path] = '755';
+      state.owners[path] = 'root';
+      return '';
     }
-    return false;
-  }
-
-  remove(path, name) {
-    const dir = this.resolvePath(path);
-    if (dir && dir.children && dir.children[name]) {
-      delete dir.children[name];
-      return true;
+    if (cmd.indexOf('cat ') === 0) {
+      const path = resolve(cmd.slice(4));
+      if (!exists(path) || isDir(path)) return 'cat: ' + cmd.slice(4) + ': Нет такого файла';
+      return String(state.nodes[path] || '').replace(/\n$/, '');
     }
-    return false;
-  }
-}
-
-// Команды и упражнения
-const commands = {
-  cd: {
-    name: 'cd',
-    description: 'Изменение текущей директории',
-    syntax: 'cd [путь]',
-    examples: ['cd documents', 'cd ..', 'cd /home/user', 'cd ~'],
-    detailedHelp: 'Команда cd (change directory) позволяет перейти в указанную директорию. Если путь не указан, переходит в домашнюю директорию.',
-    exercises: [
-      {
-        description: 'Перейдите в директорию documents',
-        command: 'cd documents',
-        hint: 'Используйте: cd documents'
-      },
-      {
-        description: 'Вернитесь в родительскую директорию',
-        command: 'cd ..',
-        hint: 'Используйте: cd .. для перехода на уровень выше'
-      },
-      {
-        description: 'Перейдите в домашнюю директорию (~)',
-        command: 'cd ~',
-        hint: 'Используйте: cd ~ или просто cd'
+    const redir = cmd.match(/^echo\s+(.+?)\s+(>>?)\s+(\S+)$/);
+    if (redir) {
+      const path = resolve(redir[3]);
+      const text = unquote(redir[1]) + '\n';
+      ensureDir(parent(path));
+      state.nodes[path] = redir[2] === '>' ? text : (state.nodes[path] || '') + text;
+      if (!state.modes[path]) state.modes[path] = '644';
+      if (!state.owners[path]) state.owners[path] = 'root';
+      if (path === '/etc/hostname') state.hostname = unquote(redir[1]);
+      if (path === '/etc/sysconfig/network' && /HOSTNAME=/.test(text)) {
+        state.hostname = text.replace(/HOSTNAME=/, '').trim() || state.hostname;
       }
-    ]
-  },
-  ls: {
-    name: 'ls',
-    description: 'Просмотр содержимого директории',
-    syntax: 'ls [опции] [путь]',
-    examples: ['ls', 'ls -l', 'ls -a', 'ls documents'],
-    detailedHelp: 'Команда ls (list) выводит список файлов и директорий. Опции: -l (подробный список), -a (включая скрытые файлы), -h (человекочитаемый размер).',
-    exercises: [
-      {
-        description: 'Выведите список файлов в текущей директории',
-        command: 'ls',
-        hint: 'Просто введите: ls'
-      },
-      {
-        description: 'Просмотрите содержимое директории documents',
-        command: 'ls documents',
-        hint: 'Используйте: ls documents'
+      if (path === '/etc/openssh/sshd_config') {
+        const port = (state.nodes[path].match(/Port (\d+)/) || [])[1];
+        if (port) state.sshPort = port;
       }
-    ]
-  },
-  pwd: {
-    name: 'pwd',
-    description: 'Показать текущий путь',
-    syntax: 'pwd',
-    examples: ['pwd'],
-    detailedHelp: 'Команда pwd (print working directory) выводит полный путь к текущей директории.',
-    exercises: [
-      {
-        description: 'Узнайте текущий путь',
-        command: 'pwd',
-        hint: 'Введите: pwd'
-      }
-    ]
-  },
-  mkdir: {
-    name: 'mkdir',
-    description: 'Создание новой директории',
-    syntax: 'mkdir [опции] имя_директории',
-    examples: ['mkdir new_folder', 'mkdir -p path/to/dir'],
-    detailedHelp: 'Команда mkdir (make directory) создает новую директорию. Опция -p создает все промежуточные директории.',
-    exercises: [
-      {
-        description: 'Создайте директорию с именем "projects"',
-        command: 'mkdir projects',
-        hint: 'Используйте: mkdir projects'
-      },
-      {
-        description: 'Создайте директорию "test"',
-        command: 'mkdir test',
-        hint: 'Используйте: mkdir test'
-      }
-    ]
-  },
-  touch: {
-    name: 'touch',
-    description: 'Создание пустого файла или обновление времени модификации',
-    syntax: 'touch имя_файла',
-    examples: ['touch file.txt', 'touch new_file'],
-    detailedHelp: 'Команда touch создает пустой файл или обновляет время последнего доступа и модификации существующего файла.',
-    exercises: [
-      {
-        description: 'Создайте файл "hello.txt"',
-        command: 'touch hello.txt',
-        hint: 'Используйте: touch hello.txt'
-      },
-      {
-        description: 'Создайте файл "script.sh"',
-        command: 'touch script.sh',
-        hint: 'Используйте: touch script.sh'
-      }
-    ]
-  },
-  rm: {
-    name: 'rm',
-    description: 'Удаление файлов и директорий',
-    syntax: 'rm [опции] файл',
-    examples: ['rm file.txt', 'rm -r directory', 'rm -f file'],
-    detailedHelp: 'Команда rm (remove) удаляет файлы. Опции: -r (рекурсивно, для директорий), -f (принудительно, без подтверждения).',
-    exercises: [
-      {
-        description: 'Удалите файл "test.txt"',
-        command: 'rm test.txt',
-        hint: 'Используйте: rm test.txt'
-      }
-    ]
-  },
-  cat: {
-    name: 'cat',
-    description: 'Вывод содержимого файла',
-    syntax: 'cat [опции] файл',
-    examples: ['cat file.txt', 'cat readme.txt'],
-    detailedHelp: 'Команда cat (concatenate) выводит содержимое файла на экран. Можно использовать для просмотра нескольких файлов подряд.',
-    exercises: [
-      {
-        description: 'Выведите содержимое файла "readme.txt"',
-        command: 'cat readme.txt',
-        hint: 'Используйте: cat readme.txt'
-      }
-    ]
-  },
-  grep: {
-    name: 'grep',
-    description: 'Поиск текста в файлах',
-    syntax: 'grep [опции] шаблон файл',
-    examples: ['grep "text" file.txt', 'grep -i "error" log.txt'],
-    detailedHelp: 'Команда grep ищет строки, содержащие указанный шаблон. Опции: -i (без учета регистра), -n (номер строки), -r (рекурсивно).',
-    exercises: [
-      {
-        description: 'Найдите строку "Добро" в файле readme.txt',
-        command: 'grep "Добро" readme.txt',
-        hint: 'Используйте: grep "Добро" readme.txt'
-      }
-    ]
-  },
-  cp: {
-    name: 'cp',
-    description: 'Копирование файлов и директорий',
-    syntax: 'cp [опции] источник назначение',
-    examples: ['cp file.txt copy.txt', 'cp -r dir1 dir2'],
-    detailedHelp: 'Команда cp (copy) копирует файлы. Опции: -r (рекурсивно для директорий), -i (интерактивно, с подтверждением), -v (подробный вывод).',
-    exercises: [
-      {
-        description: 'Скопируйте файл "test.txt" в "backup.txt"',
-        command: 'cp test.txt backup.txt',
-        hint: 'Используйте: cp test.txt backup.txt'
-      }
-    ]
-  },
-  mv: {
-    name: 'mv',
-    description: 'Перемещение и переименование файлов',
-    syntax: 'mv [опции] источник назначение',
-    examples: ['mv old.txt new.txt', 'mv file.txt /tmp/'],
-    detailedHelp: 'Команда mv (move) перемещает или переименовывает файлы и директории. Работает мгновенно в пределах одной файловой системы.',
-    exercises: [
-      {
-        description: 'Переименуйте файл "test.txt" в "renamed.txt"',
-        command: 'mv test.txt renamed.txt',
-        hint: 'Используйте: mv test.txt renamed.txt'
-      }
-    ]
-  },
-  echo: {
-    name: 'echo',
-    description: 'Вывод текста на экран',
-    syntax: 'echo [текст]',
-    examples: ['echo "Hello"', 'echo $HOME'],
-    detailedHelp: 'Команда echo выводит текст на стандартный вывод. Часто используется в скриптах для вывода сообщений и значений переменных.',
-    exercises: [
-      {
-        description: 'Выведите текст "Hello, Linux!"',
-        command: 'echo "Hello, Linux!"',
-        hint: 'Используйте: echo "Hello, Linux!"'
-      },
-      {
-        description: 'Выведите текст "Я учу Linux"',
-        command: 'echo "Я учу Linux"',
-        hint: 'Используйте: echo "Я учу Linux"'
-      }
-    ]
-  },
-  chmod: {
-    name: 'chmod',
-    description: 'Изменение прав доступа к файлам',
-    syntax: 'chmod [права] файл',
-    examples: ['chmod 755 script.sh', 'chmod +x script.sh'],
-    detailedHelp: 'Команда chmod (change mode) изменяет права доступа. Числовой формат: 7=rwx, 6=rw-, 5=r-x, 4=r--. Символьный: +x (добавить выполнение), -w (убрать запись).',
-    exercises: [
-      {
-        description: 'Сделайте файл "test.txt" доступным для чтения всем (chmod 644 test.txt)',
-        command: 'chmod 644 test.txt',
-        hint: 'Используйте: chmod 644 test.txt'
-      }
-    ]
-  }
-};
-
-// Тренажер
-class LinuxTrainer {
-  constructor() {
-    this.fs = new VirtualFileSystem();
-    this.currentCommand = null;
-    this.currentExercise = 0;
-    this.completedExercises = new Set();
-    this.learnedCommands = new Set();
-    this.commandHistory = [];
-    this.mode = null; // 'sandbox' or 'trainer'
-    
-    this.init();
-  }
-
-  init() {
-    this.setupModeSelection();
-    this.setupEventListeners();
-  }
-
-  setupModeSelection() {
-    const modeCards = document.querySelectorAll('.mode-card');
-    modeCards.forEach(card => {
-      card.addEventListener('click', (e) => {
-        const mode = card.dataset.mode;
-        this.startMode(mode);
-      });
-    });
-  }
-
-  startMode(mode) {
-    this.mode = mode;
-    document.getElementById('mode-selection').style.display = 'none';
-    document.getElementById('main-content').style.display = 'flex';
-    
-    this.renderCommandsList();
-    this.updateFileSystem();
-    this.updateProgress();
-    this.updateModeBadge();
-    
-    if (mode === 'sandbox') {
-      this.initSandboxMode();
-    } else {
-      this.initTrainerMode();
+      return '';
     }
-    
-    this.addTerminalLine(`Режим "${mode === 'sandbox' ? 'Песочница' : 'Тренажер'}" активирован. Введите 'help' для справки.`);
-  }
-
-  initSandboxMode() {
-    document.getElementById('exercise-panel').style.display = 'none';
-    document.getElementById('progress-section').style.display = 'none';
-    document.getElementById('command-info').querySelector('#command-description').textContent = 
-      'Свободная практика. Выберите команду из списка для справки или начните вводить команды.';
-  }
-
-  initTrainerMode() {
-    document.getElementById('exercise-panel').style.display = 'none';
-    document.getElementById('progress-section').style.display = 'block';
-    document.getElementById('command-info').querySelector('#command-description').textContent = 
-      'Выберите команду из списка слева, чтобы начать обучение с упражнениями.';
-  }
-
-  updateModeBadge() {
-    const badge = document.getElementById('mode-badge');
-    if (this.mode === 'sandbox') {
-      badge.textContent = '🏖️ Песочница';
-      badge.className = 'mode-badge mode-badge-sandbox';
-    } else {
-      badge.textContent = '🎯 Тренажер';
-      badge.className = 'mode-badge mode-badge-trainer';
+    const cp = cmd.match(/^cp\s+(\S+)\s+(\S+)$/);
+    if (cp) {
+      const from = resolve(cp[1]);
+      const to = resolve(cp[2]);
+      if (!exists(from) || isDir(from)) return 'cp: нет такого файла';
+      state.nodes[to] = state.nodes[from];
+      state.modes[to] = state.modes[from] || '644';
+      state.owners[to] = state.owners[from] || 'root';
+      return '';
     }
-  }
-
-  renderCommandsList() {
-    const list = document.getElementById('commands-list');
-    list.innerHTML = '';
-    
-    Object.values(commands).forEach(cmd => {
-      const item = document.createElement('div');
-      item.className = `command-item ${this.learnedCommands.has(cmd.name) ? 'learned' : ''}`;
-      item.innerHTML = `
-        <span class="command-icon">${this.learnedCommands.has(cmd.name) ? '✓' : '○'}</span>
-        <span class="command-name">${cmd.name}</span>
-      `;
-      item.addEventListener('click', () => this.selectCommand(cmd.name));
-      list.appendChild(item);
-    });
-  }
-
-  selectCommand(commandName) {
-    this.currentCommand = commands[commandName];
-    this.currentExercise = 0;
-    this.learnedCommands.add(commandName);
-    
-    document.getElementById('command-name').textContent = this.currentCommand.name;
-    document.getElementById('command-description').textContent = this.currentCommand.description;
-    
-    // Показываем синтаксис и примеры
-    const syntaxEl = document.getElementById('command-syntax');
-    const examplesEl = document.getElementById('command-examples');
-    syntaxEl.style.display = 'block';
-    document.getElementById('syntax-text').textContent = this.currentCommand.syntax;
-    
-    examplesEl.style.display = 'block';
-    const examplesList = document.getElementById('examples-list');
-    examplesList.innerHTML = '';
-    this.currentCommand.examples.forEach(ex => {
-      const li = document.createElement('li');
-      li.innerHTML = `<code>${ex}</code>`;
-      examplesList.appendChild(li);
-    });
-    
-    document.getElementById('command-help-btn').style.display = 'block';
-    document.getElementById('reset-btn').style.display = 'block';
-    
-    this.renderCommandsList();
-    
-    if (this.mode === 'trainer' && this.currentCommand.exercises.length > 0) {
-      this.showExercise(0);
-    } else {
-      this.hideExercise();
+    const mv = cmd.match(/^mv\s+(\S+)\s+(\S+)$/);
+    if (mv) {
+      const from = resolve(mv[1]);
+      const to = resolve(mv[2]);
+      if (!exists(from)) return 'mv: нет такого файла';
+      state.nodes[to] = state.nodes[from];
+      state.modes[to] = state.modes[from];
+      state.owners[to] = state.owners[from];
+      delete state.nodes[from];
+      delete state.modes[from];
+      delete state.owners[from];
+      return '';
     }
-    
-    this.addTerminalLine(`Команда "${commandName}" выбрана. ${this.mode === 'sandbox' ? 'Начните практиковать!' : 'Начните выполнять упражнения.'}`);
-  }
-
-  showExercise(index) {
-    if (!this.currentCommand || index >= this.currentCommand.exercises.length) {
-      if (this.currentCommand && index >= this.currentCommand.exercises.length) {
-        this.addTerminalLine('Все упражнения по этой команде выполнены! Выберите другую команду.');
-      }
-      this.hideExercise();
-      return;
+    if (cmd.indexOf('rm ') === 0) {
+      const path = resolve(cmd.replace(/^rm\s+(-r\s+)?/, ''));
+      if (!exists(path)) return 'rm: нет такого файла';
+      delete state.nodes[path];
+      delete state.modes[path];
+      delete state.owners[path];
+      return '';
     }
-    
-    this.currentExercise = index;
-    const exercise = this.currentCommand.exercises[index];
-    const exerciseId = `${this.currentCommand.name}-${index}`;
-    
-    if (this.completedExercises.has(exerciseId)) {
-      this.showExercise(index + 1);
-      return;
+    const chmod = cmd.match(/^chmod\s+(\S+)\s+(\S+)$/);
+    if (chmod) {
+      const path = resolve(chmod[2]);
+      if (!exists(path)) return 'chmod: нет такого файла';
+      state.modes[path] = chmod[1] === '+x' ? '755' : chmod[1];
+      return '';
     }
-    
-    document.getElementById('exercise-panel').style.display = 'block';
-    document.getElementById('exercise-description').textContent = exercise.description;
-    document.getElementById('exercise-number').textContent = `${index + 1}/${this.currentCommand.exercises.length}`;
-    document.getElementById('exercise-hint').style.display = 'none';
-    document.getElementById('hint-text').textContent = exercise.hint;
-    
-    this.updateProgress();
-  }
-
-  hideExercise() {
-    document.getElementById('exercise-panel').style.display = 'none';
-  }
-
-  setupEventListeners() {
-    const input = document.getElementById('terminal-input');
-    const hintBtn = document.getElementById('hint-btn');
-    const skipBtn = document.getElementById('skip-btn');
-    const resetBtn = document.getElementById('reset-btn');
-    const helpBtn = document.getElementById('help-btn');
-    const commandHelpBtn = document.getElementById('command-help-btn');
-    const switchModeBtn = document.getElementById('switch-mode-btn');
-    const helpModal = document.getElementById('help-modal');
-    const helpModalClose = document.getElementById('help-modal-close');
-    const helpModalBackdrop = document.getElementById('help-modal-backdrop');
-    
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        this.executeCommand(input.value.trim());
-        input.value = '';
-      }
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        this.tabComplete(input);
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (this.historyIndex === undefined) this.historyIndex = this.commandHistory.length;
-        if (this.historyIndex > 0) {
-          this.historyIndex--;
-          input.value = this.commandHistory[this.historyIndex] || '';
-        }
-      }
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        if (this.historyIndex !== undefined && this.historyIndex < this.commandHistory.length - 1) {
-          this.historyIndex++;
-          input.value = this.commandHistory[this.historyIndex] || '';
-        } else {
-          this.historyIndex = this.commandHistory.length;
-          input.value = '';
-        }
-      }
-    });
-    
-    hintBtn?.addEventListener('click', () => {
-      document.getElementById('exercise-hint').style.display = 'flex';
-    });
-    
-    skipBtn?.addEventListener('click', () => {
-      this.showExercise(this.currentExercise + 1);
-    });
-    
-    resetBtn?.addEventListener('click', () => {
-      this.resetCommand();
-    });
-    
-    helpBtn?.addEventListener('click', () => {
-      this.showHelpModal();
-    });
-    
-    commandHelpBtn?.addEventListener('click', () => {
-      if (this.currentCommand) {
-        this.showCommandHelp(this.currentCommand);
-      }
-    });
-    
-    switchModeBtn?.addEventListener('click', () => {
-      if (confirm('Вы уверены, что хотите сменить режим? Весь прогресс будет сохранен.')) {
-        this.switchMode();
-      }
-    });
-    
-    helpModalClose?.addEventListener('click', () => {
-      helpModal.style.display = 'none';
-    });
-    
-    helpModalBackdrop?.addEventListener('click', () => {
-      helpModal.style.display = 'none';
-    });
-  }
-
-  tabComplete(inputEl) {
-    const val = inputEl.value;
-    const parts = val.split(' ');
-    
-    if (parts.length <= 1) {
-      const prefix = parts[0].toLowerCase();
-      const matches = Object.keys(commands).filter(c => c.startsWith(prefix));
-      if (matches.length === 1) {
-        inputEl.value = matches[0] + ' ';
-      } else if (matches.length > 1) {
-        this.addTerminalLine(matches.join('  '));
-      }
-    } else {
-      const filePrefix = parts[parts.length - 1].toLowerCase();
-      const dir = this.fs.getCurrentDir();
-      if (dir.children) {
-        const matches = Object.keys(dir.children).filter(n => n.toLowerCase().startsWith(filePrefix));
-        if (matches.length === 1) {
-          parts[parts.length - 1] = matches[0];
-          inputEl.value = parts.join(' ');
-        } else if (matches.length > 1) {
-          this.addTerminalLine(matches.join('  '));
-        }
-      }
+    const chown = cmd.match(/^chown\s+(\S+)\s+(\S+)$/);
+    if (chown) {
+      const path = resolve(chown[2]);
+      if (!exists(path)) return 'chown: нет такого файла';
+      if (!state.users[chown[1]]) return 'chown: пользователь не найден';
+      state.owners[path] = chown[1];
+      return '';
     }
+    const ua = cmd.match(/^useradd\s+(\S+)/);
+    if (ua) {
+      state.users[ua[1]] = { uid: 1001, password: false };
+      state.nodes['/etc/passwd'] += ua[1] + ':x:1001:1001::/home/' + ua[1] + ':/bin/bash\n';
+      return '';
+    }
+    if (cmd.indexOf('passwd ') === 0) {
+      const name = cmd.split(' ')[1];
+      if (!state.users[name]) return 'passwd: пользователь не найден';
+      state.users[name].password = true;
+      return 'пароль обновлён';
+    }
+    if (cmd.indexOf('id ') === 0) {
+      const name = cmd.slice(3);
+      if (!state.users[name]) return 'id: пользователь не найден';
+      return 'uid=' + state.users[name].uid + '(' + name + ') gid=' + state.users[name].uid + '(' + name + ')';
+    }
+    if (cmd === 'ps' || cmd === 'ps aux') return 'USER  PID  COMMAND\nroot     1  systemd\nroot   220  sshd';
+    if (cmd.indexOf('systemctl status sshd') === 0) {
+      return 'sshd.service - OpenSSH\n   Active: active (running)\n   Port: ' + state.sshPort;
+    }
+    if (cmd.indexOf('systemctl restart sshd') === 0) {
+      const port = ((state.nodes['/etc/openssh/sshd_config'] || '').match(/Port (\d+)/) || [])[1] || '22';
+      state.sshPort = port;
+      state.sshRestarted = true;
+      return 'sshd перезапущен';
+    }
+    if (cmd.indexOf('grep ') === 0) {
+      const parts = cmd.split(' ');
+      const word = parts[1];
+      const path = resolve(parts[2] || '');
+      const text = state.nodes[path] || '';
+      return text.split('\n').filter(function (line) { return line.indexOf(word) !== -1; }).join('\n');
+    }
+    if (cmd.indexOf('find ') === 0) {
+      const name = (cmd.match(/-name\s+(\S+)/) || [])[1];
+      if (!name) return '';
+      return Object.keys(state.nodes).filter(function (path) { return base(path) === name; }).join('\n');
+    }
+    if (/^ip\b/.test(cmd)) return '1: lo: inet 127.0.0.1/8\n2: ens3: inet ' + state.address;
+    if (/^ping\b/.test(cmd)) return 'PING ' + cmd.split(' ').pop() + ': 2 packets transmitted, 2 received';
+    if (/^ss\b/.test(cmd)) return 'Netid State  Local Address:Port\ntcp   LISTEN 0.0.0.0:' + state.sshPort;
+    if (cmd.indexOf('timedatectl set-timezone ') === 0) {
+      state.timezone = cmd.slice('timedatectl set-timezone '.length);
+      return '';
+    }
+    if (cmd === 'timedatectl') return 'Time zone: ' + state.timezone;
+    if (cmd === './hello.sh' || cmd === 'bash hello.sh') return 'hello';
+    return cmd.split(' ')[0] + ': команда не поддерживается в тренажёре. help — список.';
   }
 
-  executeCommand(cmd) {
-    if (!cmd) return;
-    
-    this.commandHistory.push(cmd);
-    this.addTerminalLine(`${this.getPrompt()} ${cmd}`);
-    
-    const parts = cmd.split(' ');
-    const command = parts[0];
-    const args = parts.slice(1);
-    
-    // Проверка упражнения (только в режиме тренажера)
-    if (this.mode === 'trainer' && this.currentCommand && this.currentCommand.exercises[this.currentExercise]) {
-      const exercise = this.currentCommand.exercises[this.currentExercise];
-      if (cmd === exercise.command) {
-        this.completeExercise();
+  function complete(value) {
+    const vocab = [
+      'pwd', 'ls', 'ls -l', 'cd', 'mkdir', 'cat', 'echo', 'cp', 'mv', 'rm', 'chmod', 'chown', 'whoami',
+      'hostname', 'hostnamectl', 'hostnamectl set-hostname', 'useradd', 'passwd', 'id', 'ps', 'ps aux',
+      'grep', 'find', 'ip', 'ip addr', 'ping', 'ss', 'ss -tuln', 'systemctl', 'systemctl status sshd', 'systemctl restart sshd',
+      'timedatectl', 'timedatectl set-timezone', 'clear', 'help', 'linux-box', 'note.txt', 'list.txt', 'hello.sh'
+    ];
+    const raw = String(value || '');
+    const match = raw.match(/^(.*?)(\S*)$/);
+    const head = match ? match[1] : '';
+    const tail = match ? match[2] : raw;
+    if (!tail) return null;
+    const hits = vocab.filter(function (item) { return item.indexOf(tail) === 0 && item !== tail; });
+    if (!hits.length) return null;
+    if (hits.length === 1) return head + hits[0];
+    return { value: raw, list: hits };
+  }
+
+  window.TrainerApp = {
+    id: 'bash-v4',
+    tasks: tasks,
+    icons: icons,
+    cheatSheet: [
+      'pwd && whoami && hostname',
+      'hostnamectl set-hostname linux-box',
+      'mkdir lesson && cd lesson',
+      'echo "hello" > note.txt && cat note.txt',
+      'cp note.txt copy.txt && mv copy.txt old.txt && rm old.txt',
+      'ls -l && chmod 644 note.txt',
+      'useradd student && passwd student && id student',
+      'chown student note.txt && ls -l',
+      'ps aux && systemctl status sshd && ps aux | grep sshd',
+      'echo "one" > list.txt && echo "two" >> list.txt && grep two list.txt && ls | grep list',
+      'find /root -name note.txt',
+      'ip addr && ping 10.0.0.1 && ss -tuln',
+      'echo "Port 2222" >> /etc/openssh/sshd_config && systemctl restart sshd',
+      'timedatectl set-timezone Europe/Moscow',
+      'chmod +x hello.sh && ./hello.sh'
+    ],
+    scene: function () {
+      return '<svg viewBox="0 0 320 118" role="img" aria-label="Учебный компьютер">' +
+        '<rect x="78" y="16" width="164" height="72" rx="16" fill="var(--scene-bg)" stroke="var(--accent)" stroke-width="3"/>' +
+        '<rect x="92" y="28" width="136" height="40" rx="8" fill="var(--surface)"/>' +
+        '<circle cx="112" cy="48" r="5" fill="var(--accent)"/>' +
+        '<circle cx="160" cy="48" r="5" fill="#93c5fd"/>' +
+        '<circle cx="208" cy="48" r="5" fill="var(--accent)"/>' +
+        '<rect x="146" y="88" width="28" height="10" rx="4" fill="var(--accent)"/>' +
+        '<text x="160" y="112" text-anchor="middle" font-size="11" fill="var(--accent)">' + state.hostname + '</text>' +
+        '</svg>';
+    },
+    facts: function (task) {
+      if (task.id === 'look' || task.id === 'name') {
+        return [
+          { label: 'Имя', value: state.hostname, done: state.hostname === 'linux-box' },
+          { label: 'Каталог', value: state.cwd },
+          { label: 'Файл имени', value: (state.nodes['/etc/hostname'] || '').trim() }
+        ];
+      }
+      if (task.id === 'dirs' || task.id === 'files' || task.id === 'move' || task.id === 'rights' || task.id === 'owner') {
+        const note = exists('/root/note.txt') ? '/root/note.txt' : (exists('/root/lesson/note.txt') ? '/root/lesson/note.txt' : '');
+        return [
+          { label: 'Каталог', value: state.cwd },
+          { label: 'lesson', value: isDir('/root/lesson') ? 'есть' : 'нет', done: isDir('/root/lesson') },
+          { label: 'note.txt', value: note ? 'есть' : 'нет', done: !!note },
+          { label: 'Владелец', value: note ? (state.owners[note] || 'root') : 'нет', done: note && state.owners[note] === 'student' }
+        ];
+      }
+      if (task.id === 'users') {
+        return [
+          { label: 'student', value: state.users.student ? 'создан' : 'нет', done: !!state.users.student },
+          { label: 'Пароль', value: state.users.student && state.users.student.password ? 'задан' : 'нет', done: !!(state.users.student && state.users.student.password) }
+        ];
+      }
+      if (task.id === 'ssh') {
+        return [
+          { label: 'Порт', value: state.sshPort, done: state.sshPort === '2222' },
+          { label: 'Служба', value: state.sshRestarted ? 'перезапущена' : 'ждёт', done: state.sshRestarted }
+        ];
+      }
+      if (task.id === 'time') {
+        return [{ label: 'Пояс', value: state.timezone, done: state.timezone === 'Europe/Moscow' }];
+      }
+      return [
+        { label: 'Имя', value: state.hostname },
+        { label: 'Каталог', value: state.cwd }
+      ];
+    },
+    place: function () { return 'Учебный компьютер'; },
+    prompt: promptText,
+    intro: function () {
+      return 'Это учебный компьютер. Читайте короткое задание и вводите одну команду. Tab дополняет команду, help показывает список.';
+    },
+    enter: function () {},
+    run: run,
+    complete: complete,
+    snapshot: function () { return JSON.parse(JSON.stringify(state)); },
+    restore: function (data) {
+      if (data && data.nodes) {
+        state = data;
+        if (!state.owners) state.owners = {};
+        if (!state.modes) state.modes = {};
+        if (!state.users) state.users = { root: { uid: 0, password: true } };
+      }
+    },
+    stepOk: function (taskIndex, stepIndex, raw) {
+      return tasks[taskIndex].steps[stepIndex].check(state, normalize(raw));
+    },
+    reset: function (task) {
+      if (!task || task.id === 'look') {
+        state = fresh();
         return;
       }
-    }
-    
-    // Выполнение команды
-    switch (command) {
-      case 'cd':
-        this.handleCd(args.join(' '));
-        break;
-      case 'ls':
-        this.handleLs(args);
-        break;
-      case 'pwd':
-        this.handlePwd();
-        break;
-      case 'mkdir':
-        this.handleMkdir(args);
-        break;
-      case 'touch':
-        this.handleTouch(args);
-        break;
-      case 'rm':
-        this.handleRm(args);
-        break;
-      case 'cat':
-        this.handleCat(args);
-        break;
-      case 'grep':
-        this.handleGrep(args);
-        break;
-      case 'cp':
-        this.handleCp(args);
-        break;
-      case 'mv':
-        this.handleMv(args);
-        break;
-      case 'echo':
-        this.handleEcho(args);
-        break;
-      case 'chmod':
-        this.handleChmod(args);
-        break;
-      case 'clear':
-        this.clearTerminal();
-        break;
-      case 'help':
-        this.handleHelp();
-        break;
-      default:
-        this.addTerminalLine(`bash: ${command}: команда не найдена`);
-        if (this.mode === 'sandbox') {
-          this.addTerminalLine(`Введите 'help' для списка доступных команд или выберите команду из списка слева.`);
+      if (task.id === 'name') {
+        state.hostname = 'localhost';
+        state.nodes['/etc/hostname'] = 'localhost\n';
+        state.nodes['/etc/sysconfig/network'] = 'HOSTNAME=localhost\n';
+      }
+      if (task.id === 'dirs') {
+        state.cwd = '/root';
+      }
+      if (task.id === 'files') {
+        ['/root/note.txt', '/root/lesson/note.txt', '/root/copy.txt', '/root/lesson/copy.txt'].forEach(function (path) {
+          delete state.nodes[path];
+          delete state.modes[path];
+          delete state.owners[path];
+        });
+      }
+      if (task.id === 'move') {
+        if (!exists('/root/copy.txt') && !exists('/root/lesson/copy.txt')) {
+          const note = exists('/root/note.txt') ? '/root/note.txt' : (exists('/root/lesson/note.txt') ? '/root/lesson/note.txt' : '');
+          if (note) {
+            const copy = note.replace(/note\.txt$/, 'copy.txt');
+            state.nodes[copy] = state.nodes[note];
+            state.modes[copy] = state.modes[note] || '644';
+            state.owners[copy] = state.owners[note] || 'root';
+          }
         }
-    }
-  }
-
-  completeExercise() {
-    const exerciseId = `${this.currentCommand.name}-${this.currentExercise}`;
-    this.completedExercises.add(exerciseId);
-    this.addTerminalLine('✓ Упражнение выполнено!');
-    this.learnedCommands.add(this.currentCommand.name);
-    this.renderCommandsList();
-    this.updateProgress();
-    
-    setTimeout(() => {
-      this.showExercise(this.currentExercise + 1);
-    }, 1000);
-  }
-
-  handleCd(path) {
-    if (!path) {
-      this.fs.navigate('~');
-    } else {
-      const success = this.fs.navigate(path);
-      if (!success) {
-        this.addTerminalLine(`bash: cd: ${path}: Нет такого файла или каталога`);
+        ['/root/old.txt', '/root/lesson/old.txt'].forEach(function (path) {
+          delete state.nodes[path];
+          delete state.modes[path];
+          delete state.owners[path];
+        });
+      }
+      if (task.id === 'rights') {
+        if (exists('/root/note.txt')) state.modes['/root/note.txt'] = '644';
+        if (exists('/root/lesson/note.txt')) state.modes['/root/lesson/note.txt'] = '644';
+      }
+      if (task.id === 'users') {
+        delete state.users.student;
+        state.nodes['/etc/passwd'] = 'root:x:0:0:root:/root:/bin/bash\n';
+        if (exists('/root/note.txt')) state.owners['/root/note.txt'] = 'root';
+        if (exists('/root/lesson/note.txt')) state.owners['/root/lesson/note.txt'] = 'root';
+      }
+      if (task.id === 'owner') {
+        if (exists('/root/note.txt')) state.owners['/root/note.txt'] = 'root';
+        if (exists('/root/lesson/note.txt')) state.owners['/root/lesson/note.txt'] = 'root';
+      }
+      if (task.id === 'redir') {
+        ['/root/list.txt', '/root/lesson/list.txt'].forEach(function (path) {
+          delete state.nodes[path];
+          delete state.modes[path];
+          delete state.owners[path];
+        });
+      }
+      if (task.id === 'ssh') {
+        state.nodes['/etc/openssh/sshd_config'] = 'Port 22\n';
+        state.sshPort = '22';
+        state.sshRestarted = false;
+      }
+      if (task.id === 'time') state.timezone = 'UTC';
+      if (task.id === 'script') {
+        ['/root/hello.sh', '/root/lesson/hello.sh'].forEach(function (path) {
+          delete state.nodes[path];
+          delete state.modes[path];
+          delete state.owners[path];
+        });
       }
     }
-    this.updateFileSystem();
-  }
-
-  handleLs(args) {
-    const path = args.length > 0 && !args[0].startsWith('-') ? args[0] : null;
-    const items = this.fs.list(path);
-    
-    if (items.length === 0) {
-      this.addTerminalLine('');
-      return;
-    }
-    
-    const output = items.map(item => {
-      const icon = item.type === 'directory' ? '📁' : '📄';
-      return `${icon} ${item.name}`;
-    }).join('\n');
-    
-    this.addTerminalLine(output);
-  }
-
-  handlePwd() {
-    const path = this.fs.getPath();
-    this.addTerminalLine(path || '/');
-  }
-
-  handleMkdir(args) {
-    if (args.length === 0) {
-      this.addTerminalLine('mkdir: отсутствует операнд');
-      return;
-    }
-    
-    const dirName = args[0];
-    const success = this.fs.createDirectory(null, dirName);
-    if (success) {
-      this.addTerminalLine('');
-      this.updateFileSystem();
-    } else {
-      this.addTerminalLine(`mkdir: невозможно создать каталог "${dirName}"`);
-    }
-  }
-
-  handleTouch(args) {
-    if (args.length === 0) {
-      this.addTerminalLine('touch: отсутствует операнд');
-      return;
-    }
-    
-    const fileName = args[0];
-    const success = this.fs.createFile(null, fileName);
-    if (success) {
-      this.addTerminalLine('');
-      this.updateFileSystem();
-    } else {
-      this.addTerminalLine(`touch: невозможно создать файл "${fileName}"`);
-    }
-  }
-
-  handleRm(args) {
-    if (args.length === 0) {
-      this.addTerminalLine('rm: отсутствует операнд');
-      return;
-    }
-    
-    const fileName = args[0];
-    const success = this.fs.remove(null, fileName);
-    if (success) {
-      this.addTerminalLine('');
-      this.updateFileSystem();
-    } else {
-      this.addTerminalLine(`rm: невозможно удалить "${fileName}": Нет такого файла или каталога`);
-    }
-  }
-
-  handleCat(args) {
-    if (args.length === 0) {
-      this.addTerminalLine('cat: отсутствует операнд');
-      return;
-    }
-    
-    const fileName = args[0];
-    const dir = this.fs.getCurrentDir();
-    if (dir.children && dir.children[fileName] && dir.children[fileName].type === 'file') {
-      const content = dir.children[fileName].content || '(пустой файл)';
-      this.addTerminalLine(content);
-    } else {
-      this.addTerminalLine(`cat: ${fileName}: Нет такого файла или каталога`);
-    }
-  }
-
-  handleGrep(args) {
-    if (args.length < 2) {
-      this.addTerminalLine('grep: недостаточно аргументов');
-      return;
-    }
-    
-    const pattern = args[0].replace(/"/g, '');
-    const fileName = args[1];
-    const dir = this.fs.getCurrentDir();
-    
-    if (dir.children && dir.children[fileName] && dir.children[fileName].type === 'file') {
-      const content = dir.children[fileName].content || '';
-      const lines = content.split('\n');
-      const matches = lines.filter(line => line.includes(pattern));
-      
-      if (matches.length > 0) {
-        matches.forEach(line => this.addTerminalLine(line));
-      } else {
-        this.addTerminalLine('');
-      }
-    } else {
-      this.addTerminalLine(`grep: ${fileName}: Нет такого файла или каталога`);
-    }
-  }
-
-  handleCp(args) {
-    if (args.length < 2) {
-      this.addTerminalLine('cp: отсутствуют операнды');
-      return;
-    }
-    const src = args[0];
-    const dest = args[1];
-    const dir = this.fs.getCurrentDir();
-    if (dir.children && dir.children[src] && dir.children[src].type === 'file') {
-      dir.children[dest] = { ...dir.children[src], name: dest };
-      this.addTerminalLine('');
-      this.updateFileSystem();
-    } else {
-      this.addTerminalLine(`cp: невозможно скопировать "${src}": Нет такого файла`);
-    }
-  }
-
-  handleMv(args) {
-    if (args.length < 2) {
-      this.addTerminalLine('mv: отсутствуют операнды');
-      return;
-    }
-    const src = args[0];
-    const dest = args[1];
-    const dir = this.fs.getCurrentDir();
-    if (dir.children && dir.children[src]) {
-      dir.children[dest] = { ...dir.children[src], name: dest };
-      delete dir.children[src];
-      this.addTerminalLine('');
-      this.updateFileSystem();
-    } else {
-      this.addTerminalLine(`mv: невозможно переместить "${src}": Нет такого файла или каталога`);
-    }
-  }
-
-  handleEcho(args) {
-    const text = args.join(' ').replace(/^["']|["']$/g, '');
-    this.addTerminalLine(text);
-  }
-
-  handleChmod(args) {
-    if (args.length < 2) {
-      this.addTerminalLine('chmod: отсутствуют операнды');
-      return;
-    }
-    const permissions = args[0];
-    const fileName = args[1];
-    const dir = this.fs.getCurrentDir();
-    if (dir.children && dir.children[fileName]) {
-      dir.children[fileName].permissions = permissions;
-      this.addTerminalLine('');
-    } else {
-      this.addTerminalLine(`chmod: невозможно изменить права "${fileName}": Нет такого файла`);
-    }
-  }
-
-  handleHelp() {
-    const helpText = `
-Доступные команды:
-  cd [путь]       - изменить директорию
-  ls [путь]       - список файлов
-  pwd             - текущий путь
-  mkdir [имя]     - создать директорию
-  touch [имя]     - создать файл
-  rm [имя]        - удалить файл/директорию
-  cp [файл] [имя] - копировать файл
-  mv [файл] [имя] - переместить/переименовать
-  cat [файл]      - показать содержимое
-  grep [текст] [файл] - поиск в файле
-  echo [текст]    - вывести текст
-  chmod [права] [файл] - изменить права доступа
-  clear           - очистить терминал
-  help            - эта справка
-
-Для подробной справки выберите команду из списка слева.
-    `.trim();
-    this.addTerminalLine(helpText);
-  }
-
-  showHelpModal() {
-    const modal = document.getElementById('help-modal');
-    const body = document.getElementById('help-modal-body');
-    
-    body.innerHTML = '<div class="help-commands-list">';
-    Object.values(commands).forEach(cmd => {
-      const cmdDiv = document.createElement('div');
-      cmdDiv.className = 'help-command-item';
-      cmdDiv.innerHTML = `
-        <h4>${cmd.name}</h4>
-        <p>${cmd.description}</p>
-        <code>${cmd.syntax}</code>
-        <div class="help-examples">
-          <strong>Примеры:</strong>
-          <ul>
-            ${cmd.examples.map(ex => `<li><code>${ex}</code></li>`).join('')}
-          </ul>
-        </div>
-      `;
-      cmdDiv.addEventListener('click', () => {
-        this.selectCommand(cmd.name);
-        modal.style.display = 'none';
-      });
-      body.appendChild(cmdDiv);
-    });
-    body.innerHTML += '</div>';
-    
-    modal.style.display = 'block';
-  }
-
-  showCommandHelp(cmd) {
-    const modal = document.getElementById('help-modal');
-    const body = document.getElementById('help-modal-body');
-    
-    body.innerHTML = `
-      <div class="help-command-detail">
-        <h3>${cmd.name}</h3>
-        <p class="help-description">${cmd.description}</p>
-        <div class="help-syntax">
-          <strong>Синтаксис:</strong>
-          <code>${cmd.syntax}</code>
-        </div>
-        <div class="help-detailed">
-          <strong>Описание:</strong>
-          <p>${cmd.detailedHelp}</p>
-        </div>
-        <div class="help-examples">
-          <strong>Примеры:</strong>
-          <ul>
-            ${cmd.examples.map(ex => `<li><code>${ex}</code></li>`).join('')}
-          </ul>
-        </div>
-      </div>
-    `;
-    
-    modal.style.display = 'block';
-  }
-
-  getPrompt() {
-    const path = this.fs.getPath();
-    const display = path === '/home/user' ? '~' : (path.startsWith('/home/user/') ? '~' + path.slice(10) : path);
-    return `user@linux:${display}$`;
-  }
-
-  addTerminalLine(text) {
-    const terminal = document.getElementById('terminal');
-    const line = document.createElement('div');
-    line.className = 'terminal-line';
-    line.textContent = text;
-    terminal.appendChild(line);
-    terminal.scrollTop = terminal.scrollHeight;
-  }
-
-  clearTerminal() {
-    const terminal = document.getElementById('terminal');
-    terminal.innerHTML = `<div class="terminal-line"><span class="terminal-prompt">${this.getPrompt()}</span><span class="terminal-cursor" id="cursor">█</span></div>`;
-  }
-
-  updateFileSystem() {
-    const fsView = document.getElementById('filesystem-content');
-    const currentPath = document.getElementById('current-path');
-    
-    currentPath.textContent = this.fs.getPath() || '~';
-    
-    const dir = this.fs.getCurrentDir();
-    fsView.innerHTML = '';
-    
-    if (dir.children) {
-      Object.values(dir.children).forEach(item => {
-        const itemEl = document.createElement('div');
-        itemEl.className = `fs-item fs-${item.type}`;
-        itemEl.innerHTML = `
-          <span class="fs-icon">${item.type === 'directory' ? '📁' : '📄'}</span>
-          <span class="fs-name">${item.name}</span>
-        `;
-        fsView.appendChild(itemEl);
-      });
-    }
-  }
-
-  updateProgress() {
-    document.getElementById('learned-count').textContent = this.learnedCommands.size;
-    document.getElementById('completed-count').textContent = this.completedExercises.size;
-  }
-
-  resetCommand() {
-    if (this.currentCommand) {
-      this.currentExercise = 0;
-      if (this.mode === 'trainer') {
-        this.showExercise(0);
-      }
-      this.clearTerminal();
-      this.addTerminalLine(`Команда "${this.currentCommand.name}" сброшена.`);
-    }
-  }
-
-  switchMode() {
-    const newMode = this.mode === 'sandbox' ? 'trainer' : 'sandbox';
-    this.mode = newMode;
-    this.updateModeBadge();
-    
-    if (newMode === 'sandbox') {
-      this.initSandboxMode();
-    } else {
-      this.initTrainerMode();
-    }
-    
-    this.addTerminalLine(`Режим изменен на "${newMode === 'sandbox' ? 'Песочница' : 'Тренажер'}".`);
-  }
-}
-
-// Инициализация
-document.addEventListener('DOMContentLoaded', () => {
-  new LinuxTrainer();
-});
+  };
+})();

@@ -6,7 +6,7 @@
     <meta name="description" content="Python: типизация, исключения и контракты, логирование, argparse (CLI), тестирование pytest, мокирование, обзор стандартной библиотеки (itertools, functools, pathlib, datetime/zoneinfo).">
     <meta name="keywords" content="python typing mypy pytest logging argparse исключения контракты pathlib itertools functools datetime zoneinfo">
     <title>Модуль 9 — Типизация, тестирование и качество</title>
-    <link rel="stylesheet" href="../../courses.css?v=20261207-navbtn">
+    <link rel="stylesheet" href="../../courses.css?v=20261230-lists2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
     <link rel="icon" href="../../../images/icon.ico" type="image/x-icon">
     <style>
@@ -24,7 +24,7 @@
         }
         .topic-section { max-width: 900px; margin: 0 auto 40px; padding: 0 20px; }
         .module-intro { max-width: 900px; margin: 0 auto 40px; padding: 0 20px; }
-        .code-example { border-radius: 8px; margin: 15px 0; max-width: 100%; overflow-x: auto; }
+        .code-example { border-radius: 0; margin: 15px 0; max-width: 100%; overflow-x: auto; }
         p, ul, ol { margin-bottom: 1rem; }
         ol, ul { padding-left: 30px; }
         h2, h3, h4 { margin-top: 1.5rem; margin-bottom: 1rem; }
@@ -34,8 +34,8 @@
             .content { margin-left: 0; }
         }
         .light-theme .subtopic, .light-theme .topic-btn { color: #000; }
-        .conclusion { background-color: #2d333b; border-radius: 8px; padding: 20px 25px; margin: 30px auto; border-left: 4px solid #6f42c1; text-align: center; max-width: 900px; }
-        .light-theme .conclusion { background-color: #f1f1f1; border-left: 4px solid #6f42c1; }
+        .conclusion { background-color: transparent; border-radius: 0; padding: 20px 0; margin: 30px 0; border-left: 0; border-top: 1px solid #e5e7eb; text-align: center; max-width: 900px; }
+        .light-theme .conclusion { background-color: transparent; border-left: 0; }
         .conclusion h3 { color: #d2a8ff; margin-top: 0; font-size: 1.5rem; }
         .light-theme .conclusion h3 { color: #6f42c1; }
         .next-module { margin-top: 20px; text-align: center; }
@@ -43,8 +43,8 @@
         .next-module a:hover { transform: translateY(-2px); box-shadow: 0 12px 20px rgba(103, 51, 201, 0.4); background: linear-gradient(90deg, #1a76d2, #7340c6); }
         .light-theme .next-module a { background: linear-gradient(90deg, #2188ff, #804eda); color: white; }
         .light-theme .next-module a:hover { background: linear-gradient(90deg, #1a76d2, #7340c6); }
-        .note { background-color: #1f2937; border: 1px solid #2b6cb0; border-left: 4px solid #2188ff; padding: 12px 14px; border-radius: 6px; color: #e6edf3; }
-        .light-theme .note { background-color: #eef3ff; border: 1px solid #b6c6ff; color: #111827; }
+        .note { background-color: transparent; border: 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 12px 0; border-radius: 0; color: #e6edf3; }
+        .light-theme .note { background-color: transparent; border: 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; color: #111827; }
         .two-col {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -54,6 +54,7 @@
     </style>
 </head>
 <body data-course="python">
+<script>try{if(localStorage.getItem('skl-course-theme')==='dark'){document.body.classList.add('dark-theme');document.documentElement.classList.add('theme-dark-pending')}}catch(e){}</script>
     <header>
         <div class="menu-toggle" id="menuToggle">
             <span></span>
@@ -551,6 +552,6 @@ print(now_msk.isoformat())</code></pre></div>
         </main>
     </div>
     
-    <script src="../../courses.js?v=20261207-theme"></script>
+    <script src="../../courses.js?v=20261230-theme"></script>
 </body>
 </html> 
