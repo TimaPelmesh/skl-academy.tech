@@ -436,7 +436,7 @@ document.addEventListener('click', (e) => {
     if (url && url !== '404.html') {
       // Отправляем аналитику
       if (typeof ym !== 'undefined') {
-        ym(102262736, 'reachGoal', 'search_result_click', {
+        ym(109525896, 'reachGoal', 'search_result_click', {
           query: window.searchSystem?.currentQuery || '',
           result_type: type,
           result_url: url
