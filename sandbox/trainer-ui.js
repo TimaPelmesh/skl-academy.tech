@@ -11,25 +11,71 @@
   const stepAt = {};
   const history = [];
   let historyAt = -1;
+  let draft = '';
+  let stickBottom = true;
+  let termBuf = '';
 
   const terminal = document.getElementById('terminal');
-  const input = document.getElementById('cmd');
-  const form = document.getElementById('prompt-form');
-
-  function print(text) {
-    terminal.textContent += text + '\n';
-    terminal.scrollTop = terminal.scrollHeight;
-  }
-
-  function focusCmd() {
-    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
-  }
+  const keys = document.getElementById('term-keys');
+  const live = document.getElementById('term-live');
 
   function esc(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
+  }
+
+  function currentPrompt() {
+    return app.prompt ? app.prompt() : '';
+  }
+
+  function paintLive() {
+    if (!live) return;
+    const value = keys ? keys.value : '';
+    const caret = keys ? (keys.selectionStart == null ? value.length : keys.selectionStart) : value.length;
+    live.innerHTML =
+      '<span class="term-prompt">' + esc(currentPrompt()) + '</span> ' +
+      '<span class="term-typed">' + esc(value.slice(0, caret)) + '</span>' +
+      '<span class="term-caret" aria-hidden="true"></span>' +
+      '<span class="term-typed">' + esc(value.slice(caret)) + '</span>';
+  }
+
+  function paintTerm() {
+    if (!terminal) return;
+    const out = document.getElementById('term-out');
+    if (out) out.textContent = termBuf;
+    paintLive();
+    if (stickBottom) terminal.scrollTop = terminal.scrollHeight;
+  }
+
+  function print(text) {
+    termBuf += text + '\n';
+    paintTerm();
+  }
+
+  function focusCmd() {
+    if (!keys) return;
+    try { keys.focus({ preventScroll: true }); } catch (e) { keys.focus(); }
+    paintLive();
+  }
+
+  function clearTyped() {
+    if (!keys) return;
+    keys.value = '';
+    paintLive();
+  }
+
+  function typedValue() {
+    return keys ? keys.value : '';
+  }
+
+  function setTyped(value) {
+    if (!keys) return;
+    keys.value = value;
+    const end = value.length;
+    try { keys.setSelectionRange(end, end); } catch (e) {}
+    paintLive();
   }
 
   function saveProgress() {
@@ -87,20 +133,60 @@
     el.className = 'status' + (kind ? ' is-' + kind : '');
   }
 
+  function lookupHelp(cmd) {
+    const table = app.commandHelp || {};
+    const keysList = Object.keys(table).sort(function (a, b) { return b.length - a.length; });
+    for (let i = 0; i < keysList.length; i++) {
+      const key = keysList[i];
+      if (cmd === key || cmd.indexOf(key) === 0) return { key: key, text: table[key] };
+    }
+    return null;
+  }
+
+  function levelCommands(task) {
+    const seen = {};
+    const items = [];
+    (task.steps || []).forEach(function (step) {
+      (step.hints || []).forEach(function (hint) {
+        if (!/^[A-Za-z\/.]/.test(hint)) return;
+        const found = lookupHelp(hint);
+        const key = found ? found.key : hint;
+        if (seen[key]) return;
+        seen[key] = true;
+        items.push({
+          cmd: hint,
+          text: found ? found.text : 'Команда этого уровня. Её точное написание есть в шаге и в подсказке.'
+        });
+      });
+    });
+    return items;
+  }
+
   function renderFacts() {
     const box = document.getElementById('case-facts');
-    if (!box) return;
+    const helpBox = document.getElementById('cmd-help');
     const task = app.tasks[taskIndex];
-    const facts = app.facts ? app.facts(task) : [];
-    if (!facts.length) {
-      box.hidden = true;
-      box.innerHTML = '';
+    if (box) {
+      const facts = app.facts ? app.facts(task) : [];
+      if (!facts.length) {
+        box.hidden = true;
+        box.innerHTML = '';
+      } else {
+        box.hidden = false;
+        box.innerHTML = facts.map(function (fact) {
+          return '<div class="fact' + (fact.done ? ' is-done' : '') + '"><span>' +
+            esc(fact.label) + '</span><span>' + esc(fact.value) + '</span></div>';
+        }).join('');
+      }
+    }
+    if (!helpBox) return;
+    const commands = levelCommands(task);
+    if (!commands.length) {
+      helpBox.innerHTML = '';
       return;
     }
-    box.hidden = false;
-    box.innerHTML = facts.map(function (fact) {
-      return '<div class="fact' + (fact.done ? ' is-done' : '') + '"><span>' +
-        esc(fact.label) + '</span><span>' + esc(fact.value) + '</span></div>';
+    helpBox.innerHTML = '<p class="side-caption">Команды уровня</p>' + commands.map(function (item) {
+      return '<div class="cmd-card"><code>' + esc(item.cmd) + '</code><p>' + esc(item.text) + '</p></div>';
     }).join('');
   }
 
@@ -172,10 +258,81 @@
       });
     }
     updateRoadFill();
-    if (scrollCurrent) {
+    renderMobileNav();
+    if (scrollCurrent && window.matchMedia('(min-width: 901px)').matches) {
       const current = road.querySelector('.stage.is-current');
       if (current) current.scrollIntoView({ block: 'nearest' });
     }
+  }
+
+  function hideLevelSheet() {
+    const sheet = document.getElementById('level-sheet');
+    if (sheet) sheet.hidden = true;
+  }
+
+  function ensureMobileNav() {
+    if (document.getElementById('level-mobile')) return;
+    const top = document.querySelector('.top');
+    if (!top) return;
+    const bar = document.createElement('div');
+    bar.className = 'level-mobile';
+    bar.id = 'level-mobile';
+    bar.innerHTML =
+      '<button type="button" id="level-prev" aria-label="Предыдущий уровень">‹</button>' +
+      '<button type="button" id="level-open" aria-haspopup="dialog"></button>' +
+      '<button type="button" id="level-next" aria-label="Следующий уровень">›</button>';
+    top.appendChild(bar);
+    const sheet = document.createElement('div');
+    sheet.className = 'level-sheet';
+    sheet.id = 'level-sheet';
+    sheet.hidden = true;
+    sheet.innerHTML =
+      '<div class="level-sheet-card" role="dialog" aria-modal="true" aria-labelledby="level-sheet-title">' +
+        '<div class="level-sheet-head">' +
+          '<p id="level-sheet-title">Уровни</p>' +
+          '<button type="button" id="level-sheet-close">Закрыть</button>' +
+        '</div>' +
+        '<div class="level-sheet-list" id="level-sheet-list"></div>' +
+      '</div>';
+    document.body.appendChild(sheet);
+    document.getElementById('level-prev').addEventListener('click', function () {
+      if (taskIndex > 0) openTask(taskIndex - 1);
+    });
+    document.getElementById('level-next').addEventListener('click', function () {
+      if (taskIndex < app.tasks.length - 1) openTask(taskIndex + 1);
+    });
+    document.getElementById('level-open').addEventListener('click', function () {
+      sheet.hidden = false;
+      const current = sheet.querySelector('.level-row.is-current');
+      if (current) current.scrollIntoView({ block: 'center' });
+    });
+    document.getElementById('level-sheet-close').addEventListener('click', hideLevelSheet);
+    sheet.addEventListener('click', function (e) {
+      if (e.target === sheet) hideLevelSheet();
+    });
+  }
+
+  function renderMobileNav() {
+    ensureMobileNav();
+    const opener = document.getElementById('level-open');
+    if (!opener) return;
+    const task = app.tasks[taskIndex];
+    opener.textContent = (taskIndex + 1) + ' / ' + app.tasks.length + ' · ' + task.title;
+    document.getElementById('level-prev').disabled = taskIndex === 0;
+    document.getElementById('level-next').disabled = taskIndex >= app.tasks.length - 1;
+    const list = document.getElementById('level-sheet-list');
+    list.innerHTML = app.tasks.map(function (item, i) {
+      const state = (i === taskIndex ? ' is-current' : '') + (done[item.id] ? ' is-done' : '');
+      const mark = done[item.id] ? '✓' : String(i + 1);
+      return '<button type="button" class="level-row' + state + '" data-level="' + i + '">' +
+        '<span class="level-num">' + mark + '</span><span>' + esc(item.title) + '</span></button>';
+    }).join('');
+    list.querySelectorAll('.level-row').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        hideLevelSheet();
+        openTask(Number(btn.getAttribute('data-level')));
+      });
+    });
   }
 
   function renderScene() {
@@ -242,19 +399,16 @@
     const task = app.tasks[taskIndex];
     document.getElementById('task-title').textContent = task.title;
     document.getElementById('task-goal').textContent = task.goal;
-    document.getElementById('host-label').textContent = app.place(task);
-    const skill = document.getElementById('case-skill');
-    if (skill) skill.textContent = task.skill || task.title;
     document.getElementById('now-step').textContent = stepIndex < task.steps.length
       ? task.steps[stepIndex].text
       : 'Уровень закрыт. Можно открыть следующий слева или повторить команды.';
-    document.getElementById('prompt-label').textContent = app.prompt();
     hintLevel = 0;
     setStatus(done[task.id] ? 'Уровень закрыт.' : '', done[task.id] ? 'ok' : '');
     renderSteps();
     renderFacts();
     renderScene();
     renderRecap();
+    paintLive();
   }
 
   function showSuccess(finished) {
@@ -284,7 +438,7 @@
     const panel = document.getElementById('finish');
     if (!panel) return;
     document.getElementById('finish-topics').innerHTML = app.tasks.map(function (task) {
-      return '<li>' + esc(app.place(task) + ' — ' + task.title) + '</li>';
+      return '<li>' + esc(task.title) + '</li>';
     }).join('');
     document.getElementById('finish-cheat').textContent = (app.cheatSheet || []).join('\n');
     panel.hidden = false;
@@ -303,10 +457,11 @@
     if (!restored) {
       stepIndex = done[app.tasks[i].id] ? app.tasks[i].steps.length : (stepAt[app.tasks[i].id] || 0);
     }
-    input.value = '';
+    hideLevelSheet();
+    clearTyped();
     app.enter(app.tasks[i]);
     if (!restored) {
-      terminal.textContent = '';
+      termBuf = '';
       print(app.intro(app.tasks[i]));
     }
     renderTopics();
@@ -356,7 +511,7 @@
   }
 
   function completeInput() {
-    const typed = input.value;
+    const typed = typedValue();
     const task = app.tasks[taskIndex];
     const step = task.steps[Math.min(stepIndex, task.steps.length - 1)];
     if (typed && step && step.hints) {
@@ -364,7 +519,7 @@
         return /^[A-Za-z\/]/.test(hint) && hint.indexOf(typed) === 0 && hint !== typed;
       });
       if (hintHits.length === 1) {
-        input.value = hintHits[0];
+        setTyped(hintHits[0]);
         return;
       }
     }
@@ -372,63 +527,116 @@
     const result = app.complete(typed);
     if (!result) return;
     if (typeof result === 'string') {
-      input.value = result;
+      setTyped(result);
       return;
     }
-    if (result.value) input.value = result.value;
+    if (result.value) setTyped(result.value);
     if (result.list && result.list.length > 1) print(result.list.join('  '));
   }
 
   function runLine(raw) {
-    input.value = '';
+    clearTyped();
+    historyAt = -1;
+    draft = '';
+    stickBottom = true;
     if (raw.trim() === 'clear') {
-      terminal.textContent = '';
+      termBuf = '';
+      paintTerm();
       return;
     }
-    print(app.prompt() + ' ' + raw);
+    print(currentPrompt() + ' ' + raw);
     const out = app.run(raw);
     if (out) print(out);
-    document.getElementById('prompt-label').textContent = app.prompt();
     afterCommand(raw);
+    paintLive();
   }
 
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      form.requestSubmit();
-    }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      completeInput();
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (!history.length) return;
-      historyAt = historyAt < 0 ? history.length - 1 : Math.max(0, historyAt - 1);
-      input.value = history[historyAt];
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (historyAt < 0) return;
-      historyAt += 1;
-      if (historyAt >= history.length) {
-        historyAt = -1;
-        input.value = '';
-      } else {
-        input.value = history[historyAt];
-      }
-    }
-  });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    const raw = input.value;
+  function submitLine() {
+    const raw = typedValue();
     if (raw.trim()) {
       history.push(raw);
       historyAt = -1;
     }
     runLine(raw);
-  });
+  }
+
+  if (keys) {
+    keys.addEventListener('input', function () {
+      stickBottom = true;
+      paintLive();
+      if (terminal) terminal.scrollTop = terminal.scrollHeight;
+    });
+    keys.addEventListener('keyup', paintLive);
+    keys.addEventListener('click', paintLive);
+    keys.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitLine();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        completeInput();
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!history.length) return;
+        if (historyAt < 0) draft = typedValue();
+        historyAt = historyAt < 0 ? history.length - 1 : Math.max(0, historyAt - 1);
+        setTyped(history[historyAt]);
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (historyAt < 0) return;
+        historyAt += 1;
+        if (historyAt >= history.length) {
+          historyAt = -1;
+          setTyped(draft);
+        } else {
+          setTyped(history[historyAt]);
+        }
+        return;
+      }
+      if (e.key === 'c' && e.ctrlKey) {
+        e.preventDefault();
+        print(currentPrompt() + ' ' + typedValue() + '^C');
+        clearTyped();
+        historyAt = -1;
+        return;
+      }
+      if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        termBuf = '';
+        stickBottom = true;
+        paintTerm();
+        return;
+      }
+      if (e.key === 'u' && e.ctrlKey) {
+        e.preventDefault();
+        clearTyped();
+      }
+    });
+  }
+
+  if (terminal) {
+    terminal.addEventListener('scroll', function () {
+      stickBottom = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight < 24;
+    });
+    terminal.addEventListener('mouseup', function () {
+      const selected = window.getSelection && String(window.getSelection());
+      if (selected) return;
+      focusCmd();
+    });
+  }
+
+  if (keys && terminal) {
+    keys.addEventListener('wheel', function (e) {
+      terminal.scrollTop += e.deltaY;
+      stickBottom = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight < 24;
+    }, { passive: true });
+  }
 
   document.getElementById('hint-btn').addEventListener('click', function () {
     const task = app.tasks[taskIndex];
@@ -448,15 +656,23 @@
     openTask(taskIndex);
   });
 
+  function setResetLabel(armed) {
+    if (!resetAll) return;
+    const label = armed ? 'Нажмите ещё раз, чтобы сбросить' : 'Сбросить прогресс';
+    resetAll.classList.toggle('is-armed', armed);
+    resetAll.setAttribute('aria-label', label);
+    resetAll.title = label;
+  }
+
   function clearProgress() {
     resetArmed = false;
-    if (resetAll) resetAll.textContent = 'Сбросить прогресс';
+    setResetLabel(false);
     Object.keys(done).forEach(function (key) { delete done[key]; });
     Object.keys(stepAt).forEach(function (key) { delete stepAt[key]; });
     stepIndex = 0;
     try { localStorage.removeItem(storeKey); } catch (e) {}
     app.tasks.forEach(function (task) { app.reset(task); });
-    terminal.textContent = '';
+    termBuf = '';
     hideFinish();
     openTask(0);
   }
@@ -466,10 +682,10 @@
     resetAll.addEventListener('click', function () {
       if (!resetArmed) {
         resetArmed = true;
-        resetAll.textContent = 'Нажмите ещё раз, чтобы сбросить';
+        setResetLabel(true);
         setTimeout(function () {
           resetArmed = false;
-          resetAll.textContent = 'Сбросить прогресс';
+          setResetLabel(false);
         }, 4000);
         return;
       }
@@ -498,11 +714,10 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    hideLevelSheet();
     hideSuccess();
     hideFinish();
   });
-
-  document.getElementById('terminal').addEventListener('click', function () { focusCmd(); });
 
   const themeKey = 'skl-course-theme';
   const themeToggle = document.getElementById('theme-toggle');
@@ -543,7 +758,7 @@
     taskIndex = Math.max(0, Math.min(app.tasks.length - 1, saved.taskIndex));
     stepIndex = saved.stepIndex || 0;
     openTask(taskIndex, true);
-    terminal.textContent = '';
+    termBuf = '';
     print(app.intro(app.tasks[taskIndex]));
     print('Прогресс восстановлен.');
     if (allDone()) showFinish();

@@ -79,7 +79,7 @@
   function seedHq(s) {
     if (s.hostname === 'hq-rtr' && s.ifaces.isp) return;
     s.hostname = 'hq-rtr';
-    s.domain = 'au-team.irpo';
+    s.domain = 'skl-edu.test';
     s.nameserver = '10.10.100.2';
     s.ifaces = { isp: '172.16.1.2/28', vl100: '10.10.100.1/27', vl200: '10.10.200.1/28', vl999: '10.10.30.1/29' };
     s.links = { 'ge0/isp': 'isp', 'ge1/vl100': 'vl100', 'ge1/vl200': 'vl200', 'ge1/vl999': 'vl999' };
@@ -107,7 +107,7 @@
     s.dhcpMask = '28';
     s.dhcpGw = '10.10.200.1';
     s.dhcpDns = '10.10.100.2';
-    s.dhcpDomain = 'au-team.irpo';
+    s.dhcpDomain = 'skl-edu.test';
     s.dhcpOn = 'vl200';
     s.tz = 'utc+3';
     s.mode = 'user';
@@ -116,7 +116,7 @@
   function seedBr(s) {
     if (s.hostname === 'br-rtr' && s.ifaces.isp) return;
     s.hostname = 'br-rtr';
-    s.domain = 'au-team.irpo';
+    s.domain = 'skl-edu.test';
     s.nameserver = '10.10.100.2';
     s.ifaces = { isp: '172.16.2.2/28', fw: '10.20.10.1/30' };
     s.links = { 'ge0/isp': 'isp', 'ge1/fw': 'fw' };
@@ -145,21 +145,21 @@
   const tasks = [
     {
       id: 'hq-start', host: 'hq-rtr', ready: false,
-      title: 'Вход HQ-RTR', skill: 'Имя и домен',
-      goal: 'Консоль начинается с HQ-RTR>. Сначала enable, затем configure terminal. Имя, домен au-team.irpo и DNS 10.10.100.2 задают тремя отдельными командами.',
-      recap: ['enable открывает #, configure terminal — настройку.', 'Домен из мануала: au-team.irpo.', 'DNS головного офиса: 10.10.100.2.'],
+      title: 'Вход в настройку', skill: 'Имя и домен',
+      goal: 'Консоль начинается с HQ-RTR>. Сначала enable, затем configure terminal. Имя, домен skl-edu.test и DNS 10.10.100.2 задают тремя отдельными командами.',
+      recap: ['enable открывает #, configure terminal — настройку.', 'Учебный домен: skl-edu.test.', 'DNS головного офиса: 10.10.100.2.'],
       steps: [
         step('Войдите в привилегированный режим: enable.', ['enable'], function (s, cmd) { return cmd === 'enable' && s.mode !== 'user'; }),
         step('Откройте настройку: configure terminal.', ['configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
         step('Задайте имя hq-rtr.', ['hostname hq-rtr'], function (s) { return s.hostname === 'hq-rtr'; }),
-        step('Задайте домен au-team.irpo.', ['ip domain-name au-team.irpo'], function (s) { return s.domain === 'au-team.irpo'; }),
+        step('Задайте домен skl-edu.test.', ['ip domain-name skl-edu.test'], function (s) { return s.domain === 'skl-edu.test'; }),
         step('Укажите DNS 10.10.100.2.', ['ip name-server 10.10.100.2'], function (s) { return s.nameserver === '10.10.100.2'; }),
-        step('Сохраните конфигурацию: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'au-team.irpo'; })
+        step('Сохраните конфигурацию: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'skl-edu.test'; })
       ]
     },
     {
       id: 'hq-addr', host: 'hq-rtr', ready: false,
-      title: 'Адреса HQ-RTR', skill: 'IPv4',
+      title: 'Назначение адресов', skill: 'IPv4',
       goal: 'Четыре адреса: isp 172.16.1.2/28, vl100 10.10.100.1/27, vl200 10.10.200.1/28, vl999 10.10.30.1/29. На каждый интерфейс: interface, ip address, exit.',
       recap: ['Адрес назначают только внутри interface.', 'После ip address выходят командой exit.'],
       steps: [
@@ -179,7 +179,7 @@
     },
     {
       id: 'hq-ports', host: 'hq-rtr', ready: false,
-      title: 'Порты HQ-RTR', skill: 'VLAN и порты',
+      title: 'Порты и VLAN', skill: 'VLAN и порты',
       goal: 'ge0 без тега смотрит к ISP. ge1 — транк VLAN 100, 200 и 999. В конце write memory и show ip interface brief.',
       recap: ['На ge0: encapsulation untagged.', 'На ge1: encapsulation dot1q, rewrite pop 1, connect ip interface.', 'Проверка: show ip interface brief.'],
       steps: [
@@ -207,7 +207,7 @@
     },
     {
       id: 'hq-route', host: 'hq-rtr', ready: false,
-      title: 'Маршрут HQ-RTR', skill: 'Интернет',
+      title: 'Маршрут в интернет', skill: 'Интернет',
       goal: 'Шлюз к ISP — 172.16.1.1. После маршрута сохраните конфигурацию и проверьте ping 172.16.2.2.',
       recap: ['ip route 0.0.0.0/0 172.16.1.1', 'write memory сохраняет маршрут.', 'ping 172.16.2.2 проверяет путь до филиала.'],
       steps: [
@@ -218,7 +218,7 @@
     },
     {
       id: 'hq-user', host: 'hq-rtr', ready: false,
-      title: 'Учётка HQ-RTR', skill: 'net_admin',
+      title: 'Учётная запись', skill: 'net_admin',
       goal: 'Создайте net_admin с паролем P@ssw0rd и ролью admin. После exit сохраните конфигурацию.',
       recap: ['username открывает режим учётки.', 'password и role admin задают внутри.', 'write memory сохраняет учётку.'],
       steps: [
@@ -231,7 +231,7 @@
     },
     {
       id: 'hq-gre', host: 'hq-rtr', ready: false,
-      title: 'GRE HQ-RTR', skill: 'Туннель',
+      title: 'Туннель GRE', skill: 'Туннель',
       goal: 'tunnel.0 получает 10.10.10.1/30. Источник 172.16.1.2, назначение 172.16.2.2, mode gre. Затем write memory, show и ping 10.10.10.2.',
       recap: ['ip tunnel <свой isp> <чужой isp> mode gre', 'Проверка: ping 10.10.10.2'],
       steps: [
@@ -246,7 +246,7 @@
     },
     {
       id: 'hq-ospf', host: 'hq-rtr', ready: false,
-      title: 'OSPF HQ-RTR', skill: 'Динамическая маршрутизация',
+      title: 'Маршрутизация OSPF', skill: 'Динамическая маршрутизация',
       goal: 'Hello оставляют только на tunnel.0. Сети туннеля и VLAN объявляют в area 0. MD5: ключ 1, пароль P@ssw0rd. Проверка — show ip ospf neighbor.',
       recap: ['passive-interface default, затем no passive-interface tunnel.0', 'MD5 ставят на tunnel.0', 'Сосед должен быть Full.'],
       steps: [
@@ -268,7 +268,7 @@
     },
     {
       id: 'hq-nat', host: 'hq-rtr', ready: false,
-      title: 'NAT HQ-RTR', skill: 'Динамический NAT',
+      title: 'Динамический NAT', skill: 'Динамический NAT',
       goal: 'isp — outside, VLAN 100/200/999 — inside. Пул HQ 10.10.30.1-10.10.200.14 и overload выпускают офис наружу.',
       recap: ['ip nat outside / ip nat inside', 'Пул HQ и правило overload', 'Проверка: show ip nat translations'],
       steps: [
@@ -288,9 +288,9 @@
     },
     {
       id: 'hq-dhcp', host: 'hq-rtr', ready: false,
-      title: 'DHCP HQ-RTR', skill: 'Пул VLAN200',
-      goal: 'Клиентам VLAN 200 выдают адреса 10.10.200.2–14, шлюз .1, DNS 10.10.100.2 и домен au-team.irpo.',
-      recap: ['ip pool VLAN200 10.10.200.2-10.10.200.14', 'domain-name au-team.irpo', 'dhcp-server 1 включают на vl200'],
+      title: 'Выдача адресов', skill: 'Пул VLAN200',
+      goal: 'Клиентам VLAN 200 выдают адреса 10.10.200.2–14, шлюз .1, DNS 10.10.100.2 и домен skl-edu.test.',
+      recap: ['ip pool VLAN200 10.10.200.2-10.10.200.14', 'domain-name skl-edu.test', 'dhcp-server 1 включают на vl200'],
       steps: [
         step('Создайте пул VLAN200.', ['ip pool VLAN200 10.10.200.2-10.10.200.14'], function (s) { return s.dhcpRange === '10.10.200.2-10.10.200.14'; }),
         step('Откройте dhcp-server 1.', ['dhcp-server 1'], function (s) { return s.mode === 'dhcp' || s.mode === 'pool'; }),
@@ -298,15 +298,15 @@
         step('Задайте mask 28.', ['mask 28'], function (s) { return s.dhcpMask === '28'; }),
         step('Задайте gateway 10.10.200.1.', ['gateway 10.10.200.1'], function (s) { return s.dhcpGw === '10.10.200.1'; }),
         step('Задайте dns 10.10.100.2.', ['dns 10.10.100.2'], function (s) { return s.dhcpDns === '10.10.100.2'; }),
-        step('Задайте domain-name au-team.irpo.', ['domain-name au-team.irpo'], function (s) { return s.dhcpDomain === 'au-team.irpo'; }),
+        step('Задайте domain-name skl-edu.test.', ['domain-name skl-edu.test'], function (s) { return s.dhcpDomain === 'skl-edu.test'; }),
         step('Включите DHCP на vl200.', ['Сначала end, configure terminal, interface vl200, dhcp-server 1.', 'end', 'configure terminal', 'interface vl200', 'dhcp-server 1'], function (s) { return s.dhcpOn === 'vl200'; }),
-        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.dhcpOn === 'vl200' && s.dhcpDomain === 'au-team.irpo'; }),
-        step('Проверьте: show running-config dhcp-server 1.', ['show running-config dhcp-server 1'], function (s, cmd) { return cmd === 'show running-config dhcp-server 1' && s.dhcpDomain === 'au-team.irpo'; })
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.dhcpOn === 'vl200' && s.dhcpDomain === 'skl-edu.test'; }),
+        step('Проверьте: show running-config dhcp-server 1.', ['show running-config dhcp-server 1'], function (s, cmd) { return cmd === 'show running-config dhcp-server 1' && s.dhcpDomain === 'skl-edu.test'; })
       ]
     },
     {
       id: 'hq-time', host: 'hq-rtr', ready: false,
-      title: 'Время HQ-RTR', skill: 'Часовой пояс',
+      title: 'Часовой пояс', skill: 'Часовой пояс',
       goal: 'На EcoRouter пояс ставят командой ntp timezone utc+3.',
       recap: ['ntp timezone utc+3', 'После пояса сохраняют конфигурацию.'],
       steps: [
@@ -316,21 +316,21 @@
     },
     {
       id: 'br-start', host: 'br-rtr', ready: false,
-      title: 'Вход BR-RTR', skill: 'Имя филиала',
-      goal: 'На филиале снова enable и configure terminal. Имя br-rtr, домен au-team.irpo, DNS 10.10.100.2.',
-      recap: ['hostname br-rtr', 'ip domain-name au-team.irpo', 'ip name-server 10.10.100.2'],
+      title: 'Вход на филиале', skill: 'Имя филиала',
+      goal: 'На филиале снова enable и configure terminal. Имя br-rtr, домен skl-edu.test, DNS 10.10.100.2.',
+      recap: ['hostname br-rtr', 'ip domain-name skl-edu.test', 'ip name-server 10.10.100.2'],
       steps: [
         step('Войдите: enable.', ['enable'], function (s, cmd) { return cmd === 'enable' && s.mode !== 'user'; }),
         step('Откройте настройку.', ['configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
         step('Задайте имя br-rtr.', ['hostname br-rtr'], function (s) { return s.hostname === 'br-rtr'; }),
-        step('Задайте домен au-team.irpo.', ['ip domain-name au-team.irpo'], function (s) { return s.domain === 'au-team.irpo'; }),
+        step('Задайте домен skl-edu.test.', ['ip domain-name skl-edu.test'], function (s) { return s.domain === 'skl-edu.test'; }),
         step('Укажите DNS 10.10.100.2.', ['ip name-server 10.10.100.2'], function (s) { return s.nameserver === '10.10.100.2'; }),
-        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'au-team.irpo'; })
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'skl-edu.test'; })
       ]
     },
     {
       id: 'br-base', host: 'br-rtr', ready: false,
-      title: 'Сеть BR-RTR', skill: 'Адреса и порты',
+      title: 'Сеть филиала', skill: 'Адреса и порты',
       goal: 'isp 172.16.2.2/28 и fw 10.20.10.1/30. Оба порта без VLAN-тега. Маршрут через 172.16.2.1, проверка ping 172.16.1.2.',
       recap: ['Два адреса: isp и fw.', 'ge0 и ge1 — encapsulation untagged.', 'Шлюз филиала: 172.16.2.1'],
       steps: [
@@ -349,7 +349,7 @@
     },
     {
       id: 'br-user', host: 'br-rtr', ready: false,
-      title: 'Учётка BR-RTR', skill: 'net_admin',
+      title: 'Учётная запись филиала', skill: 'net_admin',
       goal: 'На филиале та же учётка: net_admin, P@ssw0rd, роль admin.',
       recap: ['username net_admin', 'password P@ssw0rd', 'role admin и write memory'],
       steps: [
@@ -362,7 +362,7 @@
     },
     {
       id: 'br-gre', host: 'br-rtr', ready: false,
-      title: 'GRE BR-RTR', skill: 'Второй конец туннеля',
+      title: 'Туннель GRE на филиале', skill: 'Второй конец туннеля',
       goal: 'На филиале tunnel.0 получает 10.10.10.2/30, источник 172.16.2.2, назначение 172.16.1.2. Проверка — ping 10.10.10.1.',
       recap: ['Второй конец зеркалит HQ.', 'ping 10.10.10.1 проверяет туннель.'],
       steps: [
@@ -375,7 +375,7 @@
     },
     {
       id: 'br-ospf', host: 'br-rtr', ready: false,
-      title: 'OSPF BR-RTR', skill: 'Соседи филиала',
+      title: 'OSPF на филиале', skill: 'Соседи филиала',
       goal: 'Hello нужны на tunnel.0 и fw. MD5 ставят на оба интерфейса. Соседей два: HQ-RTR и Ideco.',
       recap: ['no passive-interface tunnel.0 и fw', 'Сети 10.10.10.0/30 и 10.20.10.0/30', 'show ip ospf neighbor'],
       steps: [
@@ -394,7 +394,7 @@
     },
     {
       id: 'br-nat', host: 'br-rtr', ready: false,
-      title: 'NAT BR-RTR', skill: 'NAT филиала',
+      title: 'NAT на филиале', skill: 'NAT филиала',
       goal: 'isp — outside, fw — inside. Пул BR 10.20.10.1-10.20.30.6 должен включать адрес Ideco.',
       recap: ['ip nat pool BR 10.20.10.1-10.20.30.6', 'overload через interface isp', 'show ip nat translations'],
       steps: [
@@ -408,7 +408,7 @@
     },
     {
       id: 'br-time', host: 'br-rtr', ready: false,
-      title: 'Время BR-RTR', skill: 'Часовой пояс',
+      title: 'Часовой пояс филиала', skill: 'Часовой пояс',
       goal: 'На филиале тот же пояс: ntp timezone utc+3.',
       recap: ['ntp timezone utc+3', 'write memory'],
       steps: [
@@ -418,7 +418,7 @@
     },
     {
       id: 'hq-sec', host: 'hq-rtr', ready: true,
-      title: 'SSH для Ansible HQ', skill: 'security none',
+      title: 'Доступ для Ansible', skill: 'security none',
       goal: 'Чтобы Ansible ходил на роутер, в настройке разрешают security none и сохраняют конфигурацию.',
       recap: ['security none', 'write memory'],
       steps: [
@@ -429,7 +429,7 @@
     },
     {
       id: 'br-sec', host: 'br-rtr', ready: true,
-      title: 'SSH для Ansible BR', skill: 'security none',
+      title: 'Доступ для Ansible на филиале', skill: 'security none',
       goal: 'На BR-RTR то же разрешение для Ansible: security none.',
       recap: ['security none', 'write memory'],
       steps: [
@@ -440,7 +440,7 @@
     },
     {
       id: 'br-ntp', host: 'br-rtr', ready: true,
-      title: 'NTP BR-RTR', skill: 'Сервер времени',
+      title: 'Сервер времени', skill: 'Сервер времени',
       goal: 'BR-RTR берёт время у ISP: ntp server 172.16.2.1. Проверка — show ntp status.',
       recap: ['ntp server 172.16.2.1', 'show ntp status'],
       steps: [
@@ -452,7 +452,7 @@
     },
     {
       id: 'hq-dnat', host: 'hq-rtr', ready: true,
-      title: 'Проброс HQ-RTR', skill: 'Статический NAT',
+      title: 'Проброс портов', skill: 'Статический NAT',
       goal: 'Сайт HQ публикуют как 172.16.1.2:8080 → 10.10.100.2:80. SSH 2027 пробрасывают на тот же порт.',
       recap: ['ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080', 'ip nat source static tcp 10.10.100.2 2027 172.16.1.2 2027'],
       steps: [
@@ -465,7 +465,7 @@
     },
     {
       id: 'br-dnat', host: 'br-rtr', ready: true,
-      title: 'Проброс BR-RTR', skill: 'Статический NAT',
+      title: 'Проброс портов филиала', skill: 'Статический NAT',
       goal: 'Docker филиала публикуют как 172.16.2.2:8080 → 10.20.20.2:8080. SSH 2027 тоже пробрасывают.',
       recap: ['ip nat source static tcp 10.20.20.2 8080 172.16.2.2 8080', 'ip nat source static tcp 10.20.20.2 2027 172.16.2.2 2027'],
       steps: [
@@ -477,7 +477,7 @@
     },
     {
       id: 'hq-ipsec', host: 'hq-rtr', ready: true,
-      title: 'IPsec HQ-RTR', skill: 'Защищённый туннель',
+      title: 'Защищённый туннель', skill: 'Защищённый туннель',
       goal: 'GRE прячут в IPsec. Профиль IPSEC, карта CMAP, фильтр FMAP и MTU 1360 на tunnel.0. Ключ P@ssw0rd.',
       recap: ['crypto-ipsec ike enable', 'profile IPSEC ike-v2 и pre-shared-key', 'filter-map вешают на tunnel.0'],
       steps: [
@@ -494,7 +494,7 @@
     },
     {
       id: 'br-ipsec', host: 'br-rtr', ready: true,
-      title: 'IPsec BR-RTR', skill: 'Второй конец IPsec',
+      title: 'Защищённый туннель филиала', skill: 'Второй конец IPsec',
       goal: 'На филиале тот же профиль и фильтр. Пир — HQ-RTR. После настройки туннель снова отвечает на ping.',
       recap: ['Те же crypto-ipsec и FMAP', 'Пир 172.16.1.2', 'ping 10.10.10.1'],
       steps: [
@@ -507,7 +507,7 @@
     },
     {
       id: 'hq-fw', host: 'hq-rtr', ready: true,
-      title: 'Экран HQ-RTR', skill: 'Filter-map',
+      title: 'Межсетевой экран', skill: 'Filter-map',
       goal: 'Правило «разрешить всё» снимают. Вместо него открывают нужные службы: DNS, HTTP, HTTPS, NTP, ICMP и SSH.',
       recap: ['no filter-map ipv4 FMAP 30', 'FMAP 21 — доменные службы', 'FMAP 22 — http, https, ntp, icmp, ospf'],
       steps: [
@@ -520,7 +520,7 @@
     },
     {
       id: 'br-fw', host: 'br-rtr', ready: true,
-      title: 'Экран BR-RTR', skill: 'Filter-map',
+      title: 'Межсетевой экран филиала', skill: 'Filter-map',
       goal: 'На филиале тот же экран: снять FMAP 30 и открыть нужные службы.',
       recap: ['no filter-map ipv4 FMAP 30', 'FMAP 21 и FMAP 22'],
       steps: [
@@ -533,7 +533,7 @@
     },
     {
       id: 'hq-log', host: 'hq-rtr', ready: true,
-      title: 'Логи HQ-RTR', skill: 'rsyslog',
+      title: 'Отправка журналов', skill: 'rsyslog',
       goal: 'Роутер отправляет журналы на HQ-SRV. На стенде сервер логов — 10.10.100.2.',
       recap: ['rsyslog host 10.10.100.2', 'write memory'],
       steps: [
@@ -544,7 +544,7 @@
     },
     {
       id: 'br-log', host: 'br-rtr', ready: true,
-      title: 'Логи BR-RTR', skill: 'rsyslog',
+      title: 'Отправка журналов филиала', skill: 'rsyslog',
       goal: 'Филиал тоже шлёт warning и выше на HQ-SRV 10.10.100.2.',
       recap: ['rsyslog host 10.10.100.2', 'write memory'],
       steps: [
@@ -775,28 +775,161 @@
   }
 
   window.TrainerApp = {
-    id: 'eco-v4',
+    id: 'eco-v5',
     tasks: tasks,
     icons: icons,
     cheatSheet: [
       'enable && configure terminal',
-      'hostname hq-rtr && ip domain-name au-team.irpo',
+      'hostname hq-rtr && ip domain-name skl-edu.test',
       'ip address 172.16.1.2/28',
       'ip tunnel 172.16.1.2 172.16.2.2 mode gre',
       'router ospf 1',
       'ip nat source dynamic inside-to-outside pool HQ overload interface isp',
-      'domain-name au-team.irpo',
+      'domain-name skl-edu.test',
       'ntp timezone utc+3',
       'ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080',
       'crypto-ipsec ike enable',
       'write memory'
     ],
+    commandHelp: {
+      'enable': 'Открывает привилегированный режим. Пока приглашение заканчивается на >, роутер только показывает состояние и не даёт менять настройки.',
+      'configure terminal': 'Открывает режим настройки. Дальше команды уже меняют конфигурацию роутера.',
+      'hostname hq-rtr': 'Задаёт имя маршрутизатора головного офиса.',
+      'hostname br-rtr': 'Задаёт имя маршрутизатора филиала.',
+      'hostname ': 'Задаёт имя роутера. По нему устройство видно в приглашении и в сети.',
+      'ip domain-name skl-edu.test': 'Задаёт учебный домен роутера.',
+      'ip name-server 10.10.100.2': 'Указывает DNS головного офиса, чтобы роутер узнавал адреса по именам.',
+      'write memory': 'Сохраняет конфигурацию. Без этой команды настройки пропадут после перезагрузки.',
+      'interface tunnel.0': 'Открывает туннельный интерфейс, через который офисы связывают GRE.',
+      'interface isp': 'Открывает интерфейс в сторону провайдера.',
+      'interface vl100': 'Открывает интерфейс VLAN 100, сеть серверов головного офиса.',
+      'interface vl200': 'Открывает интерфейс VLAN 200, сеть клиентов.',
+      'interface vl999': 'Открывает интерфейс VLAN 999, сеть управления.',
+      'interface fw': 'Открывает интерфейс филиала в сторону Ideco.',
+      'interface ': 'Открывает интерфейс, чтобы назначить ему адрес или роль.',
+      'ip address 172.16.1.2/28': 'Назначает внешний адрес HQ-RTR в сети провайдера.',
+      'ip address 172.16.2.2/28': 'Назначает внешний адрес BR-RTR в сети провайдера.',
+      'ip address 10.10.100.1/27': 'Назначает адрес шлюза VLAN 100.',
+      'ip address 10.10.200.1/28': 'Назначает адрес шлюза VLAN 200.',
+      'ip address 10.10.30.1/29': 'Назначает адрес шлюза VLAN 999.',
+      'ip address 10.20.10.1/30': 'Назначает адрес филиала в сторону Ideco.',
+      'ip address 10.10.10.1/30': 'Назначает адрес головного конца туннеля.',
+      'ip address 10.10.10.2/30': 'Назначает адрес филиального конца туннеля.',
+      'ip address ': 'Назначает IP-адрес открытому интерфейсу.',
+      'exit': 'Выходит из текущего режима на уровень выше. После interface без exit следующая команда попадёт не туда.',
+      'end': 'Сразу возвращает в привилегированный режим, минуя промежуточные уровни.',
+      'port ge0': 'Открывает физический порт ge0.',
+      'port ge1': 'Открывает физический порт ge1.',
+      'port ': 'Открывает физический порт роутера.',
+      'service-instance ': 'Создаёт логический кусок порта, который потом связывают с интерфейсом или VLAN.',
+      'encapsulation untagged': 'Говорит, что на этом куске порта кадры идут без VLAN-метки.',
+      'encapsulation dot1q 100 exact': 'Помечает трафик VLAN 100.',
+      'encapsulation dot1q 200 exact': 'Помечает трафик VLAN 200.',
+      'encapsulation dot1q 999 exact': 'Помечает трафик VLAN 999.',
+      'encapsulation dot1q': 'Вешает VLAN-метку на трафик порта.',
+      'rewrite pop 1': 'Снимает VLAN-метку, когда кадр входит внутрь роутера.',
+      'connect ip interface ': 'Связывает кусок порта с IP-интерфейсом. Без этого адрес на интерфейсе никуда не смотрит.',
+      'show ip interface brief': 'Коротко показывает интерфейсы, адреса и подняты ли они.',
+      'show service-instance brief': 'Показывает, какие куски портов уже созданы и куда они подключены.',
+      'show interface tunnel.0': 'Показывает состояние туннеля: адрес, источник и назначение.',
+      'show ip ospf neighbor': 'Показывает соседей OSPF. Нужный сосед должен быть в состоянии Full.',
+      'show ip ospf interface': 'Показывает, как OSPF работает на конкретном интерфейсе.',
+      'show ip nat translations': 'Показывает таблицу NAT: какие внутренние адреса уже выпускаются наружу.',
+      'show running-config dhcp-server 1': 'Показывает настройки DHCP: пул, шлюз, DNS и домен.',
+      'show ntp status': 'Показывает, синхронизировал ли роутер время.',
+      'show crypto-ipsec ike security-associations': 'Показывает, поднялось ли защищённое соединение IPsec.',
+      'show running-config': 'Показывает текущую конфигурацию роутера.',
+      'show ': 'Показывает состояние роутера, ничего не меняя.',
+      'ip route 0.0.0.0/0 172.16.1.1': 'Задаёт маршрут по умолчанию через ISP головного офиса.',
+      'ip route 0.0.0.0/0 172.16.2.1': 'Задаёт маршрут по умолчанию через ISP филиала.',
+      'ip route ': 'Добавляет маршрут. По умолчанию через него уходит весь неизвестный трафик.',
+      'ping 172.16.2.2': 'Проверяет путь от головного офиса до филиала.',
+      'ping 172.16.1.2': 'Проверяет путь от филиала до головного офиса.',
+      'ping 10.10.10.2': 'Проверяет, отвечает ли филиальный конец туннеля.',
+      'ping 10.10.10.1': 'Проверяет, отвечает ли головной конец туннеля.',
+      'ping ': 'Проверяет, отвечает ли указанный адрес.',
+      'username net_admin': 'Создаёт учётную запись net_admin и открывает её настройку.',
+      'password P@ssw0rd': 'Задаёт пароль открытой учётной записи.',
+      'role admin': 'Даёт учётке роль администратора.',
+      'ip tunnel 172.16.1.2 172.16.2.2 mode gre': 'Поднимает GRE от головного ISP-адреса к филиалу.',
+      'ip tunnel 172.16.2.2 172.16.1.2 mode gre': 'Поднимает GRE от филиала к головному офису.',
+      'ip tunnel ': 'Задаёт концы туннеля GRE: свой внешний адрес и адрес соседа.',
+      'router ospf 1': 'Включает OSPF и открывает его настройку.',
+      'passive-interface default': 'Запрещает OSPF слать Hello на всех интерфейсах, пока их явно не откроют.',
+      'no passive-interface tunnel.0': 'Разрешает OSPF искать соседа на туннеле.',
+      'no passive-interface fw': 'Разрешает OSPF искать соседа на интерфейсе к Ideco.',
+      'network 10.10.10.0/30 area 0': 'Объявляет сеть туннеля в OSPF.',
+      'network 10.10.100.0/27 area 0': 'Объявляет сеть VLAN 100 в OSPF.',
+      'network 10.10.200.0/28 area 0': 'Объявляет сеть VLAN 200 в OSPF.',
+      'network 10.10.30.0/29 area 0': 'Объявляет сеть VLAN 999 в OSPF.',
+      'network 10.20.10.0/30 area 0': 'Объявляет сеть филиала к Ideco в OSPF.',
+      'network ': 'Объявляет сеть в OSPF, чтобы соседи о ней узнали.',
+      'area 0 authentication message-digest': 'Включает проверку MD5 для зоны OSPF.',
+      'ip ospf authentication message-digest': 'Включает MD5 на открытом интерфейсе.',
+      'ip ospf message-digest-key 1 md5 P@ssw0rd': 'Задаёт ключ MD5. Сосед примет OSPF только с тем же ключом.',
+      'ip nat outside': 'Помечает интерфейс как внешний: через него трафик выходит наружу.',
+      'ip nat inside': 'Помечает интерфейс как внутренний: с него адреса будут подменяться.',
+      'ip nat pool HQ': 'Создаёт пул адресов, которыми головной офис выходит наружу.',
+      'ip nat pool BR': 'Создаёт пул адресов филиала.',
+      'ip nat pool ': 'Создаёт пул адресов для NAT.',
+      'ip nat source dynamic inside-to-outside pool HQ overload interface isp': 'Включает выход головного офиса наружу с подменой адресов.',
+      'ip nat source dynamic inside-to-outside pool BR overload interface isp': 'Включает выход филиала наружу с подменой адресов.',
+      'ip nat source dynamic': 'Включает динамический NAT: внутренние адреса прячутся за внешним.',
+      'ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080': 'Публикует сайт головного офиса снаружи на порту 8080.',
+      'ip nat source static tcp 10.10.100.2 2027 172.16.1.2 2027': 'Пробрасывает SSH головного сервера наружу на порт 2027.',
+      'ip nat source static tcp 10.20.20.2 8080 172.16.2.2 8080': 'Публикует приложение филиала снаружи на порту 8080.',
+      'ip nat source static tcp 10.20.20.2 2027 172.16.2.2 2027': 'Пробрасывает SSH сервера филиала наружу на порт 2027.',
+      'ip nat source static': 'Пробрасывает внутренний порт наружу. Так сайт или SSH становятся доступны с другой стороны.',
+      'ip pool VLAN200': 'Создаёт диапазон адресов, которые DHCP выдаст клиентам VLAN 200.',
+      'dhcp-server 1': 'Открывает DHCP-сервер или включает его на интерфейсе.',
+      'pool VLAN200': 'Открывает пул VLAN200 внутри DHCP.',
+      'mask 28': 'Задаёт маску сети, которую DHCP сообщит клиенту.',
+      'gateway 10.10.200.1': 'Говорит клиенту, какой шлюз использовать.',
+      'dns 10.10.100.2': 'Говорит клиенту, какой DNS использовать.',
+      'domain-name skl-edu.test': 'Говорит клиенту учебный домен.',
+      'ntp timezone utc+3': 'Ставит часовой пояс UTC+3.',
+      'ntp server 172.16.2.1': 'Говорит роутеру брать время у ISP филиала.',
+      'security none': 'Разрешает Ansible подключаться к роутеру без дополнительной защиты канала.',
+      'crypto-ipsec ike enable': 'Включает IKE, без которого IPsec не поднимет защищённый канал.',
+      'crypto-ipsec profile IPSEC ike-v2': 'Создаёт профиль IPsec и открывает его настройку.',
+      'mode tunnel': 'Говорит IPsec работать в туннельном режиме.',
+      'nat-traversal': 'Разрешает IPsec проходить через NAT.',
+      'ike-phase1': 'Открывает первую фазу IKE, где стороны договариваются о защите.',
+      'proposal aes256-sha256-modp2048': 'Задаёт набор шифров для первой фазы.',
+      'auth pre-shared-key P@ssw0rd': 'Задаёт общий ключ, которым стороны узнают друг друга.',
+      'crypto-map CMAP 10': 'Создаёт карту, которая связывает соседа с профилем IPsec.',
+      'match peer 172.16.2.2': 'Указывает филиал как вторую сторону защищённого туннеля.',
+      'match peer 172.16.1.2': 'Указывает головной офис как вторую сторону защищённого туннеля.',
+      'set crypto-ipsec profile IPSEC': 'Вешает профиль IPSEC на эту карту.',
+      'filter-map ipv4 FMAP 10': 'Создаёт правило фильтра для GRE.',
+      'filter-map ipv4 FMAP 20': 'Создаёт правило фильтра для UDP 4500.',
+      'filter-map ipv4 FMAP 21': 'Создаёт правило, которое откроет доменные службы.',
+      'filter-map ipv4 FMAP 22': 'Создаёт правило для http, https, ntp и icmp.',
+      'filter-map ipv4 FMAP 30': 'Создаёт правило «разрешить остальное». Позже его снимают и оставляют только нужные службы.',
+      'filter-map ': 'Создаёт правило фильтра трафика.',
+      'no filter-map ipv4 FMAP 30': 'Удаляет правило «разрешить всё», чтобы дальше открывать только нужные службы.',
+      'match gre host': 'Ловит GRE между двумя внешними адресами туннеля.',
+      'match udp host': 'Ловит UDP 4500, который нужен IPsec при NAT.',
+      'match any any any': 'Ловит остальной трафик.',
+      'match tcp any any eq dns': 'Разрешает DNS.',
+      'match tcp any any eq http': 'Разрешает HTTP.',
+      'match tcp any any eq https': 'Разрешает HTTPS.',
+      'match icmp any any': 'Разрешает ping.',
+      'match ': 'Описывает, какой трафик поймает правило.',
+      'set crypto-map CMAP peer': 'Отправляет пойманный трафик в защищённый туннель.',
+      'set accept': 'Разрешает пойманный трафик.',
+      'set filter-map in FMAP 10': 'Вешает фильтр на входящий трафик туннеля.',
+      'ip mtu 1360': 'Уменьшает MTU туннеля, чтобы пакеты с накладными расходами IPsec не дробились.',
+      'rsyslog host 10.10.100.2': 'Говорит роутеру отправлять журналы на сервер HQ-SRV.',
+      'help': 'Показывает короткий список команд, которые понимает тренажёр.',
+      'clear': 'Очищает окно терминала.'
+    },
     facts: function (task) {
       const s = devices[task.host];
       return [
         { label: 'Узел', value: task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR' },
         { label: 'Имя', value: s.hostname, done: s.hostname === 'hq-rtr' || s.hostname === 'br-rtr' },
-        { label: 'Домен', value: s.domain || 'не задан', done: s.domain === 'au-team.irpo' },
+        { label: 'Домен', value: s.domain || 'не задан', done: s.domain === 'skl-edu.test' },
         { label: 'Режим', value: s.mode, done: s.mode !== 'user' }
       ];
     },
@@ -814,7 +947,7 @@
     },
     run: run,
     complete: function (value) {
-      const vocab = ['enable', 'configure terminal', 'hostname hq-rtr', 'hostname br-rtr', 'ip domain-name au-team.irpo', 'ip name-server 10.10.100.2', 'write memory', 'show ip ospf neighbor', 'show ip nat translations', 'ntp timezone utc+3', 'security none', 'crypto-ipsec ike enable'];
+      const vocab = ['enable', 'configure terminal', 'hostname hq-rtr', 'hostname br-rtr', 'ip domain-name skl-edu.test', 'ip name-server 10.10.100.2', 'write memory', 'show ip ospf neighbor', 'show ip nat translations', 'ntp timezone utc+3', 'security none', 'crypto-ipsec ike enable'];
       const raw = String(value || '');
       const hits = vocab.filter(function (item) { return item.indexOf(raw) === 0 && item !== raw; });
       if (hits.length === 1) return hits[0];

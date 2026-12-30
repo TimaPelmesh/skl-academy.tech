@@ -16,7 +16,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="../trainer.css?v=20261230-road">
+  <link rel="stylesheet" href="../trainer.css?v=20261230-head">
 </head>
 <body>
   <header class="top">
@@ -28,16 +28,18 @@
       <h1>Тренажёр EcoRouter</h1>
       <p>Имя, адреса, туннель, OSPF и NAT.</p>
     </div>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16h1.5v3H12V2Zm0 17h1.5v3H12v-3ZM2 11h3v1.5H2V11Zm17 0h3v1.5h-3V11ZM4.2 4.2l2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1Zm13.5 13.5 2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1ZM4.2 19.8l1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Zm13.5-13.5 1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Z"/></svg>
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z"/></svg>
+    </button>
     <div class="top-actions">
-      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
-        <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16h1.5v3H12V2Zm0 17h1.5v3H12v-3ZM2 11h3v1.5H2V11Zm17 0h3v1.5h-3V11ZM4.2 4.2l2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1Zm13.5 13.5 2.1 2.1-1.1 1.1-2.1-2.1 1.1-1.1ZM4.2 19.8l1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Zm13.5-13.5 1.1-1.1 2.1 2.1-1.1 1.1-2.1-2.1Z"/></svg>
-        <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z"/></svg>
-      </button>
       <div class="progress-box" aria-live="polite">
-        <span id="progress-label">0%</span>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="progress-label">0%</span>
       </div>
-      <button type="button" class="ghost-btn" id="reset-progress">Сбросить прогресс</button>
+      <button type="button" class="theme-btn reset-btn" id="reset-progress" aria-label="Сбросить прогресс" title="Сбросить прогресс">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 12.7-5.4L20 9"/><path d="M20 4.5V9h-4.5"/><path d="M19.5 12a7.5 7.5 0 0 1-12.7 5.4L4 15"/><path d="M4 19.5V15h4.5"/></svg>
+      </button>
     </div>
   </header>
 
@@ -51,7 +53,6 @@
 
     <main class="work">
       <header class="lesson-head">
-        <p class="case-place"><span id="host-label">HQ-RTR</span> · <span id="case-skill">Вход</span></p>
         <h2 id="task-title">Задание</h2>
         <p id="task-goal"></p>
       </header>
@@ -78,6 +79,7 @@
         <aside class="facts-panel" aria-label="Справка">
           <p class="side-caption">Справка</p>
           <div class="facts" id="case-facts"></div>
+          <div class="cmd-help" id="cmd-help"></div>
           <button type="button" class="restart-btn" id="reset-task">Начать уровень заново</button>
         </aside>
       </div>
@@ -85,14 +87,13 @@
       <section class="term-wrap">
         <div class="term-bar">
           <span>Консоль EcoRouter</span>
-          <span>Tab дополняет команду · ↑↓ история · help — список</span>
+          <span>Пишите прямо в окне · Tab дополняет · ↑↓ история</span>
         </div>
-        <div class="terminal" id="terminal" tabindex="0"></div>
-        <form class="prompt" id="prompt-form">
-          <label for="cmd" id="prompt-label">HQ-RTR&gt;</label>
-          <input id="cmd" name="cmd" autocomplete="off" spellcheck="false" aria-label="Команда EcoRouter">
-          <button type="submit">Выполнить</button>
-        </form>
+        <div class="terminal" id="terminal">
+          <pre class="term-out" id="term-out"></pre>
+          <div class="term-live" id="term-live"></div>
+          <textarea id="term-keys" class="term-keys" rows="1" autocomplete="off" spellcheck="false" aria-label="Консоль EcoRouter"></textarea>
+        </div>
       </section>
     </main>
   </div>
@@ -122,7 +123,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261230-road"></script>
-  <script src="../trainer-ui.js?v=20261230-road"></script>
+  <script src="script.js?v=20261230-term2"></script>
+  <script src="../trainer-ui.js?v=20261230-head"></script>
 </body>
 </html>
