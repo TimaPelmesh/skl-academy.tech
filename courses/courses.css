@@ -1,5 +1,5 @@
 /* Шрифты */
-@import url('../page-flow.css?v=20261230-theme');
+@import url('../page-flow.css?v=20261230-enter');
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap&subset=cyrillic,latin');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -642,10 +642,17 @@ body.dark-theme .theme-toggle-btn .theme-icon-moon {
 
 /* Подтемы */
 .subtopics {
-    max-height: none;
-    overflow: visible;
+    max-height: 0;
+    overflow: hidden;
     background: #f8fafc;
     border-radius: 0 0 12px 12px;
+    padding: 0;
+}
+
+.topic.is-open > .subtopics,
+.topic-btn.active + .subtopics {
+    max-height: none;
+    overflow: visible;
     padding: 4px 0 8px;
 }
 

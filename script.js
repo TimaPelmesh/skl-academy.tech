@@ -1,3 +1,27 @@
+(function restoreHomeAfterCourse() {
+  var key = 'skl-home-scroll';
+  function save() {
+    try { sessionStorage.setItem(key, String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
+  }
+  function restore() {
+    var ref = document.referrer || '';
+    if (ref.indexOf('/courses/') === -1 && ref.indexOf('/sandbox/') === -1) return;
+    var y = 0;
+    try { y = Number(sessionStorage.getItem(key) || 0); } catch (e) {}
+    if (y > 0) window.scrollTo(0, y);
+  }
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest && e.target.closest('a[href*="courses/"], a[href*="sandbox/"]');
+    if (link) save();
+  });
+  window.addEventListener('pagehide', save);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore);
+  else restore();
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted) restore();
+  });
+})();
+
 // Мобильное меню: центр экрана, бургер → крестик в шапке
 (function initHomeMobileMenu() {
   const btn = document.getElementById('mobile-menu-button');

@@ -249,6 +249,70 @@
         wrapScrollableTables();
     });
 
+    function pageSubtopics() {
+        return document.querySelectorAll('.subtopic[href^="#"]');
+    }
+
+    function findTopicForHash(hash) {
+        if (!sidebar || !hash) return null;
+        var links = sidebar.querySelectorAll('.subtopic');
+        for (var i = 0; i < links.length; i++) {
+            var href = links[i].getAttribute('href') || '';
+            if (href === hash || href.slice(-hash.length) === hash) return links[i].closest('.topic');
+        }
+        return null;
+    }
+
+    function currentCourseTopic() {
+        if (!sidebar) return null;
+        var byHash = findTopicForHash(window.location.hash);
+        if (byHash) return byHash;
+        var activeLink = sidebar.querySelector('.subtopic.active');
+        if (activeLink) return activeLink.closest('.topic');
+        var activeBtn = sidebar.querySelector('.topic-btn.active');
+        if (activeBtn) return activeBtn.closest('.topic');
+        return sidebar.querySelector('.topic');
+    }
+
+    function setTopicOpen(topic, open) {
+        if (!topic) return;
+        var btn = topic.querySelector('.topic-btn');
+        var subtopics = topic.querySelector('.subtopics');
+        topic.classList.toggle('is-open', open);
+        if (btn) btn.classList.toggle('active', open);
+        if (subtopics) {
+            subtopics.style.maxHeight = open ? 'none' : '0px';
+            subtopics.style.overflow = open ? 'visible' : 'hidden';
+        }
+    }
+
+    function revealSidebarTarget(target) {
+        if (!sidebar || !target) return;
+        var sideRect = sidebar.getBoundingClientRect();
+        var targetRect = target.getBoundingClientRect();
+        var next = sidebar.scrollTop + (targetRect.top - sideRect.top) - 16;
+        sidebar.scrollTop = Math.max(0, next);
+    }
+
+    function syncSidebarToCurrentTopic() {
+        if (!sidebar) return;
+        var current = currentCourseTopic();
+        sidebar.querySelectorAll('.topic').forEach(function(topic) {
+            setTopicOpen(topic, topic === current);
+        });
+        var hash = window.location.hash;
+        var activeLink = null;
+        if (hash) {
+            activeLink = sidebar.querySelector('.subtopic[href="' + hash + '"]');
+        }
+        if (!activeLink) activeLink = sidebar.querySelector('.subtopic.active');
+        if (activeLink) {
+            pageSubtopics().forEach(function(link) { link.classList.remove('active'); });
+            activeLink.classList.add('active');
+        }
+        revealSidebarTarget(activeLink || current);
+    }
+
     // Раскрытие тем
     function initSidebarInteractions() {
         document.querySelectorAll('.topic-btn').forEach(function(btn) {
@@ -261,15 +325,12 @@
                 }
                 e.preventDefault();
                 e.stopPropagation();
-                this.classList.toggle('active');
-                if (subtopics && subtopics.classList.contains('subtopics')) {
-                    if (subtopics.style.maxHeight === '0px') {
-                        subtopics.style.maxHeight = 'none';
-                    } else {
-                        subtopics.style.maxHeight = '0px';
-                        subtopics.style.overflow = 'hidden';
-                    }
-                }
+                var topic = this.closest('.topic');
+                var willOpen = !(topic && topic.classList.contains('is-open'));
+                document.querySelectorAll('.topic').forEach(function(item) {
+                    setTopicOpen(item, willOpen && item === topic);
+                });
+                if (willOpen) revealSidebarTarget(topic);
             });
         });
 
@@ -279,6 +340,10 @@
                 e.preventDefault();
                 document.querySelectorAll('.subtopic').forEach(function(item) { item.classList.remove('active'); });
                 this.classList.add('active');
+                var topic = this.closest('.topic');
+                document.querySelectorAll('.topic').forEach(function(item) {
+                    setTopicOpen(item, item === topic);
+                });
                 var targetId = this.getAttribute('href').slice(1);
                 var targetSection = document.getElementById(targetId);
                 if (targetSection) {
@@ -286,7 +351,10 @@
                     var offset = (header ? header.offsetHeight : 0) + 20;
                     var scrollTarget = getScrollTargetForSection(targetSection);
                     smoothScrollToElement(scrollTarget, offset);
+                    if (history.replaceState) history.replaceState(null, '', '#' + targetId);
+                    else window.location.hash = targetId;
                 }
+                revealSidebarTarget(this);
                 if (sidebar && sidebar.classList.contains('active') && isMobileSidebar()) {
                     closeSidebar();
                 }
@@ -327,7 +395,7 @@
 
     function setActiveSection() {
         var sections = document.querySelectorAll('.topic-section');
-        var subtopics = document.querySelectorAll('.subtopic[href^="#"]');
+        var subtopics = pageSubtopics();
         if (!sections.length || !subtopics.length) return;
         var header = document.querySelector('header');
         var headerHeight = header ? header.offsetHeight : 0;
@@ -338,27 +406,29 @@
             var sectionBottom = sectionTop + section.offsetHeight;
             if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) currentActiveIndex = index;
         });
-        if (currentActiveIndex >= 0) {
-            subtopics.forEach(function(link) { link.classList.remove('active'); });
-            if (subtopics[currentActiveIndex]) subtopics[currentActiveIndex].classList.add('active');
+        if (currentActiveIndex >= 0 && subtopics[currentActiveIndex]) {
+            var nextActive = subtopics[currentActiveIndex];
+            if (!nextActive.classList.contains('active')) {
+                document.querySelectorAll('.subtopic').forEach(function(link) { link.classList.remove('active'); });
+                nextActive.classList.add('active');
+                revealSidebarTarget(nextActive);
+            }
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         setTimeout(function() {
             initSidebarInteractions();
+            syncSidebarToCurrentTopic();
             setActiveSection();
-            if (sidebar) {
-                sidebar.querySelectorAll('.subtopics').forEach(function(el) {
-                    el.style.maxHeight = 'none';
-                    var btn = el.previousElementSibling;
-                    if (btn && btn.classList.contains('topic-btn')) btn.classList.add('active');
-                });
-            }
+            syncSidebarToCurrentTopic();
         }, 100);
     });
 
     window.addEventListener('scroll', setActiveSection);
+    window.addEventListener('hashchange', function() {
+        syncSidebarToCurrentTopic();
+    });
 
     document.addEventListener('DOMContentLoaded', function() {
         if (window.location.hash) {
@@ -374,14 +444,12 @@
                     if (relatedLink) {
                         document.querySelectorAll('.subtopic').forEach(function(item) { item.classList.remove('active'); });
                         relatedLink.classList.add('active');
-                        var parentTopic = relatedLink.closest('.subtopics');
-                        if (parentTopic && !parentTopic.style.maxHeight) {
-                            var topicBtn = parentTopic.previousElementSibling;
-                            if (topicBtn && topicBtn.classList.contains('topic-btn')) topicBtn.click();
-                        }
                     }
                 }
+                syncSidebarToCurrentTopic();
             }, 100);
+        } else {
+            setTimeout(syncSidebarToCurrentTopic, 100);
         }
     });
 

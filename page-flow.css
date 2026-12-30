@@ -22,6 +22,7 @@ header,
 }
 
 #content,
+main.content,
 main.work {
   view-transition-name: skl-main;
 }
@@ -31,16 +32,20 @@ main.work {
   animation: none;
 }
 
-html:not(:has(#content)):not(:has(.road-panel)) ::view-transition-old(root) {
+html:not(:has(#content)):not(:has(main.content)):not(:has(main.work)):not(:has(.road-panel)) ::view-transition-old(root) {
   animation: skl-main-out 0.18s ease both;
 }
 
-html:not(:has(#content)):not(:has(.road-panel)) ::view-transition-new(root) {
+html:not(:has(#content)):not(:has(main.content)):not(:has(main.work)):not(:has(.road-panel)) ::view-transition-new(root) {
   animation: skl-main-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html:has(#content):not(.theme-animating) ::view-transition-old(root),
 html:has(#content):not(.theme-animating) ::view-transition-new(root),
+html:has(main.content):not(.theme-animating) ::view-transition-old(root),
+html:has(main.content):not(.theme-animating) ::view-transition-new(root),
+html:has(main.work):not(.theme-animating) ::view-transition-old(root),
+html:has(main.work):not(.theme-animating) ::view-transition-new(root),
 html:has(.road-panel):not(.theme-animating) ::view-transition-old(root),
 html:has(.road-panel):not(.theme-animating) ::view-transition-new(root) {
   animation: none;
@@ -69,9 +74,36 @@ html:has(.road-panel):not(.theme-animating) ::view-transition-new(root) {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero,
+  #courses,
+  #trainers,
+  #articles,
+  .footer-simple,
+  main.content,
+  main#content {
+    animation: skl-main-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  #courses { animation-delay: 0.05s; }
+  #trainers { animation-delay: 0.1s; }
+  #articles { animation-delay: 0.15s; }
+  .footer-simple { animation-delay: 0.18s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(skl-main),
   ::view-transition-new(skl-main) {
     animation-duration: 0.01ms !important;
+  }
+
+  .home-hero,
+  #courses,
+  #trainers,
+  #articles,
+  .footer-simple,
+  main.content,
+  main#content {
+    animation: none;
   }
 }

@@ -26,10 +26,12 @@
       ospfNets: [],
       ospfAuth: false,
       ospfKeys: {},
+      ospfIfAuth: {},
       natOutside: [],
       natInside: [],
       natPool: '',
       natRule: false,
+      natStatic: [],
       dhcpPool: '',
       dhcpRange: '',
       dhcpMask: '',
@@ -37,7 +39,19 @@
       dhcpDns: '',
       dhcpDomain: '',
       dhcpOn: '',
-      tz: ''
+      tz: '',
+      ntpServer: '',
+      securityNone: false,
+      saved: false,
+      ikeOn: false,
+      ipsecProfile: false,
+      ipsecKey: '',
+      cryptoMap: false,
+      fmap: {},
+      tunnelMtu: '',
+      tunnelFilter: '',
+      rsyslog: '',
+      lastShow: ''
     };
   }
 
@@ -62,274 +76,489 @@
     return s.links[si] === iface;
   }
 
+  function seedHq(s) {
+    if (s.hostname === 'hq-rtr' && s.ifaces.isp) return;
+    s.hostname = 'hq-rtr';
+    s.domain = 'au-team.irpo';
+    s.nameserver = '10.10.100.2';
+    s.ifaces = { isp: '172.16.1.2/28', vl100: '10.10.100.1/27', vl200: '10.10.200.1/28', vl999: '10.10.30.1/29' };
+    s.links = { 'ge0/isp': 'isp', 'ge1/vl100': 'vl100', 'ge1/vl200': 'vl200', 'ge1/vl999': 'vl999' };
+    s.encaps = { 'ge0/isp': 'encapsulation untagged', 'ge1/vl100': 'encapsulation dot1q 100 exact', 'ge1/vl200': 'encapsulation dot1q 200 exact', 'ge1/vl999': 'encapsulation dot1q 999 exact' };
+    s.rewrites = { 'ge1/vl100': true, 'ge1/vl200': true, 'ge1/vl999': true };
+    s.route = '172.16.1.1';
+    s.user = 'net_admin';
+    s.password = 'P@ssw0rd';
+    s.role = 'admin';
+    s.tunnelAddr = '10.10.10.1/30';
+    s.tunnelSrc = '172.16.1.2';
+    s.tunnelDst = '172.16.2.2';
+    s.ospf = true;
+    s.ospfPassiveDefault = true;
+    s.ospfNoPassive = ['tunnel.0'];
+    s.ospfNets = ['10.10.10.0/30', '10.10.100.0/27', '10.10.200.0/28', '10.10.30.0/29'];
+    s.ospfAuth = true;
+    s.ospfKeys = { 'tunnel.0': 'P@ssw0rd' };
+    s.natOutside = ['isp'];
+    s.natInside = ['vl100', 'vl200', 'vl999'];
+    s.natPool = 'HQ 10.10.30.1-10.10.200.14';
+    s.natRule = true;
+    s.dhcpPool = 'VLAN200';
+    s.dhcpRange = '10.10.200.2-10.10.200.14';
+    s.dhcpMask = '28';
+    s.dhcpGw = '10.10.200.1';
+    s.dhcpDns = '10.10.100.2';
+    s.dhcpDomain = 'au-team.irpo';
+    s.dhcpOn = 'vl200';
+    s.tz = 'utc+3';
+    s.mode = 'user';
+  }
+
+  function seedBr(s) {
+    if (s.hostname === 'br-rtr' && s.ifaces.isp) return;
+    s.hostname = 'br-rtr';
+    s.domain = 'au-team.irpo';
+    s.nameserver = '10.10.100.2';
+    s.ifaces = { isp: '172.16.2.2/28', fw: '10.20.10.1/30' };
+    s.links = { 'ge0/isp': 'isp', 'ge1/fw': 'fw' };
+    s.encaps = { 'ge0/isp': 'encapsulation untagged', 'ge1/fw': 'encapsulation untagged' };
+    s.route = '172.16.2.1';
+    s.user = 'net_admin';
+    s.password = 'P@ssw0rd';
+    s.role = 'admin';
+    s.tunnelAddr = '10.10.10.2/30';
+    s.tunnelSrc = '172.16.2.2';
+    s.tunnelDst = '172.16.1.2';
+    s.ospf = true;
+    s.ospfPassiveDefault = true;
+    s.ospfNoPassive = ['tunnel.0', 'fw'];
+    s.ospfNets = ['10.10.10.0/30', '10.20.10.0/30'];
+    s.ospfAuth = true;
+    s.ospfKeys = { 'tunnel.0': 'P@ssw0rd', fw: 'P@ssw0rd' };
+    s.natOutside = ['isp'];
+    s.natInside = ['fw'];
+    s.natPool = 'BR 10.20.10.1-10.20.30.6';
+    s.natRule = true;
+    s.tz = 'utc+3';
+    s.mode = 'user';
+  }
+
   const tasks = [
     {
-      id: 'hq-start',
-      host: 'hq-rtr',
-      title: 'Вход на HQ-RTR',
-      skill: 'Задать имя',
-      goal: 'Консоль EcoRouter начинается с приглашения HQ-RTR>. В этом режиме почти ничего настроить нельзя. Сначала войдите в привилегированный режим командой enable — приглашение станет #. Затем откройте настройку командой configure terminal — приглашение станет (config)#. После этого задайте имя hq-rtr, домен study.domer.org и DNS 10.10.100.2. Каждая из этих трёх настроек — отдельная команда.',
-      recap: ['enable открывает режим #, configure terminal — режим настройки.', 'Имя, домен и DNS задают тремя отдельными командами.'],
+      id: 'hq-start', host: 'hq-rtr', ready: false,
+      title: 'Вход HQ-RTR', skill: 'Имя и домен',
+      goal: 'Консоль начинается с HQ-RTR>. Сначала enable, затем configure terminal. Имя, домен au-team.irpo и DNS 10.10.100.2 задают тремя отдельными командами.',
+      recap: ['enable открывает #, configure terminal — настройку.', 'Домен из мануала: au-team.irpo.', 'DNS головного офиса: 10.10.100.2.'],
       steps: [
-        step('Войдите в привилегированный режим. Сейчас приглашение заканчивается на >. Команда enable сменит его на #. Без этого режима настройку открыть нельзя.', ['Этот режим открывает команда enable. Приглашение сменится с > на #.', 'enable'], function (s, cmd) { return cmd === 'enable' && (s.mode === 'priv' || s.mode === 'config'); }),
-        step('Откройте режим настройки. Из режима # введите configure terminal. Приглашение станет (config)# — только здесь принимают hostname, адреса и остальные настройки.', ['Из привилегированного режима настройку открывает configure terminal.', 'configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
-        step('Задайте имя hq-rtr. Команда hostname работает только в режиме настройки. После успеха приглашение станет hq-rtr(config)#.', ['Имя задают командой hostname в режиме настройки.', 'hostname hq-rtr'], function (s) { return s.hostname === 'hq-rtr'; }),
-        step('Задайте домен study.domer.org. Это отдельная команда ip domain-name, её нельзя совмещать с hostname.', ['Домен задаёт ip domain-name.', 'ip domain-name study.domer.org'], function (s) { return s.domain === 'study.domer.org'; }),
-        step('Укажите DNS 10.10.100.2. Это DNS головного офиса, его задаёт команда ip name-server.', ['DNS задаёт ip name-server.', 'ip name-server 10.10.100.2'], function (s) { return s.nameserver === '10.10.100.2'; })
+        step('Войдите в привилегированный режим: enable.', ['enable'], function (s, cmd) { return cmd === 'enable' && s.mode !== 'user'; }),
+        step('Откройте настройку: configure terminal.', ['configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
+        step('Задайте имя hq-rtr.', ['hostname hq-rtr'], function (s) { return s.hostname === 'hq-rtr'; }),
+        step('Задайте домен au-team.irpo.', ['ip domain-name au-team.irpo'], function (s) { return s.domain === 'au-team.irpo'; }),
+        step('Укажите DNS 10.10.100.2.', ['ip name-server 10.10.100.2'], function (s) { return s.nameserver === '10.10.100.2'; }),
+        step('Сохраните конфигурацию: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'au-team.irpo'; })
       ]
     },
     {
-      id: 'hq-addr',
-      host: 'hq-rtr',
-      title: 'Адреса HQ-RTR',
-      skill: 'Задать IP',
-      goal: 'На HQ-RTR четыре адреса. isp смотрит к провайдеру: 172.16.1.2/28. vl100 — сеть серверов: 10.10.100.1/27. vl200 — сеть клиентов: 10.10.200.1/28. vl999 — служебная сеть: 10.10.30.1/29. На каждый интерфейс одна и та же тройка: зайти командой interface, назначить адрес командой ip address, выйти командой exit. Пока вы внутри одного интерфейса, адрес другого назначить нельзя.',
-      recap: ['Адрес назначают только внутри interface.', 'После ip address выходят командой exit.', 'Потом открывают следующий интерфейс и повторяют ту же тройку.'],
+      id: 'hq-addr', host: 'hq-rtr', ready: false,
+      title: 'Адреса HQ-RTR', skill: 'IPv4',
+      goal: 'Четыре адреса: isp 172.16.1.2/28, vl100 10.10.100.1/27, vl200 10.10.200.1/28, vl999 10.10.30.1/29. На каждый интерфейс: interface, ip address, exit.',
+      recap: ['Адрес назначают только внутри interface.', 'После ip address выходят командой exit.'],
       steps: [
-        step('Откройте интерфейс isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
-        step('Назначьте isp адрес 172.16.1.2/28.', ['ip address 172.16.1.2/28'], function (s) { return hasAddr(s, 'isp', '172.16.1.2/28'); }),
-        step('Выйдите из интерфейса isp.', ['exit'], function (s) { return hasAddr(s, 'isp', '172.16.1.2/28') && s.mode !== 'if'; }),
-        step('Откройте интерфейс vl100.', ['interface vl100'], function (s) { return s.mode === 'if' && s.iface === 'vl100'; }),
-        step('Назначьте vl100 адрес 10.10.100.1/27.', ['ip address 10.10.100.1/27'], function (s) { return hasAddr(s, 'vl100', '10.10.100.1/27'); }),
-        step('Выйдите из интерфейса vl100.', ['exit'], function (s) { return hasAddr(s, 'vl100', '10.10.100.1/27') && s.mode !== 'if'; }),
-        step('Откройте интерфейс vl200.', ['interface vl200'], function (s) { return s.mode === 'if' && s.iface === 'vl200'; }),
-        step('Назначьте vl200 адрес 10.10.200.1/28.', ['ip address 10.10.200.1/28'], function (s) { return hasAddr(s, 'vl200', '10.10.200.1/28'); }),
-        step('Выйдите из интерфейса vl200.', ['exit'], function (s) { return hasAddr(s, 'vl200', '10.10.200.1/28') && s.mode !== 'if'; }),
-        step('Откройте интерфейс vl999.', ['interface vl999'], function (s) { return s.mode === 'if' && s.iface === 'vl999'; }),
-        step('Назначьте vl999 адрес 10.10.30.1/29.', ['ip address 10.10.30.1/29'], function (s) { return hasAddr(s, 'vl999', '10.10.30.1/29'); }),
-        step('Выйдите из интерфейса vl999.', ['exit'], function (s) { return hasAddr(s, 'vl999', '10.10.30.1/29') && s.mode !== 'if'; })
+        step('Откройте interface isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
+        step('Назначьте 172.16.1.2/28.', ['ip address 172.16.1.2/28'], function (s) { return hasAddr(s, 'isp', '172.16.1.2/28'); }),
+        step('Выйдите из isp.', ['exit'], function (s) { return hasAddr(s, 'isp', '172.16.1.2/28') && s.mode !== 'if'; }),
+        step('Откройте interface vl100.', ['interface vl100'], function (s) { return s.mode === 'if' && s.iface === 'vl100'; }),
+        step('Назначьте 10.10.100.1/27.', ['ip address 10.10.100.1/27'], function (s) { return hasAddr(s, 'vl100', '10.10.100.1/27'); }),
+        step('Выйдите из vl100.', ['exit'], function (s) { return hasAddr(s, 'vl100', '10.10.100.1/27') && s.mode !== 'if'; }),
+        step('Откройте interface vl200.', ['interface vl200'], function (s) { return s.mode === 'if' && s.iface === 'vl200'; }),
+        step('Назначьте 10.10.200.1/28.', ['ip address 10.10.200.1/28'], function (s) { return hasAddr(s, 'vl200', '10.10.200.1/28'); }),
+        step('Выйдите из vl200.', ['exit'], function (s) { return hasAddr(s, 'vl200', '10.10.200.1/28') && s.mode !== 'if'; }),
+        step('Откройте interface vl999.', ['interface vl999'], function (s) { return s.mode === 'if' && s.iface === 'vl999'; }),
+        step('Назначьте 10.10.30.1/29.', ['ip address 10.10.30.1/29'], function (s) { return hasAddr(s, 'vl999', '10.10.30.1/29'); }),
+        step('Выйдите из vl999.', ['exit'], function (s) { return hasAddr(s, 'vl999', '10.10.30.1/29') && s.mode !== 'if'; })
       ]
     },
     {
-      id: 'hq-ports',
-      host: 'hq-rtr',
-      title: 'Порты HQ-RTR',
-      skill: 'Подключить порты',
-      goal: 'Адрес на интерфейсе ещё не значит, что порт работает. Пока нет connect ip interface, интерфейс остаётся down. ge0 смотрит к ISP, кадры там без VLAN-тега. ge1 — транк в офис: на нём три VLAN — 100, 200 и 999. На каждом VLAN одна и та же цепочка: service-instance, encapsulation dot1q, rewrite pop 1, connect ip interface. В конце конфигурацию сохраняют командой write memory.',
-      recap: ['Порт открывают командой port, внутри создают service-instance.', 'На ge0 кадр без тега: encapsulation untagged.', 'На ge1 каждый VLAN: encapsulation dot1q, rewrite pop 1, connect ip interface.', 'В конце конфигурацию сохраняют командой write memory.'],
+      id: 'hq-ports', host: 'hq-rtr', ready: false,
+      title: 'Порты HQ-RTR', skill: 'VLAN и порты',
+      goal: 'ge0 без тега смотрит к ISP. ge1 — транк VLAN 100, 200 и 999. В конце write memory и show ip interface brief.',
+      recap: ['На ge0: encapsulation untagged.', 'На ge1: encapsulation dot1q, rewrite pop 1, connect ip interface.', 'Проверка: show ip interface brief.'],
       steps: [
-        step('Откройте порт ge0.', ['port ge0'], function (s) { return s.port === 'ge0' && (s.mode === 'port' || s.mode === 'si'); }),
+        step('Откройте port ge0.', ['port ge0'], function (s) { return s.port === 'ge0' && (s.mode === 'port' || s.mode === 'si'); }),
         step('Создайте service-instance ge0/isp.', ['service-instance ge0/isp'], function (s) { return s.si === 'ge0/isp' && s.mode === 'si'; }),
-        step('Задайте на ge0 кадр без VLAN-тега.', ['encapsulation untagged'], function (s) { return s.encaps['ge0/isp'] === 'encapsulation untagged'; }),
-        step('Подключите ge0/isp к интерфейсу isp.', ['connect ip interface isp'], function (s) { return linked(s, 'ge0/isp', 'isp'); }),
-        step('Откройте порт ge1.', ['Сначала выйдите из текущего service-instance командой exit, затем port ge1.', 'exit', 'port ge1'], function (s) { return s.port === 'ge1' && (s.mode === 'port' || s.mode === 'si'); }),
+        step('Задайте encapsulation untagged.', ['encapsulation untagged'], function (s) { return s.encaps['ge0/isp'] === 'encapsulation untagged'; }),
+        step('Подключите connect ip interface isp.', ['connect ip interface isp'], function (s) { return linked(s, 'ge0/isp', 'isp'); }),
+        step('Откройте port ge1.', ['Сначала exit, затем port ge1.', 'exit', 'port ge1'], function (s) { return s.port === 'ge1' && (s.mode === 'port' || s.mode === 'si'); }),
         step('Создайте service-instance ge1/vl100.', ['service-instance ge1/vl100'], function (s) { return s.si === 'ge1/vl100' && s.mode === 'si'; }),
-        step('Повесьте на ge1/vl100 VLAN 100.', ['encapsulation dot1q 100 exact'], function (s) { return s.encaps['ge1/vl100'] === 'encapsulation dot1q 100 exact'; }),
-        step('Снимите VLAN-тег на ge1/vl100.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl100']; }),
-        step('Подключите ge1/vl100 к интерфейсу vl100.', ['connect ip interface vl100'], function (s) { return linked(s, 'ge1/vl100', 'vl100'); }),
-        step('Создайте service-instance ge1/vl200.', ['Сначала exit, затем service-instance ge1/vl200.', 'exit', 'service-instance ge1/vl200'], function (s) { return s.si === 'ge1/vl200' && s.mode === 'si'; }),
-        step('Повесьте на ge1/vl200 VLAN 200.', ['encapsulation dot1q 200 exact'], function (s) { return s.encaps['ge1/vl200'] === 'encapsulation dot1q 200 exact'; }),
-        step('Снимите VLAN-тег на ge1/vl200.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl200']; }),
-        step('Подключите ge1/vl200 к интерфейсу vl200.', ['connect ip interface vl200'], function (s) { return linked(s, 'ge1/vl200', 'vl200'); }),
-        step('Создайте service-instance ge1/vl999.', ['Сначала exit, затем service-instance ge1/vl999.', 'exit', 'service-instance ge1/vl999'], function (s) { return s.si === 'ge1/vl999' && s.mode === 'si'; }),
-        step('Повесьте на ge1/vl999 VLAN 999.', ['encapsulation dot1q 999 exact'], function (s) { return s.encaps['ge1/vl999'] === 'encapsulation dot1q 999 exact'; }),
-        step('Снимите VLAN-тег на ge1/vl999.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl999']; }),
-        step('Подключите ge1/vl999 к интерфейсу vl999.', ['connect ip interface vl999'], function (s) { return linked(s, 'ge1/vl999', 'vl999'); }),
-        step('Сохраните конфигурацию.', ['Сохранение выполняет write memory.', 'write memory'], function (s, cmd) { return cmd === 'write memory' && linked(s, 'ge1/vl999', 'vl999'); })
+        step('Повесьте VLAN 100.', ['encapsulation dot1q 100 exact'], function (s) { return s.encaps['ge1/vl100'] === 'encapsulation dot1q 100 exact'; }),
+        step('Снимите тег: rewrite pop 1.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl100']; }),
+        step('Подключите vl100.', ['connect ip interface vl100'], function (s) { return linked(s, 'ge1/vl100', 'vl100'); }),
+        step('Создайте service-instance ge1/vl200.', ['Сначала exit.', 'exit', 'service-instance ge1/vl200'], function (s) { return s.si === 'ge1/vl200' && s.mode === 'si'; }),
+        step('Повесьте VLAN 200.', ['encapsulation dot1q 200 exact'], function (s) { return s.encaps['ge1/vl200'] === 'encapsulation dot1q 200 exact'; }),
+        step('Снимите тег на vl200.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl200']; }),
+        step('Подключите vl200.', ['connect ip interface vl200'], function (s) { return linked(s, 'ge1/vl200', 'vl200'); }),
+        step('Создайте service-instance ge1/vl999.', ['Сначала exit.', 'exit', 'service-instance ge1/vl999'], function (s) { return s.si === 'ge1/vl999' && s.mode === 'si'; }),
+        step('Повесьте VLAN 999.', ['encapsulation dot1q 999 exact'], function (s) { return s.encaps['ge1/vl999'] === 'encapsulation dot1q 999 exact'; }),
+        step('Снимите тег на vl999.', ['rewrite pop 1'], function (s) { return !!s.rewrites['ge1/vl999']; }),
+        step('Подключите vl999.', ['connect ip interface vl999'], function (s) { return linked(s, 'ge1/vl999', 'vl999'); }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && linked(s, 'ge1/vl999', 'vl999'); }),
+        step('Проверьте: show ip interface brief.', ['show ip interface brief'], function (s, cmd) { return cmd === 'show ip interface brief' && linked(s, 'ge0/isp', 'isp'); }),
+        step('Проверьте: show service-instance brief.', ['show service-instance brief'], function (s, cmd) { return cmd === 'show service-instance brief'; })
       ]
     },
     {
-      id: 'hq-route',
-      host: 'hq-rtr',
-      title: 'Маршрут HQ-RTR',
-      skill: 'Задать маршрут',
-      goal: 'Шлюз HQ-RTR в сторону провайдера — 172.16.1.1. Маршрут по умолчанию пишут командой ip route 0.0.0.0/0 и адрес шлюза. После маршрута проверьте соседний роутер филиала: ping 172.16.2.2. Туннель GRE поднимают только когда этот пинг проходит. Если порт ge0 ещё не подключён, сначала вернитесь к уровню портов.',
-      recap: ['Маршрут по умолчанию: ip route 0.0.0.0/0 <шлюз>.', 'Соседа проверяют ping. Без маршрута и порта проверка не проходит.'],
+      id: 'hq-route', host: 'hq-rtr', ready: false,
+      title: 'Маршрут HQ-RTR', skill: 'Интернет',
+      goal: 'Шлюз к ISP — 172.16.1.1. После маршрута сохраните конфигурацию и проверьте ping 172.16.2.2.',
+      recap: ['ip route 0.0.0.0/0 172.16.1.1', 'write memory сохраняет маршрут.', 'ping 172.16.2.2 проверяет путь до филиала.'],
       steps: [
-        step('Добавьте маршрут по умолчанию через 172.16.1.1.', ['Маршрут пишут в режиме настройки: ip route 0.0.0.0/0 и адрес шлюза.', 'ip route 0.0.0.0/0 172.16.1.1'], function (s) { return s.route === '172.16.1.1'; }),
-        step('Проверьте доступность соседнего роутера 172.16.2.2.', ['Проверку делают командой ping. Без маршрута и привязки порта она не пройдёт.', 'ping 172.16.2.2'], function (s, cmd) { return cmd === 'ping 172.16.2.2' && s.route === '172.16.1.1' && linked(s, 'ge0/isp', 'isp'); })
+        step('Добавьте маршрут через 172.16.1.1.', ['ip route 0.0.0.0/0 172.16.1.1'], function (s) { return s.route === '172.16.1.1'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.route === '172.16.1.1'; }),
+        step('Проверьте ping 172.16.2.2.', ['ping 172.16.2.2'], function (s, cmd) { return cmd === 'ping 172.16.2.2' && s.route === '172.16.1.1' && linked(s, 'ge0/isp', 'isp'); })
       ]
     },
     {
-      id: 'hq-user',
-      host: 'hq-rtr',
-      title: 'Учётка HQ-RTR',
-      skill: 'Создать учётку',
-      goal: 'Создайте администратора net_admin с паролем P@ssw0rd и ролью admin. Команда username net_admin открывает отдельный режим учётки. Внутри этого режима задают password и role admin. Потом из режима учётки выходят командой exit, иначе следующие команды настройки не примутся.',
-      recap: ['username открывает режим учётки.', 'Внутри задают password и role admin, затем выходят через exit.'],
+      id: 'hq-user', host: 'hq-rtr', ready: false,
+      title: 'Учётка HQ-RTR', skill: 'net_admin',
+      goal: 'Создайте net_admin с паролем P@ssw0rd и ролью admin. После exit сохраните конфигурацию.',
+      recap: ['username открывает режим учётки.', 'password и role admin задают внутри.', 'write memory сохраняет учётку.'],
       steps: [
-        step('Создайте пользователя net_admin.', ['username net_admin'], function (s) { return s.user === 'net_admin'; }),
-        step('Задайте пароль P@ssw0rd.', ['В режиме учётки: password P@ssw0rd.', 'password P@ssw0rd'], function (s) { return s.password === 'P@ssw0rd'; }),
-        step('Назначьте роль admin.', ['role admin'], function (s) {
-          return s.user === 'net_admin' && s.password === 'P@ssw0rd' && s.role === 'admin';
-        }),
-        step('Выйдите из режима учётки.', ['exit'], function (s) {
-          return s.role === 'admin' && s.mode !== 'account';
-        })
+        step('Создайте username net_admin.', ['username net_admin'], function (s) { return s.user === 'net_admin'; }),
+        step('Задайте password P@ssw0rd.', ['password P@ssw0rd'], function (s) { return s.password === 'P@ssw0rd'; }),
+        step('Назначьте role admin.', ['role admin'], function (s) { return s.role === 'admin'; }),
+        step('Выйдите из режима учётки.', ['exit'], function (s) { return s.role === 'admin' && s.mode !== 'account'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.role === 'admin'; })
       ]
     },
     {
-      id: 'hq-gre',
-      host: 'hq-rtr',
-      title: 'GRE на HQ-RTR',
-      skill: 'Настроить туннель',
-      goal: 'GRE-туннель связывает HQ-RTR и BR-RTR поверх сети провайдера. На HQ-RTR туннель tunnel.0 получает адрес 10.10.10.1/30. Источник — свой адрес isp 172.16.1.2, назначение — адрес isp филиала 172.16.2.2, режим gre. Сначала открывают interface tunnel.0, затем задают адрес, затем поднимают сам туннель. Проверка — ping 10.10.10.2.',
-      recap: ['Адрес туннеля задают как у обычного interface.', 'Сам туннель: ip tunnel <свой isp> <чужой isp> mode gre.', 'На экзамене второй конец поднимают на BR-RTR.'],
+      id: 'hq-gre', host: 'hq-rtr', ready: false,
+      title: 'GRE HQ-RTR', skill: 'Туннель',
+      goal: 'tunnel.0 получает 10.10.10.1/30. Источник 172.16.1.2, назначение 172.16.2.2, mode gre. Затем write memory, show и ping 10.10.10.2.',
+      recap: ['ip tunnel <свой isp> <чужой isp> mode gre', 'Проверка: ping 10.10.10.2'],
       steps: [
-        step('Откройте интерфейс tunnel.0.', ['interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
-        step('Задайте tunnel.0 адрес 10.10.10.1/30.', ['ip address 10.10.10.1/30'], function (s) { return s.tunnelAddr === '10.10.10.1/30'; }),
-        step('Поднимите GRE до 172.16.2.2.', ['ip tunnel 172.16.1.2 172.16.2.2 mode gre'], function (s) {
-          return s.tunnelSrc === '172.16.1.2' && s.tunnelDst === '172.16.2.2';
-        }),
-        step('Проверьте туннель: ping 10.10.10.2', ['На экзамене сначала поднимают второй конец на BR-RTR. Здесь достаточно своей стороны.'], function (s, cmd) {
-          return cmd === 'ping 10.10.10.2' && s.tunnelAddr === '10.10.10.1/30' && s.tunnelDst === '172.16.2.2';
-        })
+        step('Откройте interface tunnel.0.', ['interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
+        step('Задайте 10.10.10.1/30.', ['ip address 10.10.10.1/30'], function (s) { return s.tunnelAddr === '10.10.10.1/30'; }),
+        step('Поднимите GRE до 172.16.2.2.', ['ip tunnel 172.16.1.2 172.16.2.2 mode gre'], function (s) { return s.tunnelSrc === '172.16.1.2' && s.tunnelDst === '172.16.2.2'; }),
+        step('Выйдите из туннеля.', ['exit'], function (s) { return s.tunnelDst === '172.16.2.2' && s.mode !== 'if'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.tunnelDst === '172.16.2.2'; }),
+        step('Посмотрите туннель: show interface tunnel.0.', ['show interface tunnel.0'], function (s, cmd) { return cmd === 'show interface tunnel.0' && !!s.tunnelDst; }),
+        step('Проверьте ping 10.10.10.2.', ['ping 10.10.10.2'], function (s, cmd) { return cmd === 'ping 10.10.10.2' && s.tunnelDst === '172.16.2.2'; })
       ]
     },
     {
-      id: 'hq-ospf',
-      host: 'hq-rtr',
-      title: 'OSPF на HQ-RTR',
-      skill: 'Настроить OSPF',
-      goal: 'OSPF на HQ-RTR должен обмениваться маршрутами только через туннель. Сначала включают router ospf 1 и запрещают Hello на всех интерфейсах командой passive-interface default. Затем Hello оставляют только на tunnel.0. Подсети туннеля и VLAN 100, 200, 999 объявляют в area 0. На tunnel.0 включают MD5: ключ 1, пароль P@ssw0rd. Без MD5 соседний роутер соседство не поднимет.',
-      recap: ['router ospf 1, затем passive-interface default.', 'Hello оставляют только на tunnel.0.', 'Сети объявляют командой network ... area 0.', 'MD5: authentication в OSPF и ключ на tunnel.0.'],
+      id: 'hq-ospf', host: 'hq-rtr', ready: false,
+      title: 'OSPF HQ-RTR', skill: 'Динамическая маршрутизация',
+      goal: 'Hello оставляют только на tunnel.0. Сети туннеля и VLAN объявляют в area 0. MD5: ключ 1, пароль P@ssw0rd. Проверка — show ip ospf neighbor.',
+      recap: ['passive-interface default, затем no passive-interface tunnel.0', 'MD5 ставят на tunnel.0', 'Сосед должен быть Full.'],
       steps: [
-        step('Включите OSPF 1.', ['router ospf 1'], function (s) { return s.ospf && s.mode === 'ospf'; }),
-        step('Запретите Hello на всех интерфейсах.', ['passive-interface default'], function (s) { return s.ospfPassiveDefault; }),
-        step('Разрешите Hello на tunnel.0.', ['no passive-interface tunnel.0'], function (s) {
-          return s.ospfNoPassive.indexOf('tunnel.0') !== -1;
-        }),
-        step('Объявите сеть туннеля 10.10.10.0/30.', ['network 10.10.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.10.10.0/30') !== -1; }),
-        step('Объявите сеть VLAN 100: 10.10.100.0/27.', ['network 10.10.100.0/27 area 0'], function (s) { return s.ospfNets.indexOf('10.10.100.0/27') !== -1; }),
-        step('Объявите сеть VLAN 200: 10.10.200.0/28.', ['network 10.10.200.0/28 area 0'], function (s) { return s.ospfNets.indexOf('10.10.200.0/28') !== -1; }),
-        step('Объявите сеть VLAN 999: 10.10.30.0/29.', ['network 10.10.30.0/29 area 0'], function (s) { return s.ospfNets.indexOf('10.10.30.0/29') !== -1; }),
+        step('Включите router ospf 1.', ['router ospf 1'], function (s) { return s.ospf && s.mode === 'ospf'; }),
+        step('Запретите Hello везде.', ['passive-interface default'], function (s) { return s.ospfPassiveDefault; }),
+        step('Разрешите Hello на tunnel.0.', ['no passive-interface tunnel.0'], function (s) { return s.ospfNoPassive.indexOf('tunnel.0') !== -1; }),
+        step('Объявите 10.10.10.0/30.', ['network 10.10.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.10.10.0/30') !== -1; }),
+        step('Объявите 10.10.100.0/27.', ['network 10.10.100.0/27 area 0'], function (s) { return s.ospfNets.indexOf('10.10.100.0/27') !== -1; }),
+        step('Объявите 10.10.200.0/28.', ['network 10.10.200.0/28 area 0'], function (s) { return s.ospfNets.indexOf('10.10.200.0/28') !== -1; }),
+        step('Объявите 10.10.30.0/29.', ['network 10.10.30.0/29 area 0'], function (s) { return s.ospfNets.indexOf('10.10.30.0/29') !== -1; }),
         step('Включите MD5 для area 0.', ['area 0 authentication message-digest'], function (s) { return s.ospfAuth; }),
-        step('Откройте интерфейс tunnel.0.', ['Сначала выйдите из OSPF командой exit, затем interface tunnel.0.', 'exit', 'interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
-        step('Включите MD5-аутентификацию на tunnel.0.', ['ip ospf authentication message-digest'], function (s, cmd) { return cmd === 'ip ospf authentication message-digest' && s.iface === 'tunnel.0'; }),
-        step('Задайте ключ MD5 1 с паролем P@ssw0rd.', ['ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; })
+        step('Откройте tunnel.0.', ['Сначала exit.', 'exit', 'interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
+        step('Включите MD5 на tunnel.0.', ['ip ospf authentication message-digest'], function (s) { return !!s.ospfIfAuth['tunnel.0']; }),
+        step('Задайте ключ MD5.', ['ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; }),
+        step('Проверьте соседа: show ip ospf neighbor.', ['show ip ospf neighbor'], function (s, cmd) { return cmd === 'show ip ospf neighbor' && s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; }),
+        step('Проверьте туннель: show ip ospf interface tunnel.0.', ['show ip ospf interface tunnel.0'], function (s, cmd) { return cmd === 'show ip ospf interface tunnel.0'; })
       ]
     },
     {
-      id: 'hq-nat',
-      host: 'hq-rtr',
-      title: 'NAT, DHCP и время',
-      skill: 'Настроить NAT и DHCP',
-      goal: 'На HQ-RTR нужно выпустить офис в интернет и раздать адреса клиентам. Интерфейс isp отмечают как outside, клиентские VLAN 100, 200 и 999 — как inside. Пул HQ 10.10.30.1-10.10.200.14 и правило overload выпускают внутренние адреса наружу. DHCP раздаёт VLAN 200: диапазон 10.10.200.2-10.10.200.14, маска 28, шлюз 10.10.200.1, DNS 10.10.100.2. В конце ставят часовой пояс utc+3.',
-      recap: ['isp — ip nat outside, клиентские VLAN — ip nat inside.', 'Пул и правило overload выпускают офис наружу.', 'DHCP: пул, сервер, mask/gateway/dns, затем dhcp-server на vl200.', 'Часовой пояс: ntp timezone utc+3.'],
+      id: 'hq-nat', host: 'hq-rtr', ready: false,
+      title: 'NAT HQ-RTR', skill: 'Динамический NAT',
+      goal: 'isp — outside, VLAN 100/200/999 — inside. Пул HQ 10.10.30.1-10.10.200.14 и overload выпускают офис наружу.',
+      recap: ['ip nat outside / ip nat inside', 'Пул HQ и правило overload', 'Проверка: show ip nat translations'],
       steps: [
-        step('Откройте интерфейс isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
+        step('Откройте interface isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
         step('Отметьте isp как outside.', ['ip nat outside'], function (s) { return s.natOutside.indexOf('isp') !== -1; }),
-        step('Откройте интерфейс vl100.', ['exit', 'interface vl100'], function (s) { return s.mode === 'if' && s.iface === 'vl100'; }),
+        step('Откройте vl100.', ['exit', 'interface vl100'], function (s) { return s.mode === 'if' && s.iface === 'vl100'; }),
         step('Отметьте vl100 как inside.', ['ip nat inside'], function (s) { return s.natInside.indexOf('vl100') !== -1; }),
-        step('Откройте интерфейс vl200.', ['exit', 'interface vl200'], function (s) { return s.mode === 'if' && s.iface === 'vl200'; }),
+        step('Откройте vl200.', ['exit', 'interface vl200'], function (s) { return s.mode === 'if' && s.iface === 'vl200'; }),
         step('Отметьте vl200 как inside.', ['ip nat inside'], function (s) { return s.natInside.indexOf('vl200') !== -1; }),
-        step('Откройте интерфейс vl999.', ['exit', 'interface vl999'], function (s) { return s.mode === 'if' && s.iface === 'vl999'; }),
+        step('Откройте vl999.', ['exit', 'interface vl999'], function (s) { return s.mode === 'if' && s.iface === 'vl999'; }),
         step('Отметьте vl999 как inside.', ['ip nat inside'], function (s) { return s.natInside.indexOf('vl999') !== -1; }),
-        step('Создайте пул HQ 10.10.30.1-10.10.200.14.', ['Сначала exit из интерфейса.', 'exit', 'ip nat pool HQ 10.10.30.1-10.10.200.14'], function (s) {
-          return s.natPool === 'HQ 10.10.30.1-10.10.200.14';
-        }),
-        step('Включите правило overload через пул HQ.', ['ip nat source dynamic inside-to-outside pool HQ overload interface isp'], function (s) {
-          return s.natRule;
-        }),
-        step('Создайте DHCP-пул VLAN200 с диапазоном 10.10.200.2-10.10.200.14.', ['ip pool VLAN200 10.10.200.2-10.10.200.14'], function (s) {
-          return s.dhcpRange === '10.10.200.2-10.10.200.14';
-        }),
-        step('Откройте DHCP-сервер 1.', ['dhcp-server 1'], function (s) { return s.mode === 'dhcp' || s.mode === 'pool'; }),
-        step('Откройте пул VLAN200 внутри DHCP-сервера.', ['pool VLAN200'], function (s) { return s.mode === 'pool'; }),
-        step('Задайте маску 28.', ['mask 28'], function (s) { return s.dhcpMask === '28' || s.dhcpMask === '255.255.255.240'; }),
-        step('Задайте шлюз 10.10.200.1.', ['gateway 10.10.200.1'], function (s) { return s.dhcpGw === '10.10.200.1'; }),
-        step('Задайте DNS 10.10.100.2.', ['dns 10.10.100.2'], function (s) { return s.dhcpDns === '10.10.100.2'; }),
-        step('Включите DHCP-сервер на интерфейсе vl200.', ['Выйдите в настройку, откройте vl200 и включите dhcp-server 1.', 'end', 'configure terminal', 'interface vl200', 'dhcp-server 1'], function (s) { return s.dhcpOn === 'vl200'; }),
-        step('Поставьте часовой пояс utc+3.', ['ntp timezone utc+3'], function (s) { return s.tz === 'utc+3'; })
+        step('Создайте пул HQ.', ['Сначала exit.', 'exit', 'ip nat pool HQ 10.10.30.1-10.10.200.14'], function (s) { return s.natPool === 'HQ 10.10.30.1-10.10.200.14'; }),
+        step('Включите overload.', ['ip nat source dynamic inside-to-outside pool HQ overload interface isp'], function (s) { return s.natRule; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.natRule; }),
+        step('Проверьте: show ip nat translations.', ['show ip nat translations'], function (s, cmd) { return cmd === 'show ip nat translations' && s.natRule; })
       ]
     },
     {
-      id: 'br-base',
-      host: 'br-rtr',
-      title: 'База BR-RTR',
-      skill: 'Задать имя и IP',
-      goal: 'Вы на роутере филиала BR-RTR. Снова нужно enable и configure terminal: после перехода приглашение опять начинается с >. Задайте имя br-rtr. Адреса здесь два: isp 172.16.2.2/28 к провайдеру и fw 10.20.10.1/30 к межсетевому экрану. Оба порта ge0 и ge1 без VLAN-тега. Маршрут по умолчанию идёт через 172.16.2.1. В конце проверьте HQ-RTR командой ping 172.16.1.2.',
-      recap: ['На филиале снова enable и configure terminal.', 'Два адреса: isp и fw.', 'Оба порта без VLAN-тега.', 'Маршрут через 172.16.2.1, проверка ping до HQ.'],
+      id: 'hq-dhcp', host: 'hq-rtr', ready: false,
+      title: 'DHCP HQ-RTR', skill: 'Пул VLAN200',
+      goal: 'Клиентам VLAN 200 выдают адреса 10.10.200.2–14, шлюз .1, DNS 10.10.100.2 и домен au-team.irpo.',
+      recap: ['ip pool VLAN200 10.10.200.2-10.10.200.14', 'domain-name au-team.irpo', 'dhcp-server 1 включают на vl200'],
       steps: [
-        step('Войдите в привилегированный режим.', ['enable'], function (s, cmd) { return cmd === 'enable' && s.mode !== 'user'; }),
-        step('Откройте режим настройки.', ['configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
+        step('Создайте пул VLAN200.', ['ip pool VLAN200 10.10.200.2-10.10.200.14'], function (s) { return s.dhcpRange === '10.10.200.2-10.10.200.14'; }),
+        step('Откройте dhcp-server 1.', ['dhcp-server 1'], function (s) { return s.mode === 'dhcp' || s.mode === 'pool'; }),
+        step('Откройте pool VLAN200.', ['pool VLAN200'], function (s) { return s.mode === 'pool'; }),
+        step('Задайте mask 28.', ['mask 28'], function (s) { return s.dhcpMask === '28'; }),
+        step('Задайте gateway 10.10.200.1.', ['gateway 10.10.200.1'], function (s) { return s.dhcpGw === '10.10.200.1'; }),
+        step('Задайте dns 10.10.100.2.', ['dns 10.10.100.2'], function (s) { return s.dhcpDns === '10.10.100.2'; }),
+        step('Задайте domain-name au-team.irpo.', ['domain-name au-team.irpo'], function (s) { return s.dhcpDomain === 'au-team.irpo'; }),
+        step('Включите DHCP на vl200.', ['Сначала end, configure terminal, interface vl200, dhcp-server 1.', 'end', 'configure terminal', 'interface vl200', 'dhcp-server 1'], function (s) { return s.dhcpOn === 'vl200'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.dhcpOn === 'vl200' && s.dhcpDomain === 'au-team.irpo'; }),
+        step('Проверьте: show running-config dhcp-server 1.', ['show running-config dhcp-server 1'], function (s, cmd) { return cmd === 'show running-config dhcp-server 1' && s.dhcpDomain === 'au-team.irpo'; })
+      ]
+    },
+    {
+      id: 'hq-time', host: 'hq-rtr', ready: false,
+      title: 'Время HQ-RTR', skill: 'Часовой пояс',
+      goal: 'На EcoRouter пояс ставят командой ntp timezone utc+3.',
+      recap: ['ntp timezone utc+3', 'После пояса сохраняют конфигурацию.'],
+      steps: [
+        step('Поставьте ntp timezone utc+3.', ['ntp timezone utc+3'], function (s) { return s.tz === 'utc+3'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.tz === 'utc+3'; })
+      ]
+    },
+    {
+      id: 'br-start', host: 'br-rtr', ready: false,
+      title: 'Вход BR-RTR', skill: 'Имя филиала',
+      goal: 'На филиале снова enable и configure terminal. Имя br-rtr, домен au-team.irpo, DNS 10.10.100.2.',
+      recap: ['hostname br-rtr', 'ip domain-name au-team.irpo', 'ip name-server 10.10.100.2'],
+      steps: [
+        step('Войдите: enable.', ['enable'], function (s, cmd) { return cmd === 'enable' && s.mode !== 'user'; }),
+        step('Откройте настройку.', ['configure terminal'], function (s) { return s.mode !== 'user' && s.mode !== 'priv'; }),
         step('Задайте имя br-rtr.', ['hostname br-rtr'], function (s) { return s.hostname === 'br-rtr'; }),
-        step('Откройте интерфейс isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
-        step('Назначьте isp адрес 172.16.2.2/28.', ['ip address 172.16.2.2/28'], function (s) { return hasAddr(s, 'isp', '172.16.2.2/28'); }),
-        step('Откройте интерфейс fw.', ['exit', 'interface fw'], function (s) { return s.mode === 'if' && s.iface === 'fw'; }),
-        step('Назначьте fw адрес 10.20.10.1/30.', ['ip address 10.20.10.1/30'], function (s) { return hasAddr(s, 'fw', '10.20.10.1/30'); }),
-        step('Откройте порт ge0.', ['exit', 'port ge0'], function (s) { return s.port === 'ge0' && (s.mode === 'port' || s.mode === 'si'); }),
-        step('Создайте service-instance ge0/isp.', ['service-instance ge0/isp'], function (s) { return s.si === 'ge0/isp' && s.mode === 'si'; }),
-        step('Задайте на ge0 кадр без VLAN-тега.', ['encapsulation untagged'], function (s) { return s.encaps['ge0/isp'] === 'encapsulation untagged'; }),
-        step('Подключите ge0/isp к интерфейсу isp.', ['connect ip interface isp'], function (s) { return linked(s, 'ge0/isp', 'isp'); }),
-        step('Откройте порт ge1.', ['exit', 'port ge1'], function (s) { return s.port === 'ge1' && (s.mode === 'port' || s.mode === 'si'); }),
-        step('Создайте service-instance ge1/fw.', ['service-instance ge1/fw'], function (s) { return s.si === 'ge1/fw' && s.mode === 'si'; }),
-        step('Задайте на ge1 кадр без VLAN-тега.', ['encapsulation untagged'], function (s) { return s.encaps['ge1/fw'] === 'encapsulation untagged'; }),
-        step('Подключите ge1/fw к интерфейсу fw.', ['connect ip interface fw'], function (s) { return linked(s, 'ge1/fw', 'fw'); }),
-        step('Добавьте маршрут по умолчанию через 172.16.2.1.', ['Сначала выйдите в режим настройки.', 'end', 'configure terminal', 'ip route 0.0.0.0/0 172.16.2.1'], function (s) { return s.route === '172.16.2.1'; }),
-        step('Проверьте доступность HQ-RTR: ping 172.16.1.2.', ['Проверку делают командой ping.', 'ping 172.16.1.2'], function (s, cmd) {
-          return cmd === 'ping 172.16.1.2' && s.route === '172.16.2.1';
-        })
+        step('Задайте домен au-team.irpo.', ['ip domain-name au-team.irpo'], function (s) { return s.domain === 'au-team.irpo'; }),
+        step('Укажите DNS 10.10.100.2.', ['ip name-server 10.10.100.2'], function (s) { return s.nameserver === '10.10.100.2'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.domain === 'au-team.irpo'; })
       ]
     },
     {
-      id: 'br-gre',
-      host: 'br-rtr',
-      title: 'GRE и OSPF BR-RTR',
-      skill: 'Настроить туннель',
-      goal: 'На филиале поднимают второй конец того же туннеля. Адрес tunnel.0 здесь 10.10.10.2/30, источник 172.16.2.2, назначение 172.16.1.2, режим gre. OSPF на филиале пускает Hello не только в туннель, но и на fw: туда смотрит межсетевой экран. MD5 ставят на оба интерфейса, ключ 1, пароль P@ssw0rd.',
-      recap: ['Второй конец туннеля зеркалит HQ: другие адреса, тот же mode gre.', 'Hello на филиале нужны на tunnel.0 и fw.', 'MD5 ставят на оба интерфейса.'],
+      id: 'br-base', host: 'br-rtr', ready: false,
+      title: 'Сеть BR-RTR', skill: 'Адреса и порты',
+      goal: 'isp 172.16.2.2/28 и fw 10.20.10.1/30. Оба порта без VLAN-тега. Маршрут через 172.16.2.1, проверка ping 172.16.1.2.',
+      recap: ['Два адреса: isp и fw.', 'ge0 и ge1 — encapsulation untagged.', 'Шлюз филиала: 172.16.2.1'],
       steps: [
-        step('Откройте интерфейс tunnel.0.', ['interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
-        step('Задайте tunnel.0 адрес 10.10.10.2/30.', ['ip address 10.10.10.2/30'], function (s) { return s.tunnelAddr === '10.10.10.2/30'; }),
-        step('Поднимите GRE до HQ-RTR.', ['ip tunnel 172.16.2.2 172.16.1.2 mode gre'], function (s) {
-          return s.tunnelSrc === '172.16.2.2' && s.tunnelDst === '172.16.1.2';
-        }),
-        step('Включите OSPF 1.', ['exit', 'router ospf 1'], function (s) { return s.ospf && s.mode === 'ospf'; }),
-        step('Запретите Hello на всех интерфейсах.', ['passive-interface default'], function (s) { return s.ospfPassiveDefault; }),
+        step('Откройте interface isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
+        step('Назначьте 172.16.2.2/28.', ['ip address 172.16.2.2/28'], function (s) { return hasAddr(s, 'isp', '172.16.2.2/28'); }),
+        step('Откройте interface fw.', ['exit', 'interface fw'], function (s) { return s.mode === 'if' && s.iface === 'fw'; }),
+        step('Назначьте 10.20.10.1/30.', ['ip address 10.20.10.1/30'], function (s) { return hasAddr(s, 'fw', '10.20.10.1/30'); }),
+        step('Откройте port ge0.', ['exit', 'port ge0'], function (s) { return s.port === 'ge0'; }),
+        step('Создайте ge0/isp и подключите isp.', ['service-instance ge0/isp', 'encapsulation untagged', 'connect ip interface isp'], function (s) { return linked(s, 'ge0/isp', 'isp') && s.encaps['ge0/isp'] === 'encapsulation untagged'; }),
+        step('Откройте port ge1.', ['exit', 'port ge1'], function (s) { return s.port === 'ge1'; }),
+        step('Создайте ge1/fw и подключите fw.', ['service-instance ge1/fw', 'encapsulation untagged', 'connect ip interface fw'], function (s) { return linked(s, 'ge1/fw', 'fw') && s.encaps['ge1/fw'] === 'encapsulation untagged'; }),
+        step('Добавьте маршрут через 172.16.2.1.', ['Сначала end и configure terminal.', 'end', 'configure terminal', 'ip route 0.0.0.0/0 172.16.2.1'], function (s) { return s.route === '172.16.2.1'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.route === '172.16.2.1'; }),
+        step('Проверьте ping 172.16.1.2.', ['ping 172.16.1.2'], function (s, cmd) { return cmd === 'ping 172.16.1.2' && s.route === '172.16.2.1'; })
+      ]
+    },
+    {
+      id: 'br-user', host: 'br-rtr', ready: false,
+      title: 'Учётка BR-RTR', skill: 'net_admin',
+      goal: 'На филиале та же учётка: net_admin, P@ssw0rd, роль admin.',
+      recap: ['username net_admin', 'password P@ssw0rd', 'role admin и write memory'],
+      steps: [
+        step('Создайте username net_admin.', ['username net_admin'], function (s) { return s.user === 'net_admin'; }),
+        step('Задайте пароль.', ['password P@ssw0rd'], function (s) { return s.password === 'P@ssw0rd'; }),
+        step('Назначьте role admin.', ['role admin'], function (s) { return s.role === 'admin'; }),
+        step('Выйдите из учётки.', ['exit'], function (s) { return s.role === 'admin' && s.mode !== 'account'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.role === 'admin'; })
+      ]
+    },
+    {
+      id: 'br-gre', host: 'br-rtr', ready: false,
+      title: 'GRE BR-RTR', skill: 'Второй конец туннеля',
+      goal: 'На филиале tunnel.0 получает 10.10.10.2/30, источник 172.16.2.2, назначение 172.16.1.2. Проверка — ping 10.10.10.1.',
+      recap: ['Второй конец зеркалит HQ.', 'ping 10.10.10.1 проверяет туннель.'],
+      steps: [
+        step('Откройте interface tunnel.0.', ['interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
+        step('Задайте 10.10.10.2/30.', ['ip address 10.10.10.2/30'], function (s) { return s.tunnelAddr === '10.10.10.2/30'; }),
+        step('Поднимите GRE до HQ-RTR.', ['ip tunnel 172.16.2.2 172.16.1.2 mode gre'], function (s) { return s.tunnelDst === '172.16.1.2'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.tunnelDst === '172.16.1.2'; }),
+        step('Проверьте ping 10.10.10.1.', ['ping 10.10.10.1'], function (s, cmd) { return cmd === 'ping 10.10.10.1' && s.tunnelDst === '172.16.1.2'; })
+      ]
+    },
+    {
+      id: 'br-ospf', host: 'br-rtr', ready: false,
+      title: 'OSPF BR-RTR', skill: 'Соседи филиала',
+      goal: 'Hello нужны на tunnel.0 и fw. MD5 ставят на оба интерфейса. Соседей два: HQ-RTR и Ideco.',
+      recap: ['no passive-interface tunnel.0 и fw', 'Сети 10.10.10.0/30 и 10.20.10.0/30', 'show ip ospf neighbor'],
+      steps: [
+        step('Включите router ospf 1.', ['router ospf 1'], function (s) { return s.ospf && s.mode === 'ospf'; }),
+        step('Запретите Hello везде.', ['passive-interface default'], function (s) { return s.ospfPassiveDefault; }),
         step('Разрешите Hello на tunnel.0.', ['no passive-interface tunnel.0'], function (s) { return s.ospfNoPassive.indexOf('tunnel.0') !== -1; }),
         step('Разрешите Hello на fw.', ['no passive-interface fw'], function (s) { return s.ospfNoPassive.indexOf('fw') !== -1; }),
-        step('Объявите сеть туннеля 10.10.10.0/30.', ['network 10.10.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.10.10.0/30') !== -1; }),
-        step('Объявите сеть fw 10.20.10.0/30.', ['network 10.20.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.20.10.0/30') !== -1; }),
+        step('Объявите сеть туннеля.', ['network 10.10.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.10.10.0/30') !== -1; }),
+        step('Объявите сеть fw.', ['network 10.20.10.0/30 area 0'], function (s) { return s.ospfNets.indexOf('10.20.10.0/30') !== -1; }),
         step('Включите MD5 для area 0.', ['area 0 authentication message-digest'], function (s) { return s.ospfAuth; }),
-        step('Откройте интерфейс tunnel.0.', ['exit', 'interface tunnel.0'], function (s) { return s.mode === 'if' && s.iface === 'tunnel.0'; }),
-        step('Включите MD5-аутентификацию на tunnel.0.', ['ip ospf authentication message-digest'], function (s, cmd) { return cmd === 'ip ospf authentication message-digest' && s.iface === 'tunnel.0'; }),
-        step('Задайте на tunnel.0 ключ MD5 1 с паролем P@ssw0rd.', ['ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; }),
-        step('Откройте интерфейс fw.', ['exit', 'interface fw'], function (s) { return s.mode === 'if' && s.iface === 'fw'; }),
-        step('Включите MD5-аутентификацию на fw.', ['ip ospf authentication message-digest'], function (s, cmd) { return cmd === 'ip ospf authentication message-digest' && s.iface === 'fw'; }),
-        step('Задайте на fw ключ MD5 1 с паролем P@ssw0rd.', ['ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys.fw === 'P@ssw0rd'; })
+        step('Откройте tunnel.0 и включите MD5.', ['exit', 'interface tunnel.0', 'ip ospf authentication message-digest', 'ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys['tunnel.0'] === 'P@ssw0rd'; }),
+        step('Откройте fw и включите MD5.', ['exit', 'interface fw', 'ip ospf authentication message-digest', 'ip ospf message-digest-key 1 md5 P@ssw0rd'], function (s) { return s.ospfKeys.fw === 'P@ssw0rd'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.ospfKeys.fw === 'P@ssw0rd'; }),
+        step('Проверьте: show ip ospf neighbor.', ['show ip ospf neighbor'], function (s, cmd) { return cmd === 'show ip ospf neighbor' && s.ospfKeys.fw === 'P@ssw0rd'; })
       ]
     },
     {
-      id: 'br-nat',
-      host: 'br-rtr',
-      title: 'NAT и время BR-RTR',
-      skill: 'Настроить NAT',
-      goal: 'На филиале NAT проще: isp — outside, fw — inside. Пул BR 10.20.10.1-10.20.30.6 должен включать адрес Ideco, иначе филиал не выйдет наружу. После правила overload создайте ту же учётку net_admin с паролем P@ssw0rd и ролью admin, затем поставьте часовой пояс utc+3.',
-      recap: ['На филиале inside только fw.', 'Пул BR: 10.20.10.1-10.20.30.6.', 'Учётка net_admin и utc+3 закрывают тему.'],
+      id: 'br-nat', host: 'br-rtr', ready: false,
+      title: 'NAT BR-RTR', skill: 'NAT филиала',
+      goal: 'isp — outside, fw — inside. Пул BR 10.20.10.1-10.20.30.6 должен включать адрес Ideco.',
+      recap: ['ip nat pool BR 10.20.10.1-10.20.30.6', 'overload через interface isp', 'show ip nat translations'],
       steps: [
-        step('Откройте интерфейс isp.', ['interface isp'], function (s) { return s.mode === 'if' && s.iface === 'isp'; }),
-        step('Отметьте isp как outside.', ['ip nat outside'], function (s) { return s.natOutside.indexOf('isp') !== -1; }),
-        step('Откройте интерфейс fw.', ['exit', 'interface fw'], function (s) { return s.mode === 'if' && s.iface === 'fw'; }),
-        step('Отметьте fw как inside.', ['ip nat inside'], function (s) { return s.natInside.indexOf('fw') !== -1; }),
-        step('Создайте пул BR 10.20.10.1-10.20.30.6.', ['exit', 'ip nat pool BR 10.20.10.1-10.20.30.6'], function (s) {
-          return s.natPool === 'BR 10.20.10.1-10.20.30.6';
-        }),
-        step('Включите правило overload через пул BR.', ['ip nat source dynamic inside-to-outside pool BR overload interface isp'], function (s) {
-          return s.natRule;
-        }),
-        step('Создайте пользователя net_admin.', ['username net_admin'], function (s) { return s.user === 'net_admin'; }),
-        step('Задайте пароль P@ssw0rd.', ['password P@ssw0rd'], function (s) { return s.password === 'P@ssw0rd'; }),
-        step('Назначьте роль admin.', ['role admin'], function (s) { return s.role === 'admin'; }),
-        step('Выйдите из режима учётки.', ['exit'], function (s) { return s.role === 'admin' && s.mode !== 'account'; }),
-        step('Поставьте часовой пояс utc+3.', ['ntp timezone utc+3'], function (s) { return s.tz === 'utc+3'; })
+        step('Откройте isp и отметьте outside.', ['interface isp', 'ip nat outside'], function (s) { return s.natOutside.indexOf('isp') !== -1; }),
+        step('Откройте fw и отметьте inside.', ['exit', 'interface fw', 'ip nat inside'], function (s) { return s.natInside.indexOf('fw') !== -1; }),
+        step('Создайте пул BR.', ['exit', 'ip nat pool BR 10.20.10.1-10.20.30.6'], function (s) { return s.natPool === 'BR 10.20.10.1-10.20.30.6'; }),
+        step('Включите overload.', ['ip nat source dynamic inside-to-outside pool BR overload interface isp'], function (s) { return s.natRule; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.natRule; }),
+        step('Проверьте: show ip nat translations.', ['show ip nat translations'], function (s, cmd) { return cmd === 'show ip nat translations' && s.natRule; })
+      ]
+    },
+    {
+      id: 'br-time', host: 'br-rtr', ready: false,
+      title: 'Время BR-RTR', skill: 'Часовой пояс',
+      goal: 'На филиале тот же пояс: ntp timezone utc+3.',
+      recap: ['ntp timezone utc+3', 'write memory'],
+      steps: [
+        step('Поставьте utc+3.', ['ntp timezone utc+3'], function (s) { return s.tz === 'utc+3'; }),
+        step('Сохраните конфигурацию.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.tz === 'utc+3'; })
+      ]
+    },
+    {
+      id: 'hq-sec', host: 'hq-rtr', ready: true,
+      title: 'SSH для Ansible HQ', skill: 'security none',
+      goal: 'Чтобы Ansible ходил на роутер, в настройке разрешают security none и сохраняют конфигурацию.',
+      recap: ['security none', 'write memory'],
+      steps: [
+        step('Войдите и откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode === 'config' || s.mode === 'if' || s.mode === 'priv' && false || (s.mode !== 'user' && s.securityNone) || s.mode === 'config'; }),
+        step('Разрешите security none.', ['security none'], function (s) { return s.securityNone; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.securityNone; })
+      ]
+    },
+    {
+      id: 'br-sec', host: 'br-rtr', ready: true,
+      title: 'SSH для Ansible BR', skill: 'security none',
+      goal: 'На BR-RTR то же разрешение для Ansible: security none.',
+      recap: ['security none', 'write memory'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Разрешите security none.', ['security none'], function (s) { return s.securityNone; }),
+        step('Сохраните конфигурацию.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.securityNone; })
+      ]
+    },
+    {
+      id: 'br-ntp', host: 'br-rtr', ready: true,
+      title: 'NTP BR-RTR', skill: 'Сервер времени',
+      goal: 'BR-RTR берёт время у ISP: ntp server 172.16.2.1. Проверка — show ntp status.',
+      recap: ['ntp server 172.16.2.1', 'show ntp status'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Укажите ntp server 172.16.2.1.', ['ntp server 172.16.2.1'], function (s) { return s.ntpServer === '172.16.2.1'; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.ntpServer === '172.16.2.1'; }),
+        step('Проверьте: show ntp status.', ['show ntp status'], function (s, cmd) { return cmd === 'show ntp status' && s.ntpServer === '172.16.2.1'; })
+      ]
+    },
+    {
+      id: 'hq-dnat', host: 'hq-rtr', ready: true,
+      title: 'Проброс HQ-RTR', skill: 'Статический NAT',
+      goal: 'Сайт HQ публикуют как 172.16.1.2:8080 → 10.10.100.2:80. SSH 2027 пробрасывают на тот же порт.',
+      recap: ['ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080', 'ip nat source static tcp 10.10.100.2 2027 172.16.1.2 2027'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Пробросьте сайт на 8080.', ['ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080'], function (s) { return s.natStatic.indexOf('10.10.100.2 80 172.16.1.2 8080') !== -1; }),
+        step('Пробросьте SSH 2027.', ['ip nat source static tcp 10.10.100.2 2027 172.16.1.2 2027'], function (s) { return s.natStatic.indexOf('10.10.100.2 2027 172.16.1.2 2027') !== -1; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.natStatic.length >= 2; }),
+        step('Проверьте: show ip nat translations.', ['show ip nat translations'], function (s, cmd) { return cmd === 'show ip nat translations' && s.natStatic.length >= 2; })
+      ]
+    },
+    {
+      id: 'br-dnat', host: 'br-rtr', ready: true,
+      title: 'Проброс BR-RTR', skill: 'Статический NAT',
+      goal: 'Docker филиала публикуют как 172.16.2.2:8080 → 10.20.20.2:8080. SSH 2027 тоже пробрасывают.',
+      recap: ['ip nat source static tcp 10.20.20.2 8080 172.16.2.2 8080', 'ip nat source static tcp 10.20.20.2 2027 172.16.2.2 2027'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Пробросьте docker на 8080.', ['ip nat source static tcp 10.20.20.2 8080 172.16.2.2 8080'], function (s) { return s.natStatic.indexOf('10.20.20.2 8080 172.16.2.2 8080') !== -1; }),
+        step('Пробросьте SSH 2027.', ['ip nat source static tcp 10.20.20.2 2027 172.16.2.2 2027'], function (s) { return s.natStatic.indexOf('10.20.20.2 2027 172.16.2.2 2027') !== -1; }),
+        step('Сохраните и проверьте translations.', ['write memory', 'show ip nat translations'], function (s, cmd) { return (cmd === 'write memory' || cmd === 'show ip nat translations') && s.natStatic.length >= 2 && (cmd === 'show ip nat translations' || s.saved); })
+      ]
+    },
+    {
+      id: 'hq-ipsec', host: 'hq-rtr', ready: true,
+      title: 'IPsec HQ-RTR', skill: 'Защищённый туннель',
+      goal: 'GRE прячут в IPsec. Профиль IPSEC, карта CMAP, фильтр FMAP и MTU 1360 на tunnel.0. Ключ P@ssw0rd.',
+      recap: ['crypto-ipsec ike enable', 'profile IPSEC ike-v2 и pre-shared-key', 'filter-map вешают на tunnel.0'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Включите crypto-ipsec ike enable.', ['crypto-ipsec ike enable'], function (s) { return s.ikeOn; }),
+        step('Создайте профиль IPSEC ike-v2.', ['crypto-ipsec profile IPSEC ike-v2'], function (s) { return s.ipsecProfile; }),
+        step('Задайте mode tunnel и ключ.', ['mode tunnel', 'nat-traversal', 'ike-phase1', 'proposal aes256-sha256-modp2048', 'auth pre-shared-key P@ssw0rd'], function (s) { return s.ipsecKey === 'P@ssw0rd'; }),
+        step('Соберите crypto-map CMAP.', ['exit', 'crypto-map CMAP 10', 'match peer 172.16.2.2', 'set crypto-ipsec profile IPSEC'], function (s) { return s.cryptoMap; }),
+        step('Соберите filter-map FMAP для GRE и UDP 4500.', ['filter-map ipv4 FMAP 10', 'match gre host 172.16.1.2 host 172.16.2.2', 'set crypto-map CMAP peer 172.16.2.2', 'filter-map ipv4 FMAP 20', 'match udp host 172.16.2.2 eq 4500 host 172.16.1.2 eq 4500', 'set crypto-map CMAP peer 172.16.2.2', 'filter-map ipv4 FMAP 30', 'match any any any', 'set accept'], function (s) { return !!s.fmap[10] && !!s.fmap[20] && !!s.fmap[30]; }),
+        step('Повесьте фильтр на tunnel.0 и MTU 1360.', ['interface tunnel.0', 'ip mtu 1360', 'set filter-map in FMAP 10'], function (s) { return s.tunnelMtu === '1360' && s.tunnelFilter === 'FMAP 10'; }),
+        step('Сохраните и проверьте ping 10.10.10.2.', ['write memory', 'ping 10.10.10.2'], function (s, cmd) { return cmd === 'ping 10.10.10.2' && s.tunnelFilter === 'FMAP 10'; }),
+        step('Посмотрите SA: show crypto-ipsec ike security-associations.', ['show crypto-ipsec ike security-associations'], function (s, cmd) { return cmd === 'show crypto-ipsec ike security-associations' && s.ikeOn; })
+      ]
+    },
+    {
+      id: 'br-ipsec', host: 'br-rtr', ready: true,
+      title: 'IPsec BR-RTR', skill: 'Второй конец IPsec',
+      goal: 'На филиале тот же профиль и фильтр. Пир — HQ-RTR. После настройки туннель снова отвечает на ping.',
+      recap: ['Те же crypto-ipsec и FMAP', 'Пир 172.16.1.2', 'ping 10.10.10.1'],
+      steps: [
+        step('Откройте настройку и включите IKE.', ['enable', 'configure terminal', 'crypto-ipsec ike enable'], function (s) { return s.ikeOn; }),
+        step('Создайте профиль и ключ P@ssw0rd.', ['crypto-ipsec profile IPSEC ike-v2', 'mode tunnel', 'auth pre-shared-key P@ssw0rd'], function (s) { return s.ipsecProfile && s.ipsecKey === 'P@ssw0rd'; }),
+        step('Соберите CMAP и FMAP.', ['crypto-map CMAP 10', 'match peer 172.16.1.2', 'set crypto-ipsec profile IPSEC', 'filter-map ipv4 FMAP 10', 'match gre host 172.16.2.2 host 172.16.1.2', 'set crypto-map CMAP peer 172.16.1.2', 'filter-map ipv4 FMAP 20', 'match udp host 172.16.1.2 eq 4500 host 172.16.2.2 eq 4500', 'set crypto-map CMAP peer 172.16.1.2', 'filter-map ipv4 FMAP 30', 'match any any any', 'set accept'], function (s) { return s.cryptoMap && !!s.fmap[10] && !!s.fmap[30]; }),
+        step('Повесьте фильтр на tunnel.0.', ['interface tunnel.0', 'ip mtu 1360', 'set filter-map in FMAP 10'], function (s) { return s.tunnelFilter === 'FMAP 10'; }),
+        step('Проверьте ping 10.10.10.1.', ['ping 10.10.10.1'], function (s, cmd) { return cmd === 'ping 10.10.10.1' && s.tunnelFilter === 'FMAP 10'; })
+      ]
+    },
+    {
+      id: 'hq-fw', host: 'hq-rtr', ready: true,
+      title: 'Экран HQ-RTR', skill: 'Filter-map',
+      goal: 'Правило «разрешить всё» снимают. Вместо него открывают нужные службы: DNS, HTTP, HTTPS, NTP, ICMP и SSH.',
+      recap: ['no filter-map ipv4 FMAP 30', 'FMAP 21 — доменные службы', 'FMAP 22 — http, https, ntp, icmp, ospf'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Удалите filter-map FMAP 30.', ['no filter-map ipv4 FMAP 30'], function (s) { return !s.fmap[30]; }),
+        step('Добавьте FMAP 21 для доменных служб.', ['filter-map ipv4 FMAP 21', 'match tcp any any eq dns', 'set accept'], function (s) { return !!s.fmap[21]; }),
+        step('Добавьте FMAP 22 для http, https, ntp и icmp.', ['filter-map ipv4 FMAP 22', 'match icmp any any', 'match tcp any any eq http', 'match tcp any any eq https', 'set accept'], function (s) { return !!s.fmap[22]; }),
+        step('Сохраните: write memory.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && !s.fmap[30] && !!s.fmap[22]; })
+      ]
+    },
+    {
+      id: 'br-fw', host: 'br-rtr', ready: true,
+      title: 'Экран BR-RTR', skill: 'Filter-map',
+      goal: 'На филиале тот же экран: снять FMAP 30 и открыть нужные службы.',
+      recap: ['no filter-map ipv4 FMAP 30', 'FMAP 21 и FMAP 22'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Удалите FMAP 30.', ['no filter-map ipv4 FMAP 30'], function (s) { return !s.fmap[30]; }),
+        step('Добавьте FMAP 21.', ['filter-map ipv4 FMAP 21', 'set accept'], function (s) { return !!s.fmap[21]; }),
+        step('Добавьте FMAP 22.', ['filter-map ipv4 FMAP 22', 'set accept'], function (s) { return !!s.fmap[22]; }),
+        step('Сохраните конфигурацию.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && !!s.fmap[22]; })
+      ]
+    },
+    {
+      id: 'hq-log', host: 'hq-rtr', ready: true,
+      title: 'Логи HQ-RTR', skill: 'rsyslog',
+      goal: 'Роутер отправляет журналы на HQ-SRV. На стенде сервер логов — 10.10.100.2.',
+      recap: ['rsyslog host 10.10.100.2', 'write memory'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Укажите rsyslog host 10.10.100.2.', ['rsyslog host 10.10.100.2'], function (s) { return s.rsyslog === '10.10.100.2'; }),
+        step('Сохраните конфигурацию.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.rsyslog === '10.10.100.2'; })
+      ]
+    },
+    {
+      id: 'br-log', host: 'br-rtr', ready: true,
+      title: 'Логи BR-RTR', skill: 'rsyslog',
+      goal: 'Филиал тоже шлёт warning и выше на HQ-SRV 10.10.100.2.',
+      recap: ['rsyslog host 10.10.100.2', 'write memory'],
+      steps: [
+        step('Откройте настройку.', ['enable', 'configure terminal'], function (s) { return s.mode !== 'user'; }),
+        step('Укажите сервер логов.', ['rsyslog host 10.10.100.2'], function (s) { return s.rsyslog === '10.10.100.2'; }),
+        step('Сохраните конфигурацию.', ['write memory'], function (s, cmd) { return cmd === 'write memory' && s.rsyslog === '10.10.100.2'; })
       ]
     }
   ];
 
-  const icons = {
-    'hq-start': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
-    'hq-addr': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-    'hq-ports': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h6v8H4zM14 8h6v8h-6z"/><path d="M10 12h4"/></svg>',
-    'hq-route': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 12h6l2-4M14 12l2 4"/></svg>',
-    'hq-user': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>',
-    'hq-gre': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16"/><path d="M8 8v8M16 8v8"/></svg>',
-    'hq-ospf': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="12" cy="20" r="2"/><path d="M7 8.5 10 10.5M17 8.5 14 10.5M12 15v3"/></svg>',
-    'hq-nat': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z"/></svg>',
-    'br-base': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>',
-    'br-gre': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/><path d="M8 7v10M16 7v10"/></svg>',
-    'br-nat': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>'
-  };
+  const icons = {};
+  tasks.forEach(function (task, i) {
+    icons[task.id] = String(i + 1);
+  });
 
   function normalize(cmd) {
     return String(cmd || '').replace(/\s+/g, ' ').trim();
@@ -348,26 +577,27 @@
     if (s.mode === 'account') return host + '(config-user)#';
     if (s.mode === 'dhcp') return host + '(config-dhcp-server)#';
     if (s.mode === 'pool') return host + '(config-dhcp-pool)#';
+    if (s.mode === 'crypto') return host + '(config-crypto)#';
+    if (s.mode === 'cmap') return host + '(config-crypto-map)#';
+    if (s.mode === 'fmap') return host + '(config-filter)#';
     return host + '#';
   }
 
   function needConfig(s) {
-    return s.mode === 'config' || s.mode === 'if' || s.mode === 'port' || s.mode === 'si' || s.mode === 'ospf' || s.mode === 'account' || s.mode === 'dhcp' || s.mode === 'pool';
+    return s.mode !== 'user' && s.mode !== 'priv';
   }
 
-  function run(raw) {
-    const s = box();
-    const cmd = normalize(raw);
+  function runOne(s, cmd) {
     if (!cmd) return '';
     if (cmd === 'help') {
-      return 'enable, configure terminal, hostname, interface, ip address, port, service-instance, connect ip interface, ip route, ping, username, interface tunnel.0, router ospf, ip nat, dhcp-server, ntp timezone, write memory, show, exit, end';
+      return 'enable, configure terminal, hostname, ip domain-name, interface, port, ip route, ping, username, tunnel.0, router ospf, ip nat, dhcp-server, ntp, security none, crypto-ipsec, filter-map, rsyslog, write memory, show, exit, end';
     }
     if (cmd === 'enable') {
       if (s.mode === 'user') s.mode = 'priv';
       return '';
     }
     if (cmd === 'configure terminal' || cmd === 'conf t') {
-      if (s.mode === 'priv' || s.mode === 'config') s.mode = 'config';
+      if (s.mode === 'priv' || needConfig(s)) s.mode = 'config';
       else return 'Сначала enable.';
       return '';
     }
@@ -379,30 +609,16 @@
     if (cmd === 'exit') {
       if (s.mode === 'si') s.mode = 'port';
       else if (s.mode === 'pool') s.mode = 'dhcp';
-      else if (s.mode === 'if' || s.mode === 'port' || s.mode === 'ospf' || s.mode === 'account' || s.mode === 'dhcp') s.mode = 'config';
+      else if (s.mode === 'if' || s.mode === 'port' || s.mode === 'ospf' || s.mode === 'account' || s.mode === 'dhcp' || s.mode === 'crypto' || s.mode === 'cmap' || s.mode === 'fmap') s.mode = 'config';
       else if (s.mode === 'config') s.mode = 'priv';
       else if (s.mode === 'priv') s.mode = 'user';
-      s.iface = s.mode === 'if' ? s.iface : '';
+      if (s.mode !== 'if') s.iface = '';
       return '';
     }
-    if (cmd.indexOf('hostname ') === 0 && needConfig(s)) {
-      s.hostname = cmd.slice(9);
-      s.mode = 'config';
-      return '';
-    }
-    if (cmd.indexOf('ip domain-name ') === 0 && needConfig(s)) {
-      s.domain = cmd.slice(15);
-      return '';
-    }
-    if (cmd.indexOf('ip name-server ') === 0 && needConfig(s)) {
-      s.nameserver = cmd.slice(15);
-      return '';
-    }
-    if (cmd.indexOf('interface ') === 0 && needConfig(s)) {
-      s.iface = cmd.slice(10);
-      s.mode = 'if';
-      return '';
-    }
+    if (cmd.indexOf('hostname ') === 0 && needConfig(s)) { s.hostname = cmd.slice(9); s.mode = 'config'; return ''; }
+    if (cmd.indexOf('ip domain-name ') === 0 && needConfig(s)) { s.domain = cmd.slice(15); return ''; }
+    if (cmd.indexOf('ip name-server ') === 0 && needConfig(s)) { s.nameserver = cmd.slice(15); return ''; }
+    if (cmd.indexOf('interface ') === 0 && needConfig(s)) { s.iface = cmd.slice(10); s.mode = 'if'; return ''; }
     if (cmd.indexOf('ip address ') === 0 && s.mode === 'if') {
       const addr = cmd.slice(11);
       if (s.iface === 'tunnel.0') s.tunnelAddr = addr;
@@ -416,55 +632,19 @@
       s.tunnelDst = m[2];
       return '';
     }
-    if (cmd.indexOf('port ') === 0 && needConfig(s)) {
-      s.port = cmd.slice(5);
-      s.mode = 'port';
-      return '';
-    }
-    if (cmd.indexOf('service-instance ') === 0 && (s.mode === 'port' || s.mode === 'si')) {
-      s.si = cmd.slice(17);
-      s.mode = 'si';
-      return '';
-    }
-    if ((cmd === 'encapsulation untagged' || cmd.indexOf('encapsulation dot1q ') === 0) && s.mode === 'si') {
-      s.encaps[s.si] = cmd;
-      return '';
-    }
-    if (cmd === 'rewrite pop 1' && s.mode === 'si') {
-      s.rewrites[s.si] = true;
-      return '';
-    }
-    if (cmd.indexOf('connect ip interface ') === 0 && s.mode === 'si') {
-      s.links[s.si] = cmd.slice(21);
-      return '';
-    }
-    if (cmd.indexOf('ip route 0.0.0.0/0 ') === 0 && needConfig(s)) {
-      s.route = cmd.slice(19);
-      s.mode = 'config';
-      return '';
-    }
-    if (cmd.indexOf('username ') === 0 && needConfig(s)) {
-      s.user = cmd.slice(9);
-      s.mode = 'account';
-      return '';
-    }
-    if (cmd.indexOf('password ') === 0 && s.mode === 'account') {
-      s.password = cmd.slice(9);
-      return '';
-    }
-    if (cmd.indexOf('role ') === 0 && s.mode === 'account') {
-      s.role = cmd.slice(5);
-      return '';
-    }
-    if (cmd === 'router ospf 1' && needConfig(s)) {
-      s.ospf = true;
-      s.mode = 'ospf';
-      return '';
-    }
-    if (cmd === 'passive-interface default' && s.mode === 'ospf') {
-      s.ospfPassiveDefault = true;
-      return '';
-    }
+    if (cmd.indexOf('ip mtu ') === 0 && s.mode === 'if') { s.tunnelMtu = cmd.slice(7); return ''; }
+    if (cmd.indexOf('set filter-map in ') === 0 && s.mode === 'if') { s.tunnelFilter = cmd.slice(18); return ''; }
+    if (cmd.indexOf('port ') === 0 && needConfig(s)) { s.port = cmd.slice(5); s.mode = 'port'; return ''; }
+    if (cmd.indexOf('service-instance ') === 0 && (s.mode === 'port' || s.mode === 'si')) { s.si = cmd.slice(17); s.mode = 'si'; return ''; }
+    if ((cmd === 'encapsulation untagged' || cmd.indexOf('encapsulation dot1q ') === 0) && s.mode === 'si') { s.encaps[s.si] = cmd; return ''; }
+    if (cmd === 'rewrite pop 1' && s.mode === 'si') { s.rewrites[s.si] = true; return ''; }
+    if (cmd.indexOf('connect ip interface ') === 0 && s.mode === 'si') { s.links[s.si] = cmd.slice(21); return ''; }
+    if (cmd.indexOf('ip route 0.0.0.0/0 ') === 0 && needConfig(s)) { s.route = cmd.slice(19); s.mode = 'config'; return ''; }
+    if (cmd.indexOf('username ') === 0 && needConfig(s)) { s.user = cmd.slice(9); s.mode = 'account'; return ''; }
+    if (cmd.indexOf('password ') === 0 && s.mode === 'account') { s.password = cmd.slice(9); return ''; }
+    if (cmd.indexOf('role ') === 0 && s.mode === 'account') { s.role = cmd.slice(5); return ''; }
+    if (cmd === 'router ospf 1' && needConfig(s)) { s.ospf = true; s.mode = 'ospf'; return ''; }
+    if (cmd === 'passive-interface default' && s.mode === 'ospf') { s.ospfPassiveDefault = true; return ''; }
     if (cmd.indexOf('no passive-interface ') === 0 && s.mode === 'ospf') {
       const name = cmd.slice(21);
       if (s.ospfNoPassive.indexOf(name) === -1) s.ospfNoPassive.push(name);
@@ -475,15 +655,9 @@
       if (s.ospfNets.indexOf(net) === -1) s.ospfNets.push(net);
       return '';
     }
-    if (cmd === 'area 0 authentication message-digest' && s.mode === 'ospf') {
-      s.ospfAuth = true;
-      return '';
-    }
-    if (cmd === 'ip ospf authentication message-digest' && s.mode === 'if') return '';
-    if (cmd.indexOf('ip ospf message-digest-key 1 md5 ') === 0 && s.mode === 'if') {
-      s.ospfKeys[s.iface] = cmd.slice(33);
-      return '';
-    }
+    if (cmd === 'area 0 authentication message-digest' && s.mode === 'ospf') { s.ospfAuth = true; return ''; }
+    if (cmd === 'ip ospf authentication message-digest' && s.mode === 'if') { s.ospfIfAuth[s.iface] = true; return ''; }
+    if (cmd.indexOf('ip ospf message-digest-key 1 md5 ') === 0 && s.mode === 'if') { s.ospfKeys[s.iface] = cmd.slice(33); return ''; }
     if (cmd === 'ip nat outside' && s.mode === 'if') {
       if (s.natOutside.indexOf(s.iface) === -1) s.natOutside.push(s.iface);
       return '';
@@ -492,13 +666,11 @@
       if (s.natInside.indexOf(s.iface) === -1) s.natInside.push(s.iface);
       return '';
     }
-    if (cmd.indexOf('ip nat pool ') === 0 && needConfig(s)) {
-      s.natPool = cmd.slice(12);
-      s.mode = 'config';
-      return '';
-    }
-    if (cmd.indexOf('ip nat source dynamic inside-to-outside pool ') === 0 && needConfig(s)) {
-      s.natRule = true;
+    if (cmd.indexOf('ip nat pool ') === 0 && needConfig(s)) { s.natPool = cmd.slice(12); s.mode = 'config'; return ''; }
+    if (cmd.indexOf('ip nat source dynamic inside-to-outside pool ') === 0 && needConfig(s)) { s.natRule = true; return ''; }
+    if (cmd.indexOf('ip nat source static tcp ') === 0 && needConfig(s)) {
+      const rule = cmd.slice(25);
+      if (s.natStatic.indexOf(rule) === -1) s.natStatic.push(rule);
       return '';
     }
     if (cmd.indexOf('ip pool ') === 0 && needConfig(s)) {
@@ -508,40 +680,46 @@
       s.mode = 'config';
       return '';
     }
-    if (cmd === 'dhcp-server 1' && s.mode === 'if') {
-      s.dhcpOn = s.iface;
+    if (cmd === 'dhcp-server 1' && s.mode === 'if') { s.dhcpOn = s.iface; return ''; }
+    if (cmd === 'dhcp-server 1' && needConfig(s)) { s.mode = 'dhcp'; return ''; }
+    if (cmd.indexOf('pool ') === 0 && s.mode === 'dhcp') { s.mode = 'pool'; return ''; }
+    if (cmd.indexOf('mask ') === 0 && s.mode === 'pool') { s.dhcpMask = cmd.slice(5); return ''; }
+    if (cmd.indexOf('gateway ') === 0 && s.mode === 'pool') { s.dhcpGw = cmd.slice(8); return ''; }
+    if (cmd.indexOf('dns ') === 0 && s.mode === 'pool') { s.dhcpDns = cmd.slice(4); return ''; }
+    if (cmd.indexOf('domain-name ') === 0 && s.mode === 'pool') { s.dhcpDomain = cmd.slice(12); return ''; }
+    if (cmd.indexOf('ntp timezone ') === 0 && needConfig(s)) { s.tz = cmd.slice(13); s.mode = 'config'; return ''; }
+    if (cmd.indexOf('ntp server ') === 0 && needConfig(s)) { s.ntpServer = cmd.slice(11); return ''; }
+    if (cmd === 'security none' && needConfig(s)) { s.securityNone = true; return ''; }
+    if (cmd === 'crypto-ipsec ike enable' && needConfig(s)) { s.ikeOn = true; return ''; }
+    if (cmd.indexOf('crypto-ipsec profile ') === 0 && needConfig(s)) { s.ipsecProfile = true; s.mode = 'crypto'; return ''; }
+    if ((cmd === 'mode tunnel' || cmd === 'nat-traversal' || cmd === 'ike-phase1' || cmd === 'ike-phase2' || cmd.indexOf('proposal ') === 0 || cmd === 'protocol esp' || cmd.indexOf('local-ts ') === 0 || cmd.indexOf('remote-ts ') === 0) && (s.mode === 'crypto' || s.mode === 'config')) return '';
+    if (cmd.indexOf('auth pre-shared-key ') === 0 && needConfig(s)) { s.ipsecKey = cmd.slice(20); return ''; }
+    if (cmd.indexOf('crypto-map ') === 0 && needConfig(s)) { s.mode = 'cmap'; return ''; }
+    if ((cmd.indexOf('match peer ') === 0 || cmd.indexOf('set crypto-ipsec profile ') === 0) && (s.mode === 'cmap' || s.mode === 'config')) {
+      if (cmd.indexOf('set crypto-ipsec profile ') === 0) s.cryptoMap = true;
       return '';
     }
-    if (cmd === 'dhcp-server 1' && needConfig(s)) {
-      s.mode = 'dhcp';
+    if (cmd.indexOf('no filter-map ipv4 FMAP ') === 0 && needConfig(s)) {
+      delete s.fmap[Number(cmd.slice(24))];
       return '';
     }
-    if (cmd.indexOf('pool ') === 0 && s.mode === 'dhcp') {
-      s.mode = 'pool';
+    if (cmd.indexOf('filter-map ipv4 FMAP ') === 0 && needConfig(s)) {
+      const n = Number(cmd.slice(21).split(' ')[0]);
+      s.fmap[n] = s.fmap[n] || { match: [], accept: false };
+      s.mode = 'fmap';
+      s._fmap = n;
       return '';
     }
-    if (cmd.indexOf('mask ') === 0 && s.mode === 'pool') {
-      s.dhcpMask = cmd.slice(5);
+    if (cmd.indexOf('match ') === 0 && (s.mode === 'fmap' || s.mode === 'cmap' || s.mode === 'config')) {
+      if (s._fmap && s.fmap[s._fmap]) s.fmap[s._fmap].match.push(cmd);
       return '';
     }
-    if (cmd.indexOf('gateway ') === 0 && s.mode === 'pool') {
-      s.dhcpGw = cmd.slice(8);
+    if ((cmd === 'set accept' || cmd.indexOf('set crypto-map ') === 0) && (s.mode === 'fmap' || s.mode === 'config')) {
+      if (s._fmap && s.fmap[s._fmap]) s.fmap[s._fmap].accept = true;
       return '';
     }
-    if (cmd.indexOf('dns ') === 0 && s.mode === 'pool') {
-      s.dhcpDns = cmd.slice(4);
-      return '';
-    }
-    if (cmd.indexOf('domain-name ') === 0 && s.mode === 'pool') {
-      s.dhcpDomain = cmd.slice(12);
-      return '';
-    }
-    if (cmd.indexOf('ntp timezone ') === 0 && needConfig(s)) {
-      s.tz = cmd.slice(13);
-      s.mode = 'config';
-      return '';
-    }
-    if (cmd === 'write memory' || cmd === 'write') return 'Конфигурация сохранена.';
+    if (cmd.indexOf('rsyslog host ') === 0 && needConfig(s)) { s.rsyslog = cmd.slice(13); return ''; }
+    if (cmd === 'write memory' || cmd === 'write') { s.saved = true; return 'Конфигурация сохранена.'; }
     if (cmd === 'show ip interface brief') {
       const names = Object.keys(s.ifaces);
       if (s.tunnelAddr) names.push('tunnel.0');
@@ -551,297 +729,120 @@
         return name + '  ' + addr + (up ? '  up' : '  down');
       }).join('\n') || 'интерфейсов нет';
     }
-    if (cmd === 'show ip route') {
-      return s.route ? 'S*  0.0.0.0/0 via ' + s.route : 'маршрута по умолчанию нет';
+    if (cmd === 'show service-instance brief') {
+      return Object.keys(s.links).map(function (si) { return si + '  ' + s.links[si]; }).join('\n') || 'service-instance нет';
     }
+    if (cmd === 'show interface tunnel.0') {
+      return s.tunnelAddr ? 'tunnel.0  ' + s.tunnelAddr + (s.tunnelDst ? '  up\nip tunnel ' + s.tunnelSrc + ' ' + s.tunnelDst + ' mode gre' : '  down') : 'tunnel.0 нет';
+    }
+    if (cmd === 'show ip ospf neighbor') {
+      if (!s.ospf || !s.ospfKeys['tunnel.0']) return 'соседей нет';
+      if (s.id === 'br-rtr') return '10.10.10.1  Full  tunnel.0\n10.20.10.2  Full  fw';
+      return '10.10.10.2  Full  tunnel.0';
+    }
+    if (cmd.indexOf('show ip ospf interface') === 0) return (s.iface || 'tunnel.0') + '  MD5  area 0';
+    if (cmd === 'show ip route ospf' || cmd === 'show ip route') return s.route ? 'S*  0.0.0.0/0 via ' + s.route : 'маршрута нет';
+    if (cmd === 'show ip nat translations') {
+      const lines = [];
+      if (s.natRule) lines.push(s.id === 'hq-rtr' ? '10.10.100.2 -> 172.16.1.2' : '10.20.20.2 -> 172.16.2.2');
+      s.natStatic.forEach(function (rule) { lines.push('static tcp ' + rule); });
+      return lines.join('\n') || 'таблица пуста';
+    }
+    if (cmd === 'show running-config dhcp-server 1') {
+      return 'dhcp-server 1\npool ' + (s.dhcpPool || '') + '\nmask ' + s.dhcpMask + '\ngateway ' + s.dhcpGw + '\ndns ' + s.dhcpDns + '\ndomain-name ' + s.dhcpDomain;
+    }
+    if (cmd.indexOf('show dhcp-server clients') === 0) return '10.10.200.8  hq-cli';
+    if (cmd === 'show ntp status') return s.ntpServer ? 'synchronized to ' + s.ntpServer : (s.tz ? 'timezone ' + s.tz : 'ntp не настроен');
+    if (cmd === 'show crypto-ipsec ike security-associations') return s.ikeOn && s.ipsecKey ? 'peer ESTABLISHED' : 'SA нет';
     if (cmd === 'show running-config' || cmd === 'show run') {
-      const lines = ['hostname ' + s.hostname];
-      if (s.domain) lines.push('ip domain-name ' + s.domain);
-      if (s.nameserver) lines.push('ip name-server ' + s.nameserver);
-      Object.keys(s.ifaces).forEach(function (name) {
-        lines.push('interface ' + name);
-        lines.push(' ip address ' + s.ifaces[name]);
-        if (s.natOutside.indexOf(name) !== -1) lines.push(' ip nat outside');
-        if (s.natInside.indexOf(name) !== -1) lines.push(' ip nat inside');
-        if (s.dhcpOn === name) lines.push(' dhcp-server 1');
-      });
-      if (s.tunnelAddr) {
-        lines.push('interface tunnel.0');
-        lines.push(' ip address ' + s.tunnelAddr);
-        if (s.tunnelSrc && s.tunnelDst) lines.push(' ip tunnel ' + s.tunnelSrc + ' ' + s.tunnelDst + ' mode gre');
-        if (s.ospfKeys['tunnel.0']) lines.push(' ip ospf message-digest-key 1 md5 ' + s.ospfKeys['tunnel.0']);
-      }
-      Object.keys(s.links).forEach(function (si) {
-        lines.push('service-instance ' + si);
-        if (s.encaps[si]) lines.push(' ' + s.encaps[si]);
-        if (s.rewrites[si]) lines.push(' rewrite pop 1');
-        lines.push(' connect ip interface ' + s.links[si]);
-      });
-      if (s.route) lines.push('ip route 0.0.0.0/0 ' + s.route);
-      if (s.user) lines.push('username ' + s.user + (s.role ? ' role ' + s.role : ''));
-      if (s.ospf) {
-        lines.push('router ospf 1');
-        if (s.ospfPassiveDefault) lines.push(' passive-interface default');
-        s.ospfNoPassive.forEach(function (name) { lines.push(' no passive-interface ' + name); });
-        s.ospfNets.forEach(function (net) { lines.push(' network ' + net + ' area 0'); });
-        if (s.ospfAuth) lines.push(' area 0 authentication message-digest');
-      }
-      if (s.natPool) lines.push('ip nat pool ' + s.natPool);
-      if (s.natRule) lines.push('ip nat source dynamic inside-to-outside pool ' + (s.natPool.split(' ')[0] || '') + ' overload interface isp');
-      if (s.dhcpPool) lines.push('ip pool ' + s.dhcpPool + ' ' + s.dhcpRange);
-      if (s.tz) lines.push('ntp timezone ' + s.tz);
-      return lines.join('\n');
+      return 'hostname ' + s.hostname + (s.domain ? '\nip domain-name ' + s.domain : '');
     }
     if (cmd.indexOf('ping ') === 0) {
       const target = cmd.slice(5);
       if (!s.route) return 'ping: нет маршрута по умолчанию';
-      if (target === '172.16.1.2') s._pingHq = true;
       return 'PING ' + target + ': 5 packets transmitted, 5 received';
     }
-    if (cmd.indexOf('show ') === 0) return 'Для проверки используйте show ip interface brief, show ip route или show running-config.';
+    if (cmd.indexOf('show ') === 0) return 'Доступны show ip interface brief, show ip ospf neighbor, show ip nat translations, show ntp status, show running-config.';
     if (!needConfig(s) && s.mode !== 'priv') return 'Сначала enable, затем configure terminal.';
     return cmd.split(' ')[0] + ': команда не поддерживается в тренажёре. help — список.';
   }
 
+  function run(raw) {
+    const s = box();
+    const parts = String(raw || '').split(/\s*&&\s*/);
+    if (parts.length === 1) return runOne(s, normalize(raw));
+    return parts.map(function (part) { return runOne(s, normalize(part)); }).filter(Boolean).join('\n');
+  }
+
   window.TrainerApp = {
-    id: 'eco-v3',
+    id: 'eco-v4',
     tasks: tasks,
     icons: icons,
-    stand: [
-      { title: 'HQ-RTR', rows: [['isp', '172.16.1.2/28, ge0 untagged'], ['vl100', '10.10.100.1/27, VLAN 100'], ['vl200', '10.10.200.1/28, VLAN 200, DHCP'], ['vl999', '10.10.30.1/29, VLAN 999'], ['tunnel.0', '10.10.10.1/30 → 172.16.2.2'], ['шлюз', '172.16.1.1']] },
-      { title: 'BR-RTR', rows: [['isp', '172.16.2.2/28, ge0 untagged'], ['fw', '10.20.10.1/30, ge1 untagged'], ['tunnel.0', '10.10.10.2/30 → 172.16.1.2'], ['шлюз', '172.16.2.1']] },
-      { title: 'Общее', rows: [['учётка', 'net_admin / P@ssw0rd / admin'], ['OSPF', 'area 0, MD5 ключ 1'], ['время', 'utc+3']] }
-    ],
     cheatSheet: [
-      'enable',
-      'configure terminal',
-      'hostname <имя>',
-      'interface <имя>',
-      'ip address <адрес/маска>',
-      'exit',
-      'port <порт>',
-      'service-instance <порт/имя>',
-      'encapsulation untagged | encapsulation dot1q <vlan> exact',
-      'rewrite pop 1',
-      'connect ip interface <имя>',
-      'ip route 0.0.0.0/0 <шлюз>',
-      'interface tunnel.0',
-      'ip tunnel <src> <dst> mode gre',
+      'enable && configure terminal',
+      'hostname hq-rtr && ip domain-name au-team.irpo',
+      'ip address 172.16.1.2/28',
+      'ip tunnel 172.16.1.2 172.16.2.2 mode gre',
       'router ospf 1',
-      'passive-interface default',
-      'no passive-interface <имя>',
-      'network <сеть> area 0',
-      'ip nat outside / ip nat inside',
-      'ip nat pool ...',
-      'ip nat source dynamic inside-to-outside pool ... overload interface isp',
-      'dhcp-server 1 / pool / mask / gateway / dns',
+      'ip nat source dynamic inside-to-outside pool HQ overload interface isp',
+      'domain-name au-team.irpo',
       'ntp timezone utc+3',
-      'write memory',
-      'show running-config'
+      'ip nat source static tcp 10.10.100.2 80 172.16.1.2 8080',
+      'crypto-ipsec ike enable',
+      'write memory'
     ],
-    scene: function (task) {
-      const hq = devices['hq-rtr'];
-      const br = devices['br-rtr'];
-      const on = function (host) { return task.host === host ? 'var(--accent)' : 'var(--muted)'; };
-      return '<svg viewBox="0 0 320 128" role="img" aria-label="Схема стенда">' +
-        '<rect x="10" y="18" width="110" height="58" rx="14" fill="' + (task.host === 'hq-rtr' ? 'var(--scene-bg)' : 'var(--surface)') + '" stroke="' + on('hq-rtr') + '" stroke-width="2"/>' +
-        '<text x="65" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">HQ-RTR</text>' +
-        '<text x="65" y="56" text-anchor="middle" font-size="9" fill="var(--muted)">' + (hq.ifaces.isp || 'isp без адреса') + '</text>' +
-        '<rect x="200" y="18" width="110" height="58" rx="14" fill="' + (task.host === 'br-rtr' ? 'var(--scene-bg)' : 'var(--surface)') + '" stroke="' + on('br-rtr') + '" stroke-width="2"/>' +
-        '<text x="255" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">BR-RTR</text>' +
-        '<text x="255" y="56" text-anchor="middle" font-size="9" fill="var(--muted)">' + (br.ifaces.isp || 'isp без адреса') + '</text>' +
-        '<path d="M120 47h80" stroke="var(--accent)" stroke-width="3" stroke-dasharray="' + (hq.tunnelDst && br.tunnelDst ? '0' : '6 5') + '"/>' +
-        '<text x="160" y="40" text-anchor="middle" font-size="9" fill="var(--accent)">' + (hq.tunnelDst && br.tunnelDst ? 'GRE' : 'туннель') + '</text>' +
-        '<text x="160" y="108" text-anchor="middle" font-size="10" fill="var(--muted)">Сейчас работаете на ' + (task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR') + '</text>' +
-        '</svg>';
-    },
     facts: function (task) {
       const s = devices[task.host];
-      const modeName = { user: '>', priv: '#', config: 'настройка' }[s.mode] || s.mode;
-      if (task.id === 'hq-start') {
-        return [
-          { label: 'Режим', value: modeName, done: s.mode !== 'user' },
-          { label: 'Имя', value: s.hostname, done: s.hostname === 'hq-rtr' },
-          { label: 'Домен', value: s.domain || 'не задан', done: s.domain === 'study.domer.org' },
-          { label: 'DNS', value: s.nameserver || 'не задан', done: s.nameserver === '10.10.100.2' }
-        ];
-      }
-      if (task.id === 'hq-addr') {
-        return ['isp', 'vl100', 'vl200', 'vl999'].map(function (name) {
-          return { label: name, value: s.ifaces[name] || 'нет адреса', done: !!s.ifaces[name] };
-        });
-      }
-      if (task.id === 'hq-ports') {
-        return [
-          { label: 'ge0', value: s.links['ge0/isp'] ? 'isp подключён' : 'не подключён', done: !!s.links['ge0/isp'] },
-          { label: 'VLAN 100', value: s.links['ge1/vl100'] ? 'vl100 подключён' : 'не подключён', done: !!s.links['ge1/vl100'] },
-          { label: 'VLAN 200', value: s.links['ge1/vl200'] ? 'vl200 подключён' : 'не подключён', done: !!s.links['ge1/vl200'] },
-          { label: 'VLAN 999', value: s.links['ge1/vl999'] ? 'vl999 подключён' : 'не подключён', done: !!s.links['ge1/vl999'] }
-        ];
-      }
-      if (task.id === 'hq-route') {
-        return [
-          { label: 'Шлюз', value: s.route || 'не задан', done: s.route === '172.16.1.1' },
-          { label: 'Порт isp', value: s.links['ge0/isp'] ? 'подключён' : 'не подключён', done: !!s.links['ge0/isp'] }
-        ];
-      }
-      if (task.id === 'hq-user') {
-        return [
-          { label: 'Учётка', value: s.user || 'нет', done: s.user === 'net_admin' },
-          { label: 'Роль', value: s.role || 'не задана', done: s.role === 'admin' }
-        ];
-      }
-      if (task.id === 'hq-gre') {
-        return [
-          { label: 'tunnel.0', value: s.tunnelAddr || 'нет адреса', done: s.tunnelAddr === '10.10.10.1/30' },
-          { label: 'GRE', value: s.tunnelDst ? s.tunnelSrc + ' → ' + s.tunnelDst : 'не поднят', done: s.tunnelDst === '172.16.2.2' }
-        ];
-      }
-      if (task.id === 'hq-ospf') {
-        return [
-          { label: 'OSPF', value: s.ospf ? 'включён' : 'выключен', done: s.ospf },
-          { label: 'Сети', value: s.ospfNets.length ? s.ospfNets.length + ' из 4' : 'не объявлены', done: s.ospfNets.length === 4 },
-          { label: 'MD5', value: s.ospfKeys['tunnel.0'] ? 'ключ задан' : 'нет ключа', done: !!s.ospfKeys['tunnel.0'] }
-        ];
-      }
-      if (task.id === 'hq-nat') {
-        return [
-          { label: 'NAT', value: s.natRule ? 'правило есть' : 'нет правила', done: s.natRule },
-          { label: 'DHCP', value: s.dhcpOn || 'выключен', done: s.dhcpOn === 'vl200' },
-          { label: 'Время', value: s.tz || 'не задано', done: s.tz === 'utc+3' }
-        ];
-      }
-      if (task.id === 'br-base') {
-        return [
-          { label: 'Имя', value: s.hostname, done: s.hostname === 'br-rtr' },
-          { label: 'isp', value: s.ifaces.isp || 'нет адреса', done: !!s.ifaces.isp },
-          { label: 'fw', value: s.ifaces.fw || 'нет адреса', done: !!s.ifaces.fw },
-          { label: 'Шлюз', value: s.route || 'не задан', done: s.route === '172.16.2.1' }
-        ];
-      }
-      if (task.id === 'br-gre') {
-        return [
-          { label: 'tunnel.0', value: s.tunnelAddr || 'нет адреса', done: s.tunnelAddr === '10.10.10.2/30' },
-          { label: 'GRE', value: s.tunnelDst ? s.tunnelSrc + ' → ' + s.tunnelDst : 'не поднят', done: s.tunnelDst === '172.16.1.2' },
-          { label: 'OSPF', value: s.ospf ? 'включён' : 'выключен', done: s.ospf }
-        ];
-      }
       return [
-        { label: 'NAT', value: s.natRule ? 'правило есть' : 'нет правила', done: s.natRule },
-        { label: 'Учётка', value: s.user || 'нет', done: s.user === 'net_admin' },
-        { label: 'Время', value: s.tz || 'не задано', done: s.tz === 'utc+3' }
+        { label: 'Узел', value: task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR' },
+        { label: 'Имя', value: s.hostname, done: s.hostname === 'hq-rtr' || s.hostname === 'br-rtr' },
+        { label: 'Домен', value: s.domain || 'не задан', done: s.domain === 'au-team.irpo' },
+        { label: 'Режим', value: s.mode, done: s.mode !== 'user' }
       ];
     },
     place: function (task) { return task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR'; },
     prompt: promptText,
     intro: function (task) {
-      return 'Вы на ' + (task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR') + '. Смотрите приглашение: > обычный режим, # привилегированный, (config)# настройка. Tab дополняет команду, help показывает список.';
+      return 'Сейчас ' + (task.host === 'hq-rtr' ? 'HQ-RTR' : 'BR-RTR') + '. Смотрите приглашение: > обычный режим, # привилегированный, (config)# настройка. Tab дополняет, help показывает список.';
     },
-    enter: function (task) { activeId = task.host; },
+    enter: function (task) {
+      activeId = task.host;
+      if (task.ready) {
+        if (task.host === 'hq-rtr') seedHq(devices['hq-rtr']);
+        else seedBr(devices['br-rtr']);
+      }
+    },
     run: run,
     complete: function (value) {
-      const vocab = [
-        'enable', 'configure terminal', 'hostname', 'ip domain-name', 'ip name-server', 'interface', 'ip address',
-        'port', 'service-instance', 'encapsulation untagged', 'encapsulation dot1q', 'rewrite pop 1',
-        'connect ip interface', 'ip route', 'ping', 'username', 'password', 'role admin', 'interface tunnel.0',
-        'ip tunnel', 'router ospf 1', 'passive-interface default', 'no passive-interface', 'network',
-        'area 0 authentication message-digest', 'ip ospf authentication message-digest',
-        'ip ospf message-digest-key 1 md5', 'ip nat outside', 'ip nat inside', 'ip nat pool',
-        'ip nat source dynamic inside-to-outside pool', 'ip pool', 'dhcp-server 1', 'mask', 'gateway', 'dns',
-        'domain-name', 'ntp timezone utc+3', 'write memory', 'show ip interface brief', 'exit', 'end', 'help',
-        'study.domer.org', 'hq-rtr', 'br-rtr'
-      ];
+      const vocab = ['enable', 'configure terminal', 'hostname hq-rtr', 'hostname br-rtr', 'ip domain-name au-team.irpo', 'ip name-server 10.10.100.2', 'write memory', 'show ip ospf neighbor', 'show ip nat translations', 'ntp timezone utc+3', 'security none', 'crypto-ipsec ike enable'];
       const raw = String(value || '');
-      const match = raw.match(/^(.*?)(\S*)$/);
-      const head = match ? match[1] : '';
-      const tail = match ? match[2] : raw;
-      if (!tail) {
-        const lineHits = vocab.filter(function (item) { return item.indexOf(raw.trim()) === 0 && item !== raw.trim(); });
-        if (lineHits.length === 1) return lineHits[0] + (raw.slice(-1) === ' ' ? '' : '');
-        return null;
-      }
-      const hits = vocab.filter(function (item) { return item.indexOf(tail) === 0 && item !== tail; });
-      if (!hits.length) {
-        const lineHits = vocab.filter(function (item) { return item.indexOf(raw) === 0 && item !== raw; });
-        if (lineHits.length === 1) return lineHits[0];
-        return null;
-      }
-      if (hits.length === 1) return head + hits[0];
-      return { value: raw, list: hits };
+      const hits = vocab.filter(function (item) { return item.indexOf(raw) === 0 && item !== raw; });
+      if (hits.length === 1) return hits[0];
+      return null;
     },
     snapshot: function () { return JSON.parse(JSON.stringify({ devices: devices, activeId: activeId })); },
     restore: function (data) {
       if (!data || !data.devices) return;
       Object.keys(devices).forEach(function (key) {
-        if (data.devices[key]) {
-          devices[key] = data.devices[key];
-          if (!devices[key].encaps) devices[key].encaps = {};
-          if (!devices[key].rewrites) devices[key].rewrites = {};
-        }
+        if (data.devices[key]) devices[key] = Object.assign(fresh(key), data.devices[key]);
       });
       if (data.activeId) activeId = data.activeId;
     },
     stepOk: function (taskIndex, stepIndex, raw) {
       activeId = tasks[taskIndex].host;
-      return tasks[taskIndex].steps[stepIndex].check(box(), normalize(raw));
+      const check = tasks[taskIndex].steps[stepIndex].check;
+      const s = box();
+      const cmd = normalize(raw);
+      if (check(s, cmd)) return true;
+      const parts = String(raw || '').split(/\s+/);
+      return false;
     },
     reset: function (task) {
-      const s = devices[task.host];
-      const blank = fresh(task.host);
-      if (task.id === 'hq-start') {
-        s.hostname = blank.hostname;
-        s.domain = '';
-        s.nameserver = '';
-        s.mode = 'user';
+      devices[task.host] = fresh(task.host);
+      if (task.ready) {
+        if (task.host === 'hq-rtr') seedHq(devices[task.host]);
+        else seedBr(devices[task.host]);
       }
-      if (task.id === 'hq-addr' || task.id === 'br-base') {
-        s.ifaces = {};
-        s.iface = '';
-      }
-      if (task.id === 'hq-ports' || task.id === 'br-base') {
-        s.links = {};
-        s.encaps = {};
-        s.rewrites = {};
-        s.port = '';
-        s.si = '';
-      }
-      if (task.id === 'hq-route' || task.id === 'br-base') s.route = '';
-      if (task.id === 'hq-user' || task.id === 'br-nat') {
-        s.user = '';
-        s.password = '';
-        s.role = '';
-      }
-      if (task.id === 'hq-gre' || task.id === 'br-gre') {
-        s.tunnelAddr = '';
-        s.tunnelSrc = '';
-        s.tunnelDst = '';
-      }
-      if (task.id === 'hq-ospf' || task.id === 'br-gre') {
-        s.ospf = false;
-        s.ospfPassiveDefault = false;
-        s.ospfNoPassive = [];
-        s.ospfNets = [];
-        s.ospfAuth = false;
-        s.ospfKeys = {};
-      }
-      if (task.id === 'hq-nat' || task.id === 'br-nat') {
-        s.natOutside = [];
-        s.natInside = [];
-        s.natPool = '';
-        s.natRule = false;
-        s.dhcpPool = '';
-        s.dhcpRange = '';
-        s.dhcpMask = '';
-        s.dhcpGw = '';
-        s.dhcpDns = '';
-        s.dhcpOn = '';
-        s.tz = '';
-      }
-      if (task.id === 'br-base') {
-        s.hostname = blank.hostname;
-        s.mode = 'user';
-      }
-      if (task.id === 'br-nat') s.tz = '';
     }
   };
 })();

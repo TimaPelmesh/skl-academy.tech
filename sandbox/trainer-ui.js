@@ -119,7 +119,7 @@
   function paintStage(btn, task, i) {
     btn.className = 'stage' + (i % 2 ? ' is-flip' : '') + (i === taskIndex ? ' is-current' : '') + (done[task.id] ? ' is-done' : '');
     const icon = btn.querySelector('.stage-icon');
-    if (icon) icon.innerHTML = done[task.id] ? '✓' : (app.icons[task.id] || String(i + 1));
+    if (icon) icon.textContent = done[task.id] ? '✓' : (app.icons[task.id] || String(i + 1));
   }
 
   function updateRoadFill() {
@@ -267,7 +267,7 @@
     const task = app.tasks[taskIndex];
     document.getElementById('success-title').textContent = 'Уровень закрыт';
     document.getElementById('success-text').textContent =
-      '«' + task.title + '» выполнен. Проверьте состояние слева и переходите дальше.';
+      '«' + task.title + '» выполнен. Проверьте справку и переходите дальше.';
     const nextBtn = document.getElementById('success-next');
     nextBtn.hidden = taskIndex >= app.tasks.length - 1;
     modal.hidden = false;
@@ -315,7 +315,12 @@
     saveProgress();
     focusCmd();
     const work = document.querySelector('.work');
-    if (work) work.scrollTop = 0;
+    if (work) {
+      work.scrollTop = 0;
+      work.classList.remove('is-lesson-enter');
+      void work.offsetWidth;
+      work.classList.add('is-lesson-enter');
+    }
     renderTopics(true);
   }
 
